@@ -1,0 +1,897 @@
+# MicTrigger for listen and send or listen and auto send
+
+                      +-------------------------------------------------------------------+
+                      |                      MIKROFON- & LIVE-MODUS                       |
+                      |                                                                   |
+            [MicBtn]--|-----------------> (nur Mic leuchtet) ------+----------------------|--> [TextOut] Zum Editor (Diktat)
+                      |                    v                       |                      |     (inkl. Delta/Cursor-Fix)
+                      |               [MicStream]                  |                      |     (Ende bei Send / MicBtn aus)
+                      |                                            |                      |
+           [LiveBtn]--|--[optional]-----> (nur Wave leuchtet) -----+                      |
+                      |                    v                                              |
+                      |               [MicStream] (Sammelt fortlaufend Text)              |
+                      |                    |                                              |
+                      |                    v                                              |
+      [CoreIsActive]-o|------------[optional & LiveBtn](isThinking?)                      |
+                      |                 /            \                                    |
+                      |           ja (Think)      nein (free)                             |
+                      |                |                |                                 |
+                      |                v                v                                 |
+                      |          [STOP Timer]    [AND-Gatter](& START Timer)              |
+                      |        (Wartet auf free)        |                                 |
+                      |                                 v                                 |
+                      |                      [Timer RUNNING] (1.5s -> 0)                  |
+                      |                                 |                                 |
+                      |                                 v                                 |
+[NoSpeech1.5s Timer]--|--[optional with LiveBtn]->[IsSpeaking?]                           |
+                      |                           /           \                           |
+                      |                        ja            nein (1.5s abgelaufen = 0)   |
+                      |                        |                       |                  |
+                      |                        v                       |                  |
+                      |               [STOP/RESET Timer]               |                  |
+                      |             (Startet neu ab 1.5s)              |                  |
+                      |                                                |                  |
+                      |                                                 \-----------------|--> [SendTrig] --> Sendeimpuls
+                      +-------------------------------------------------------------------+
+
+
+
+// SINGLE SOURCE OF TRUTH (GLOBALE BEGRIFFE & KONFIGURATION)
+const MIC_GLOBALS = {
+  lang: "de-DE",
+  autoSendDelayMs: 1500,
+
+  // Globale Funktions-, Zustand- und Callback-Begriffe zentral festlegen
+  bindings: {
+    startDictate: null,     // z. B. startManualDictation
+    startLiveMode: null,    // z. B. startLiveAutoSend
+    stopMic: null,          // z. B. stopMicrophone
+    appendTranscript: null, // z. B. (text, isFinal) => ...
+    isCoreActive: null,     // z. B. () => Core_Is_Active (true = blockiert, false = frei)
+    onSendPulse: null       // z. B. (payload) => ...
+  }
+};
+
+let microphone_button = false;
+let microphone_button_autostart_2 = false;
+let Core_Is_Active = false;
+let Is_Speaking = false;
+let trigger_send = false;
+
+
+// GEKAPSELTE MIKROFON-FUNKTION (OHNE FRONTEND)
+function createMicrophoneFunction(config = {}) {
+  console.log("[createMicrophoneFunction] Initialisiere Mikrofon-Kernlogik.");
+
+  try {
+    const startDictateFn = config.startDictate ?? MIC_GLOBALS.bindings.startDictate;
+    const startLiveModeFn = config.startLiveMode ?? MIC_GLOBALS.bindings.startLiveMode;
+    const stopMicFn = config.stopMic ?? MIC_GLOBALS.bindings.stopMic;
+    const appendTranscriptFn = config.appendTranscript ?? MIC_GLOBALS.bindings.appendTranscript;
+    const isCoreActiveFn = typeof (config.isCoreActive ?? MIC_GLOBALS.bindings.isCoreActive) === "function"
+      ? (config.isCoreActive ?? MIC_GLOBALS.bindings.isCoreActive)
+      : () => Boolean(Core_Is_Active);
+    const onSendPulseFn = config.onSendPulse ?? MIC_GLOBALS.bindings.onSendPulse;
+
+    const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let timerId = null;
+    let transcriptBuffer = "";
+    let lastInterim = "";
+
+    function clearAutoSendTimer() {
+      console.log("[clearAutoSendTimer] Stoppe und setze Auto-Send-Timer zurück.");
+      try {
+        if (timerId) {
+          clearTimeout(timerId);
+          timerId = null;
+        }
+      } catch (err) {
+        console.error("[clearAutoSendTimer] Fehler:", err);
+      }
+    }
+
+    function dispatchSendPulse() {
+      console.log("[dispatchSendPulse] Sendeimpuls wird ausgelöst.");
+      try {
+        trigger_send = true;
+        const payload = (transcriptBuffer || lastInterim).trim();
+
+        if (payload && typeof onSendPulseFn === "function") {
+          onSendPulseFn(payload);
+        }
+
+        transcriptBuffer = "";
+        lastInterim = "";
+        trigger_send = false;
+
+        if (microphone_button) {
+          setMicrophoneMode("OFF");
+        } else {
+          clearAutoSendTimer();
+        }
+      } catch (err) {
+        console.error("[dispatchSendPulse] Fehler:", err);
+        trigger_send = false;
+      }
+    }
+
+    function startAutoSendTimer() {
+      console.log("[startAutoSendTimer] Starte 1,5s-Timer.");
+      try {
+        clearAutoSendTimer();
+        timerId = setTimeout(() => {
+          timerId = null;
+          const coreBusy = Boolean(isCoreActiveFn());
+          if (microphone_button_autostart_2 && !coreBusy && !Is_Speaking) {
+            dispatchSendPulse();
+          }
+        }, MIC_GLOBALS.autoSendDelayMs);
+      } catch (err) {
+        console.error("[startAutoSendTimer] Fehler:", err);
+      }
+    }
+
+    function evaluateLiveGate() {
+      console.log("[evaluateLiveGate] Prüfe Live-Modus, !Core_Is_Active und !Is_Speaking.");
+      try {
+        if (!microphone_button_autostart_2) {
+          clearAutoSendTimer();
+          return;
+        }
+
+        const coreBusy = Boolean(isCoreActiveFn());
+        // Core aktiv (Think) -> keine Freigabe, Timer stoppen
+        // Core nicht aktiv (Free = 1) und keine Sprache -> Timer starten
+        if (!coreBusy && !Is_Speaking) {
+          if (!timerId) {
+            startAutoSendTimer();
+          }
+        } else {
+          clearAutoSendTimer();
+        }
+      } catch (err) {
+        console.error("[evaluateLiveGate] Fehler:", err);
+      }
+    }
+
+    function initSpeech() {
+      console.log("[initSpeech] Richte SpeechRecognition ein.");
+      try {
+        if (!SpeechRecognitionCtor || recognition) return;
+
+        recognition = new SpeechRecognitionCtor();
+        recognition.lang = MIC_GLOBALS.lang;
+        recognition.continuous = true;
+        recognition.interimResults = true;
+
+        recognition.onspeechstart = () => {
+          Is_Speaking = true;
+          clearAutoSendTimer();
+        };
+
+        recognition.onspeechend = () => {
+          Is_Speaking = false;
+          evaluateLiveGate();
+        };
+
+        recognition.onresult = (event) => {
+          Is_Speaking = true;
+          clearAutoSendTimer();
+
+          let finalChunk = "";
+          let interimChunk = "";
+
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const text = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalChunk += text;
+            } else {
+              interimChunk += text;
+            }
+          }
+
+          if (finalChunk) {
+            transcriptBuffer = `${transcriptBuffer} ${finalChunk.trim()}`.trim();
+            lastInterim = "";
+            if (typeof appendTranscriptFn === "function") {
+              appendTranscriptFn(finalChunk.trim(), true);
+            }
+            Is_Speaking = false;
+            evaluateLiveGate();
+          } else {
+            lastInterim = interimChunk.trim();
+            if (typeof appendTranscriptFn === "function") {
+              appendTranscriptFn(lastInterim, false);
+            }
+          }
+        };
+
+        recognition.onend = () => {
+          Is_Speaking = false;
+          if (microphone_button || microphone_button_autostart_2) {
+            try {
+              recognition.start();
+            } catch (e) {
+              // Läuft bereits
+            }
+          }
+        };
+      } catch (err) {
+        console.error("[initSpeech] Fehler:", err);
+      }
+    }
+
+    function setMicrophoneMode(mode) {
+      console.log("[setMicrophoneMode] Modus:", mode);
+      try {
+        clearAutoSendTimer();
+        initSpeech();
+
+        if (mode === "MIC") {
+          microphone_button = true;
+          microphone_button_autostart_2 = false;
+          if (typeof startDictateFn === "function") startDictateFn();
+          if (recognition) {
+            try { recognition.start(); } catch (e) {}
+          }
+        } else if (mode === "LIVE") {
+          microphone_button = false;
+          microphone_button_autostart_2 = true;
+          if (typeof startLiveModeFn === "function") startLiveModeFn();
+          if (recognition) {
+            try { recognition.start(); } catch (e) {}
+          }
+          evaluateLiveGate();
+        } else {
+          microphone_button = false;
+          microphone_button_autostart_2 = false;
+          Is_Speaking = false;
+          if (typeof stopMicFn === "function") stopMicFn();
+          if (recognition) {
+            try { recognition.stop(); } catch (e) {}
+          }
+        }
+      } catch (err) {
+        console.error("[setMicrophoneMode] Fehler:", err);
+      }
+    }
+
+    return {
+      setMode: setMicrophoneMode,
+      onCoreStateChange: () => evaluateLiveGate(),
+      sendNow: () => dispatchSendPulse(),
+      resetTimer: () => clearAutoSendTimer()
+    };
+  } catch (err) {
+    console.error("[createMicrophoneFunction] Kritischer Fehler:", err);
+    return null;
+  }
+}
+
+
+
+//------------
+//TEST HTML
+//------------
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MicTrigger &amp; Live-Auto-Send Modul</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #181c23;
+      --border: #2a313d;
+      --text: #e6ebf5;
+      --muted: #8a94a6;
+      --mic-active: #ef4444;
+      --live-active: #10b981;
+      --core-active: #f59e0b;
+      --accent: #3b82f6;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Leuchteffekte für aktive Schaltzustände */
+    .btn-mic-active {
+      background-color: var(--mic-active) !important;
+      border-color: var(--mic-active) !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.5);
+    }
+
+    .btn-live-active {
+      background-color: var(--live-active) !important;
+      border-color: var(--live-active) !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.5);
+    }
+
+    .btn-core-active {
+      background-color: var(--core-active) !important;
+      border-color: var(--core-active) !important;
+      color: #111827 !important;
+      font-weight: 600;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+    }
+
+    .btn-sim-speaking {
+      background-color: #8b5cf6 !important;
+      border-color: #8b5cf6 !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 14px rgba(139, 92, 246, 0.5);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 sm:p-6">
+
+  <!-- Haupt-Container des MicTrigger-Moduls -->
+  <div class="w-full max-w-4xl rounded-2xl border p-5 sm:p-6 shadow-2xl flex flex-col gap-4"
+       style="background-color: var(--panel); border-color: var(--border);">
+
+    <!-- Kopfzeile -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-3"
+         style="border-color: var(--border);">
+      <div>
+        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-white">
+          MicTrigger &amp; Live-Auto-Send Steuerung
+        </h1>
+        <p class="text-xs" style="color: var(--muted);">
+          Diktat- &amp; Live-Modus mit Core-Verriegelung (!CoreIsActive) und 1,5s Stille-Timer
+        </p>
+      </div>
+      <span class="text-xs font-mono-code px-2.5 py-1 rounded-lg border self-start sm:self-auto"
+            style="background-color: #12151b; border-color: var(--border); color: var(--muted);">
+        AND-Gatter: !IsSpeaking &amp;&amp; !CoreIsActive
+      </span>
+    </div>
+
+    <!-- Echtzeit-Statusleiste (Badges) -->
+    <div class="rounded-xl border p-3 flex flex-wrap items-center gap-2"
+         style="background-color: #12151b; border-color: var(--border);">
+      <span id="badgeMic" class="font-mono-code text-xs px-2.5 py-1 rounded-lg border transition-all"
+            style="background-color: #1f242e; border-color: var(--border); color: var(--muted);">
+        MicBtn: OFF
+      </span>
+      <span id="badgeLive" class="font-mono-code text-xs px-2.5 py-1 rounded-lg border transition-all"
+            style="background-color: #1f242e; border-color: var(--border); color: var(--muted);">
+        LiveBtn: OFF
+      </span>
+      <span id="badgeCore" class="font-mono-code text-xs px-2.5 py-1 rounded-lg border transition-all"
+            style="background-color: #1f242e; border-color: var(--border); color: var(--muted);">
+        CoreIsActive: FALSE (Free=1)
+      </span>
+      <span id="badgeSpeak" class="font-mono-code text-xs px-2.5 py-1 rounded-lg border transition-all"
+            style="background-color: #1f242e; border-color: var(--border); color: var(--muted);">
+        IsSpeaking: FALSE
+      </span>
+      <span id="badgeTimer" class="font-mono-code text-xs px-2.5 py-1 rounded-lg border transition-all ml-auto"
+            style="background-color: #1f242e; border-color: var(--border); color: var(--muted);">
+        Timer: STOP (1.50s)
+      </span>
+    </div>
+
+    <!-- Text-Editor (TextOut) -->
+    <div class="flex flex-col gap-3">
+      <textarea id="promptInput"
+                rows="4"
+                placeholder="Hier erscheint das Diktat an der Cursorposition oder der gesammelte Live-Stream..."
+                class="w-full rounded-xl border p-3.5 text-sm sm:text-base leading-relaxed outline-none transition-colors resize-y focus:border-blue-500"
+                style="background-color: #12151b; border-color: var(--border); color: var(--text);"></textarea>
+
+      <!-- Steuerungs-Leiste -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Button 1: Normales Diktat -->
+          <button id="micBtn" type="button"
+                  title="Normales Diktat an Cursorposition (stoppt bei Senden oder erneutem Klick)"
+                  class="px-3.5 py-2.5 rounded-xl border text-sm font-medium inline-flex items-center gap-2 transition-all hover:brightness-110 active:scale-95"
+                  style="background-color: #222733; border-color: var(--border); color: var(--text);">
+            <span>🎤</span>
+            <span>MicBtn</span>
+          </button>
+
+          <!-- Button 2: Live-Modus / Auto-Send -->
+          <button id="liveBtn" type="button"
+                  title="Live-Modus: Sammelt fortlaufend Text und sendet nach 1,5s Stille (wenn Core frei ist)"
+                  class="px-3.5 py-2.5 rounded-xl border text-sm font-medium inline-flex items-center gap-2 transition-all hover:brightness-110 active:scale-95"
+                  style="background-color: #222733; border-color: var(--border); color: var(--text);">
+            <span>〰️</span>
+            <span>LiveBtn</span>
+          </button>
+
+          <!-- Test-Schalter: CoreIsActive -->
+          <button id="coreSimBtn" type="button"
+                  title="Simuliert CoreIsActive (TRUE = KI denkt und blockiert Timer / FALSE = Free=1)"
+                  class="px-3.5 py-2.5 rounded-xl border text-sm font-medium inline-flex items-center gap-2 transition-all hover:brightness-110 active:scale-95"
+                  style="background-color: #222733; border-color: var(--border); color: var(--text);">
+            <span>⚙️</span>
+            <span>CoreIsActive (Test)</span>
+          </button>
+
+          <!-- Test-Schalter: Sprache simulieren (ohne Mikrofon-Hardware testbar) -->
+          <button id="simSpeakBtn" type="button"
+                  title="Simuliert gesprochene Wörter (stoppt/resettet Timer und fügt Text ein)"
+                  class="px-3.5 py-2.5 rounded-xl border text-sm font-medium inline-flex items-center gap-2 transition-all hover:brightness-110 active:scale-95"
+                  style="background-color: #222733; border-color: var(--border); color: var(--text);">
+            <span>🗣️</span>
+            <span>Sprache simulieren (Test)</span>
+          </button>
+        </div>
+
+        <!-- Manueller Sende-Button -->
+        <button id="sendBtn" type="button"
+                title="Manueller Sendeimpuls (SendTrig)"
+                class="px-4 py-2.5 rounded-xl border text-sm font-semibold inline-flex items-center gap-2 transition-all hover:brightness-110 active:scale-95"
+                style="background-color: var(--accent); border-color: var(--accent); color: #ffffff;">
+          <span>⬆️</span>
+          <span>Senden</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Ausführungs- und Schalt-Log -->
+    <div class="flex flex-col gap-1.5">
+      <div class="flex items-center justify-between text-xs" style="color: var(--muted);">
+        <span>Schaltlogik-Protokoll (Live-Events)</span>
+        <button id="clearLogBtn" type="button" class="hover:text-white underline transition-colors">
+          Log leeren
+        </button>
+      </div>
+      <div id="eventLog"
+           class="font-mono-code text-xs rounded-xl border p-3 h-40 overflow-y-auto whitespace-pre-wrap leading-relaxed"
+           style="background-color: #101318; border-color: var(--border); color: #a9b4c7;"></div>
+    </div>
+
+  </div>
+
+  <script>
+    
+    // 1. SINGLE SOURCE OF TRUTH & ZUSTANDSVARIABLEN
+    const CONFIG = {
+      LANG: "de-DE",
+      TIME_OUT_SEND_MS: 1500, // 1,5 Sekunden Stille bis SendTrig
+      TIMER_TICK_MS: 50       // UI-Countdown-Auflösung
+    };
+
+    let microphone_button = false;             // Normaler Diktat-Modus (Cursorposition)
+    let microphone_button_autostart_2 = false; // Live-Modus / Auto-Send aktiv
+    let Core_Is_Active = false;                // Optional: true = Think (blockiert), false = Free (1)
+    let Is_Speaking = false;                   // true solange Sprache/Interim erkannt wird
+    let trigger_send = false;                  // Auslöse-Signal zum Senden
+
+    let sendTimerId = null;
+    let countdownIntervalId = null;
+    let simSpeakTimeoutId = null;
+    let remainingMs = CONFIG.TIME_OUT_SEND_MS;
+
+    // Cursor- & Delta-Tracking für sauberes Einfügen & Korrigieren
+    let lastSessionText = "";
+    let dictStartCursor = 0;
+    let dictEndCursor = 0;
+
+    // Beispielsätze für die Sprach-Simulation
+    const SIM_PHRASES = [
+      "Hallo System, prüfe bitte den aktuellen Projektordner.",
+      "Ergänze außerdem die Verriegelung für den Live-Modus.",
+      "Wenn der Core fertig gedacht hat, sende den Text automatisch.",
+      "Alles klar, der Ablauf funktioniert einwandfrei."
+    ];
+    let simPhraseIndex = 0;
+
+    
+    // 2. DOM-REFERENZEN
+    const promptInput = document.getElementById("promptInput");
+    const micBtn = document.getElementById("micBtn");
+    const liveBtn = document.getElementById("liveBtn");
+    const coreSimBtn = document.getElementById("coreSimBtn");
+    const simSpeakBtn = document.getElementById("simSpeakBtn");
+    const sendBtn = document.getElementById("sendBtn");
+    const clearLogBtn = document.getElementById("clearLogBtn");
+    const eventLog = document.getElementById("eventLog");
+
+    const badgeMic = document.getElementById("badgeMic");
+    const badgeLive = document.getElementById("badgeLive");
+    const badgeCore = document.getElementById("badgeCore");
+    const badgeSpeak = document.getElementById("badgeSpeak");
+    const badgeTimer = document.getElementById("badgeTimer");
+
+    function logEvent(msg) {
+      const time = new Date().toLocaleTimeString("de-DE", {
+        hour12: false,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+      eventLog.textContent = `[${time}] ${msg}\n` + eventLog.textContent;
+    }
+
+    
+    // 3. WEB SPEECH API INITIALISIERUNG (ECHTES MIKROFON)
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = CONFIG.LANG;
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      recognition.onstart = () => {
+        lastSessionText = "";
+        dictStartCursor = promptInput.selectionStart ?? promptInput.value.length;
+        dictEndCursor = promptInput.selectionEnd ?? promptInput.value.length;
+        logEvent("MicStream (Hardware) gestartet.");
+      };
+
+      recognition.onspeechstart = () => {
+        Is_Speaking = true;
+        stopAndResetTimer("Sprache erkannt -> STOP/RESET Timer");
+        updateUI();
+      };
+
+      recognition.onspeechend = () => {
+        Is_Speaking = false;
+        updateUI();
+        evaluateLiveGate("Sprache beendet");
+      };
+
+      recognition.onresult = (event) => {
+        Is_Speaking = true;
+        stopAndResetTimer("Zwischen-/Endergebnis -> STOP/RESET Timer");
+
+        let finalChunk = "";
+        let interimChunk = "";
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalChunk += transcript;
+          } else {
+            interimChunk += transcript;
+          }
+        }
+
+        const currentTranscript = (finalChunk + interimChunk).trim();
+        applyDeltaAtCursor(currentTranscript, Boolean(finalChunk));
+
+        if (finalChunk) {
+          lastSessionText = "";
+          dictStartCursor = promptInput.selectionStart;
+          dictEndCursor = dictStartCursor;
+          Is_Speaking = false;
+          evaluateLiveGate("Finales Segment geschrieben");
+        }
+
+        updateUI();
+      };
+
+      recognition.onerror = (event) => {
+        logEvent(`MicStream Info (${event.error}) – Tipp: Nutze 'Sprache simulieren (Test)' falls kein Mikrofon freigegeben ist.`);
+        Is_Speaking = false;
+        updateUI();
+      };
+
+      recognition.onend = () => {
+        Is_Speaking = false;
+        updateUI();
+        if (microphone_button || microphone_button_autostart_2) {
+          try {
+            recognition.start();
+          } catch (e) {
+            // Ignorieren, falls Start bereits läuft
+          }
+        }
+      };
+    } else {
+      logEvent("Hinweis: Browser ohne Web Speech API – nutze 'Sprache simulieren (Test)' zum Prüfen der Logik.");
+    }
+
+    
+    // 4. CURSOR- & DELTA-TEXTLOGIK
+    function applyDeltaAtCursor(newText, isFinal) {
+      if (!newText && !lastSessionText) return;
+
+      const fullValue = promptInput.value;
+      const before = fullValue.slice(0, dictStartCursor);
+      const after = fullValue.slice(dictEndCursor);
+
+      const needsLeadingSpace = before.length > 0 && !/\s$/.test(before) && newText.length > 0;
+      const formattedInsert = (needsLeadingSpace ? " " : "") + newText;
+
+      promptInput.value = before + formattedInsert + after;
+      dictEndCursor = dictStartCursor + formattedInsert.length;
+
+      promptInput.selectionStart = dictEndCursor;
+      promptInput.selectionEnd = dictEndCursor;
+      lastSessionText = newText;
+
+      if (isFinal) {
+        dictStartCursor = dictEndCursor;
+      }
+    }
+
+    
+    // 5. SCHALTLOGIK: AND-GATTER & 1,5s TIMER
+    
+    function evaluateLiveGate(reason = "") {
+      if (!microphone_button_autostart_2) {
+        stopAndResetTimer();
+        return;
+      }
+
+      // Negiertes Core-Signal: Core_Is_Active === false -> Free = 1
+      const isCoreFree = !Core_Is_Active;
+      const isSilent = !Is_Speaking;
+
+      if (isCoreFree && isSilent) {
+        if (!sendTimerId) {
+          startCountdownTimer(reason);
+        }
+      } else {
+        stopAndResetTimer(
+          Core_Is_Active
+            ? "CoreIsActive = TRUE -> STOP Timer (wartet auf Free)"
+            : "IsSpeaking = TRUE -> STOP/RESET Timer"
+        );
+      }
+      updateUI();
+    }
+
+    function startCountdownTimer(reason = "") {
+      stopAndResetTimer();
+      remainingMs = CONFIG.TIME_OUT_SEND_MS;
+      logEvent(`AND-Gatter FREE -> Timer RUNNING (1.50s -> 0) [${reason}]`);
+
+      countdownIntervalId = setInterval(() => {
+        remainingMs = Math.max(0, remainingMs - CONFIG.TIMER_TICK_MS);
+        updateUI();
+      }, CONFIG.TIMER_TICK_MS);
+
+      sendTimerId = setTimeout(() => {
+        clearInterval(countdownIntervalId);
+        countdownIntervalId = null;
+        sendTimerId = null;
+        remainingMs = 0;
+        updateUI();
+
+        if (microphone_button_autostart_2 && !Core_Is_Active && !Is_Speaking) {
+          fireSendTrigger("Auto-Send (1.5s Stille abgelaufen = 0)");
+        }
+      }, CONFIG.TIME_OUT_SEND_MS);
+    }
+
+    function stopAndResetTimer(logMsg = "") {
+      const wasRunning = Boolean(sendTimerId || countdownIntervalId);
+      if (sendTimerId) {
+        clearTimeout(sendTimerId);
+        sendTimerId = null;
+      }
+      if (countdownIntervalId) {
+        clearInterval(countdownIntervalId);
+        countdownIntervalId = null;
+      }
+      remainingMs = CONFIG.TIME_OUT_SEND_MS;
+      if (wasRunning && logMsg) {
+        logEvent(logMsg);
+      }
+      updateUI();
+    }
+
+    
+    // 6. SENDEIMPULS (SendTrig) & MODUS-STEUERUNG
+    function fireSendTrigger(source) {
+      const payload = promptInput.value.trim();
+      trigger_send = true;
+      updateUI();
+
+      if (!payload) {
+        logEvent(`SendTrig (${source}) ignoriert: Textfeld ist leer.`);
+        trigger_send = false;
+        remainingMs = CONFIG.TIME_OUT_SEND_MS;
+        updateUI();
+        return;
+      }
+
+      logEvent(`>>> SendTrig ausgelöst [${source}]: "${payload}"`);
+
+      // Textfeld nach dem Senden leeren
+      promptInput.value = "";
+      lastSessionText = "";
+      dictStartCursor = 0;
+      dictEndCursor = 0;
+      trigger_send = false;
+      remainingMs = CONFIG.TIME_OUT_SEND_MS;
+
+      // Im normalen MicBtn-Modus beendet Senden das Diktat
+      if (microphone_button) {
+        setMode("OFF");
+      }
+      updateUI();
+    }
+
+    function setMode(mode) {
+      stopAndResetTimer();
+
+      if (mode === "MIC") {
+        microphone_button = true;
+        microphone_button_autostart_2 = false;
+        dictStartCursor = promptInput.selectionStart ?? promptInput.value.length;
+        dictEndCursor = promptInput.selectionEnd ?? promptInput.value.length;
+        logEvent("Modus: MicBtn ON (Nur Mic leuchtet -> Diktat an Cursorposition)");
+        startRecognitionSafe();
+      } else if (mode === "LIVE") {
+        microphone_button = false;
+        microphone_button_autostart_2 = true;
+        dictStartCursor = promptInput.selectionStart ?? promptInput.value.length;
+        dictEndCursor = promptInput.selectionEnd ?? promptInput.value.length;
+        logEvent("Modus: LiveBtn ON (Nur Wave leuchtet -> Sammelt + Auto-Send)");
+        startRecognitionSafe();
+        evaluateLiveGate("LiveBtn aktiviert");
+      } else {
+        microphone_button = false;
+        microphone_button_autostart_2 = false;
+        Is_Speaking = false;
+        stopRecognitionSafe();
+        logEvent("Modus: OFF");
+      }
+      updateUI();
+    }
+
+    function startRecognitionSafe() {
+      if (!recognition) return;
+      try {
+        recognition.start();
+      } catch (e) {
+        // Läuft bereits
+      }
+    }
+
+    function stopRecognitionSafe() {
+      if (!recognition) return;
+      try {
+        recognition.stop();
+      } catch (e) {
+        // Bereits gestoppt
+      }
+    }
+
+    function setCoreIsActive(isActive) {
+      Core_Is_Active = Boolean(isActive);
+      logEvent(`CoreIsActive: ${Core_Is_Active ? "TRUE (Think -> blockiert)" : "FALSE (Free=1 -> freigegeben)"}`);
+      evaluateLiveGate("Core-Statuswechsel");
+      updateUI();
+    }
+
+    
+    // 7. SPRACH-SIMULATION FÜR DIREKTE VORSCHAU-TESTS
+    function simulateSpeechBurst() {
+      // Falls weder MicBtn noch LiveBtn aktiv ist, automatisch LiveBtn aktivieren
+      if (!microphone_button && !microphone_button_autostart_2) {
+        setMode("LIVE");
+      }
+
+      if (simSpeakTimeoutId) {
+        clearTimeout(simSpeakTimeoutId);
+      }
+
+      Is_Speaking = true;
+      stopAndResetTimer("Simulierte Sprache gestartet -> STOP/RESET Timer");
+      updateUI();
+
+      const phrase = SIM_PHRASES[simPhraseIndex % SIM_PHRASES.length];
+      simPhraseIndex++;
+
+      // Simuliert kurzzeitiges Sprechen (700ms) und schreibt dann den Text
+      simSpeakTimeoutId = setTimeout(() => {
+        applyDeltaAtCursor(phrase, true);
+        lastSessionText = "";
+        dictStartCursor = promptInput.selectionStart;
+        dictEndCursor = dictStartCursor;
+
+        Is_Speaking = false;
+        logEvent(`Simulierte Sprache beendet: "${phrase}"`);
+        updateUI();
+        evaluateLiveGate("Simulierte Sprechpause");
+      }, 700);
+    }
+
+    
+    // 8. EVENT-LISTENER & UI-AKTUALISIERUNG
+    micBtn.addEventListener("click", () => {
+      setMode(microphone_button ? "OFF" : "MIC");
+    });
+
+    liveBtn.addEventListener("click", () => {
+      setMode(microphone_button_autostart_2 ? "OFF" : "LIVE");
+    });
+
+    coreSimBtn.addEventListener("click", () => {
+      setCoreIsActive(!Core_Is_Active);
+    });
+
+    simSpeakBtn.addEventListener("click", () => {
+      simulateSpeechBurst();
+    });
+
+    sendBtn.addEventListener("click", () => {
+      fireSendTrigger("Manueller Klick auf Senden");
+    });
+
+    clearLogBtn.addEventListener("click", () => {
+      eventLog.textContent = "";
+      logEvent("Protokoll geleert.");
+    });
+
+    promptInput.addEventListener("click", () => {
+      dictStartCursor = promptInput.selectionStart;
+      dictEndCursor = promptInput.selectionEnd;
+      lastSessionText = "";
+    });
+
+    promptInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        fireSendTrigger("Enter-Taste");
+      }
+    });
+
+    function updateUI() {
+      micBtn.classList.toggle("btn-mic-active", microphone_button);
+      liveBtn.classList.toggle("btn-live-active", microphone_button_autostart_2);
+      coreSimBtn.classList.toggle("btn-core-active", Core_Is_Active);
+      simSpeakBtn.classList.toggle("btn-sim-speaking", Is_Speaking);
+
+      // Badge: MicBtn
+      badgeMic.textContent = `MicBtn: ${microphone_button ? "ON" : "OFF"}`;
+      badgeMic.style.backgroundColor = microphone_button ? "rgba(239, 68, 68, 0.25)" : "#1f242e";
+      badgeMic.style.borderColor = microphone_button ? "var(--mic-active)" : "var(--border)";
+      badgeMic.style.color = microphone_button ? "#ffffff" : "var(--muted)";
+
+      // Badge: LiveBtn
+      badgeLive.textContent = `LiveBtn: ${microphone_button_autostart_2 ? "ON" : "OFF"}`;
+      badgeLive.style.backgroundColor = microphone_button_autostart_2 ? "rgba(16, 185, 129, 0.25)" : "#1f242e";
+      badgeLive.style.borderColor = microphone_button_autostart_2 ? "var(--live-active)" : "var(--border)";
+      badgeLive.style.color = microphone_button_autostart_2 ? "#ffffff" : "var(--muted)";
+
+      // Badge: CoreIsActive
+      badgeCore.textContent = Core_Is_Active ? "CoreIsActive: TRUE (Think)" : "CoreIsActive: FALSE (Free=1)";
+      badgeCore.style.backgroundColor = Core_Is_Active ? "rgba(245, 158, 11, 0.25)" : "#1f242e";
+      badgeCore.style.borderColor = Core_Is_Active ? "var(--core-active)" : "var(--border)";
+      badgeCore.style.color = Core_Is_Active ? "#ffffff" : "var(--muted)";
+
+      // Badge: IsSpeaking
+      badgeSpeak.textContent = `IsSpeaking: ${Is_Speaking ? "TRUE" : "FALSE"}`;
+      badgeSpeak.style.backgroundColor = Is_Speaking ? "rgba(139, 92, 246, 0.25)" : "#1f242e";
+      badgeSpeak.style.borderColor = Is_Speaking ? "#8b5cf6" : "var(--border)";
+      badgeSpeak.style.color = Is_Speaking ? "#ffffff" : "var(--muted)";
+
+      // Badge: Timer
+      const isRunning = Boolean(sendTimerId);
+      badgeTimer.textContent = isRunning
+        ? `Timer: RUNNING (${(remainingMs / 1000).toFixed(2)}s)`
+        : `Timer: STOP (${(remainingMs / 1000).toFixed(2)}s)`;
+      badgeTimer.style.backgroundColor = isRunning ? "rgba(59, 130, 246, 0.25)" : "#1f242e";
+      badgeTimer.style.borderColor = isRunning ? "var(--accent)" : "var(--border)";
+      badgeTimer.style.color = isRunning ? "#ffffff" : "var(--muted)";
+    }
+
+    // Initialer Log-Eintrag & UI-Start
+    logEvent("System bereit. Teste 'LiveBtn', 'CoreIsActive (Test)' und 'Sprache simulieren (Test)'.");
+    updateUI();
+  </script>
+</body>
+</html>

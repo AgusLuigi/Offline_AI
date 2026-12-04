@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KI-Agent-Workbench</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & THEME VARIABLES (DARK & LIGHT)
+       ========================================================================= */
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      --bg-app: #090d16;
+      --bg-surface: #111827;
+      --bg-elevated: #182234;
+      --bg-input: #05080f;
+      --bg-user-bubble: #1d4ed8;
+      --bg-user-bubble-border: rgba(96, 165, 250, 0.45);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.34);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      /* Linker Bereich (Gelb / Navigation & Werkzeuge) & Rechter Bereich (Rot / Agent & System) */
+      --accent-left: #eab308;
+      --accent-left-soft: rgba(234, 179, 8, 0.14);
+      --accent-right: #ef4444;
+      --accent-right-soft: rgba(239, 68, 68, 0.14);
+      --accent-center: #38bdf8;
+      --accent-yellow-bg: rgba(234, 179, 8, 0.14);
+      --accent-yellow-border: rgba(234, 179, 8, 0.45);
+      --accent-green-bg: rgba(132, 169, 86, 0.18);
+      --accent-green-border: rgba(132, 169, 86, 0.52);
+
+      --scrollbar-track: rgba(100, 116, 139, 0.18);
+      --scrollbar-thumb: rgba(148, 163, 184, 0.55);
+      --scrollbar-thumb-hover: rgba(203, 213, 225, 0.85);
+      --shadow-elevated: 0 18px 40px rgba(0, 0, 0, 0.45);
+
+      --left-pane-pct: 28;
+      --right-pane-pct: 32;
+    }
+
+    html[data-theme="light"] {
+      --bg-app: #eef2f6;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f8fafc;
+      --bg-input: #0f172a;
+      --bg-user-bubble: #2563eb;
+      --bg-user-bubble-border: rgba(37, 99, 235, 0.35);
+      --border-subtle: rgba(15, 23, 42, 0.12);
+      --border-strong: rgba(15, 23, 42, 0.24);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --accent-left: #ca8a04;
+      --accent-left-soft: rgba(202, 138, 4, 0.13);
+      --accent-right: #dc2626;
+      --accent-right-soft: rgba(220, 38, 38, 0.11);
+      --accent-center: #0284c7;
+      --accent-yellow-bg: rgba(250, 204, 21, 0.22);
+      --accent-yellow-border: rgba(202, 138, 4, 0.5);
+      --accent-green-bg: rgba(136, 176, 75, 0.22);
+      --accent-green-border: rgba(101, 163, 13, 0.48);
+
+      --scrollbar-track: rgba(148, 163, 184, 0.25);
+      --scrollbar-thumb: rgba(100, 116, 139, 0.55);
+      --scrollbar-thumb-hover: rgba(71, 85, 105, 0.85);
+      --shadow-elevated: 0 14px 30px rgba(15, 23, 42, 0.12);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      overflow: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .mono-font {
+      font-family: var(--font-mono);
+    }
+
+    .custom-scroll {
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 9px;
+      height: 9px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-track {
+      background: var(--scrollbar-track);
+      border-radius: 9999px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+
+    /* =========================================================================
+       2. DESKTOP & LANDSCAPE 3-COLUMN WORKSPACE WITH DRAGGABLE RESIZERS
+       ========================================================================= */
+    #app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    #top-header {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.45rem 0.8rem;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      z-index: 30;
+    }
+
+    #main-workspace {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      max-width: 1920px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns:
+        minmax(150px, calc(var(--left-pane-pct) * 1%))
+        10px
+        minmax(56px, 1fr)
+        10px
+        minmax(170px, calc(var(--right-pane-pct) * 1%));
+      gap: 0.25rem;
+      padding: 0.45rem;
+      overflow: hidden;
+    }
+
+    #main-workspace.left-collapsed {
+      grid-template-columns:
+        48px
+        10px
+        minmax(56px, 1fr)
+        10px
+        minmax(170px, calc(var(--right-pane-pct) * 1%));
+    }
+
+    #main-workspace.right-collapsed {
+      grid-template-columns:
+        minmax(150px, calc(var(--left-pane-pct) * 1%))
+        10px
+        minmax(56px, 1fr)
+        10px
+        48px;
+    }
+
+    #main-workspace.left-collapsed.right-collapsed {
+      grid-template-columns:
+        48px
+        10px
+        minmax(120px, 1fr)
+        10px
+        48px;
+    }
+
+    .pane-panel {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.9rem;
+      box-shadow: var(--shadow-elevated);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Linker Bereich (Gelb) & Rechter Bereich (Rot) */
+    #panel-left {
+      border-top: 3px solid var(--accent-left);
+    }
+
+    #panel-center {
+      border-top: 3px solid var(--accent-center);
+    }
+
+    #panel-right {
+      border-top: 3px solid var(--accent-right);
+    }
+
+    .pane-resizer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 10px;
+      height: 100%;
+      cursor: col-resize;
+      touch-action: none;
+      user-select: none;
+      border-radius: 9999px;
+      z-index: 20;
+    }
+
+    .pane-resizer::after {
+      content: '';
+      width: 3px;
+      height: 44px;
+      border-radius: 9999px;
+      background: var(--border-strong);
+      transition: background-color 0.15s ease, height 0.15s ease;
+    }
+
+    .pane-resizer:hover::after,
+    .pane-resizer.is-dragging::after {
+      background: var(--accent-center);
+      height: 68px;
+    }
+
+    .pane-panel.is-collapsed .pane-expanded-view {
+      display: none !important;
+    }
+
+    .pane-panel.is-collapsed .pane-collapsed-rail {
+      display: flex !important;
+    }
+
+    .pane-collapsed-rail {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 0.35rem;
+      padding: 0.4rem 0.15rem;
+      height: 100%;
+      width: 100%;
+    }
+
+    /* =========================================================================
+       3. MOBILE PORTRAIT (<= 768px VERTICAL):
+          - Gelbes Panel (links) bleibt IMMER links verankert beim Öffnen & Schließen
+          - Rotes Panel (rechts) bleibt IMMER rechts verankert und wandert nie nach links
+          - Gegenseitiges Ausschließen bei ~85-90% Ausklappbreite/Höhe
+       ========================================================================= */
+    @media (max-width: 768px) and (orientation: portrait) {
+      .pane-resizer {
+        display: none !important;
+      }
+
+      #main-workspace,
+      #main-workspace.left-collapsed,
+      #main-workspace.right-collapsed,
+      #main-workspace.left-collapsed.right-collapsed {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        padding: 0.35rem;
+        gap: 0.35rem;
+        overflow: hidden;
+      }
+
+      /* Vertikale Reihenfolge: Gelb (links) oben, Rot (rechts) darunter, Dialog (blau) unten */
+      #panel-left {
+        order: 1;
+        align-self: flex-start;
+      }
+
+      #panel-right {
+        order: 2;
+        align-self: flex-end;
+      }
+
+      #panel-center {
+        order: 3;
+        flex: 1 1 auto;
+        min-height: 0;
+        transition: opacity 0.2s ease, max-height 0.2s ease;
+      }
+
+      /* Gelbes Panel: links verankert beim Öffnen und Schließen */
+      #panel-left.is-collapsed {
+        flex: 0 0 auto;
+        width: auto;
+        max-width: 90vw;
+        align-self: flex-start;
+      }
+
+      #panel-left.is-collapsed .pane-collapsed-rail {
+        flex-direction: row;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.25rem 0.5rem;
+        height: auto;
+        width: auto;
+      }
+
+      #panel-left:not(.is-collapsed) {
+        flex: 0 0 88dvh;
+        width: 88vw;
+        max-width: 90vw;
+        max-height: 90dvh;
+        min-height: 85dvh;
+        align-self: flex-start;
+        z-index: 25;
+      }
+
+      /* Rotes Panel: dauerhaft rechts verankert beim Öffnen und Schließen */
+      #panel-right.is-collapsed {
+        flex: 0 0 auto;
+        width: auto;
+        max-width: 90vw;
+        align-self: flex-end;
+      }
+
+      #panel-right.is-collapsed .pane-collapsed-rail {
+        flex-direction: row;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.25rem 0.5rem;
+        height: auto;
+        width: auto;
+      }
+
+      #panel-right .right-panel-header {
+        justify-content: flex-end;
+      }
+
+      #panel-right:not(.is-collapsed) {
+        flex: 0 0 88dvh;
+        width: 88vw;
+        max-width: 90vw;
+        max-height: 90dvh;
+        min-height: 85dvh;
+        align-self: flex-end;
+        z-index: 25;
+      }
+
+      #main-workspace.mobile-has-open-drawer #panel-center {
+        flex: 0 1 auto;
+        min-height: 36px;
+        max-height: 10dvh;
+        opacity: 0.25;
+        pointer-events: none;
+      }
+    }
+
+    /* =========================================================================
+       4. TILES, MESSENGER BUBBLES & THINK ACCORDION
+       ========================================================================= */
+    .grid-4-cols {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.28rem;
+    }
+
+    .symbol-tile {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      min-height: 30px;
+      border-radius: 0.55rem;
+      font-size: 0.92rem;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.1s ease, border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .symbol-tile:hover {
+      transform: translateY(-1px);
+      border-color: var(--border-strong);
+    }
+
+    .symbol-tile.left-active {
+      background: rgba(234, 179, 8, 0.24);
+      border-color: rgba(234, 179, 8, 0.85);
+    }
+
+    .symbol-tile.right-active {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: rgba(239, 68, 68, 0.85);
+    }
+
+    .symbol-tile.ring-selected {
+      outline: 2px solid #facc15;
+      outline-offset: 1px;
+    }
+
+    .tile-usage-dot {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      background: #22c55e;
+    }
+
+    /* Dialog stream & messenger user bubbles aligned right */
+    #chat-stream {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 0.7rem 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .user-bubble-row {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.25rem;
+    }
+
+    .user-bubble {
+      max-width: 85%;
+      border-radius: 0.85rem 0.85rem 0.2rem 0.85rem;
+      background: var(--bg-user-bubble);
+      border: 1px solid var(--bg-user-bubble-border);
+      color: #ffffff;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.8125rem;
+      line-height: 1.45;
+      word-break: break-word;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
+    }
+
+    .bubble-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .bubble-action-btn {
+      border-radius: 0.45rem;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      padding: 0.14rem 0.45rem;
+      font-size: 0.65rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .bubble-action-btn:hover {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .assistant-card {
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      padding: 0.7rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .think-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: transparent;
+      border: none;
+      color: var(--accent-center);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .think-chevron {
+      display: inline-block;
+      transition: transform 0.18s ease;
+    }
+
+    .think-chevron.is-open {
+      transform: rotate(90deg);
+    }
+
+    .think-steps-list {
+      margin: 0;
+      padding: 0.45rem 0.7rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.6875rem;
+      list-style-position: inside;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .viewer-fullscreen-active {
+      position: fixed !important;
+      inset: 1rem !important;
+      z-index: 60 !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- TOP BAR (ohne doppelten Hell-/Dunkel-Button; Theme-Switch liegt im 4x2-Feld) -->
+    <header id="top-header">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 font-bold text-xs shrink-0">AI</span>
+        <div class="min-w-0">
+          <h1 id="app-title" class="text-sm font-semibold truncate">KI-Agent-Workbench</h1>
+          <p id="status-banner" class="text-[11px] truncate" style="color: var(--text-secondary);">Bereit · Agent: research_code</p>
+        </div>
+      </div>
+
+      <div class="flex items-center flex-wrap gap-2">
+        <label for="agent-selector" class="sr-only">Agent auswählen</label>
+        <select id="agent-selector" class="rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer" style="background: var(--bg-elevated); border: 1px solid var(--border-strong); color: var(--text-primary);">
+          <option value="research_code">Agent: Jupyter &amp; Code</option>
+          <option value="web_analyst">Agent: Web &amp; Datenanalyse</option>
+          <option value="fs_architect">Agent: Dateisystem &amp; Build</option>
+        </select>
+
+        <button id="btn-stochastic-scan" type="button" class="rounded-lg px-2.5 py-1 text-xs font-semibold cursor-pointer" style="background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.45); color: #fcd34d;">
+          Stochastik-Scan
+        </button>
+
+        <span id="notebook-discovery-badge" class="mono-font text-[10px] px-2 py-1 rounded-lg" style="background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-secondary);">
+          NB: auto-scan
+        </span>
+      </div>
+    </header>
+
+    <!-- MAIN 3-COLUMN WORKSPACE -->
+    <main id="main-workspace">
+      <!-- LINKER BEREICH (GELB): 4x4 TOOL GRID & KONFIGURATION (IMMER LINKS VERANKERT) -->
+      <aside id="panel-left" class="pane-panel" aria-label="Linkes Werkzeug-Panel (Gelb)">
+        <div id="left-collapsed-rail" class="pane-collapsed-rail" style="background: var(--accent-left-soft);"></div>
+
+        <div class="pane-expanded-view flex flex-col flex-1 min-h-0">
+          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 shrink-0" style="background: var(--accent-left-soft); border-bottom: 1px solid var(--border-subtle);">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background: var(--accent-left);"></span>
+              <span class="text-xs font-bold text-amber-300">WERKZEUGE</span>
+            </div>
+            <button id="btn-toggle-left" type="button" title="Linkes Panel klappen" aria-label="Linkes Panel ein- oder ausklappen" class="rounded-md px-2 py-0.5 text-xs font-extrabold cursor-pointer bg-yellow-400 text-slate-950 border border-yellow-200">
+              ◂
+            </button>
+          </div>
+
+          <div class="custom-scroll flex-1 min-h-0 p-2.5 flex flex-col gap-2.5">
+            <div class="rounded-xl p-2 flex flex-col gap-1.5" style="background: var(--bg-elevated); border: 1px solid var(--border-subtle);">
+              <div class="flex items-center justify-between gap-1">
+                <label for="keyword-scan-input" class="text-[11px] font-semibold" style="color: var(--text-secondary);">Schlüsselwörter</label>
+                <span id="active-agent-badge" class="mono-font text-[10px] font-medium px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">research_code</span>
+              </div>
+              <div class="flex gap-1.5">
+                <input id="keyword-scan-input" type="text" value="Jupyter Notebook, Code Execution, Web Search" class="flex-1 min-w-0 rounded-lg px-2 py-1 text-xs" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-primary);" />
+                <button id="btn-apply-keywords" type="button" class="rounded-lg px-2.5 py-1 text-xs font-semibold cursor-pointer bg-yellow-400 text-slate-950 shrink-0">Bind</button>
+              </div>
+            </div>
+
+            <section aria-label="4x4 Symbol-Raster">
+              <div id="left-tools-grid" class="grid-4-cols"></div>
+            </section>
+
+            <section id="tool-config-modal" class="hidden rounded-xl p-2.5 flex flex-col gap-2" style="background: var(--bg-elevated); border: 1px solid rgba(250, 204, 21, 0.7);" aria-label="Werkzeug-Konfiguration">
+              <div class="flex items-center justify-between gap-1 pb-1" style="border-bottom: 1px solid var(--border-subtle);">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span id="cfg-tool-icon" class="text-sm">🌐</span>
+                  <h3 id="cfg-tool-title" class="text-xs font-bold text-amber-300 truncate">Werkzeug-Details</h3>
+                </div>
+                <button id="btn-close-tool-cfg" type="button" aria-label="Werkzeug schließen und deaktivieren" title="Schließen &amp; deaktivieren (✕)" class="rounded-md px-1.5 py-0.5 text-xs font-bold cursor-pointer hover:bg-red-500/25">✕</button>
+              </div>
+              <p id="cfg-tool-desc" class="text-[11px] leading-snug" style="color: var(--text-secondary);"></p>
+              <div id="cfg-tool-switches" class="flex flex-col gap-1"></div>
+            </section>
+
+            <section id="yellow-stochastic-field" class="rounded-xl p-2.5 flex flex-col gap-1.5" style="background: var(--accent-yellow-bg); border: 1px solid var(--accent-yellow-border);">
+              <div class="flex items-center justify-between gap-1">
+                <h2 class="text-xs font-bold text-amber-400">Werkzeug-Anpassung</h2>
+                <div class="flex items-center gap-1">
+                  <span id="yellow-match-score" class="mono-font text-[10px] font-semibold text-amber-300">P = 0.94</span>
+                  <button id="btn-toggle-yellow" type="button" title="Schließen (✕)" aria-label="Werkzeug-Anpassung schließen" class="rounded-md px-1.5 py-0.5 text-xs font-bold cursor-pointer">✕</button>
+                </div>
+              </div>
+              <p id="yellow-field-summary" class="text-[11px] leading-snug"></p>
+              <div id="yellow-field-tags" class="flex flex-wrap gap-1"></div>
+            </section>
+
+            <section id="green-stochastic-field" class="rounded-xl p-2.5 flex flex-col gap-1.5" style="background: var(--accent-green-bg); border: 1px solid var(--accent-green-border);">
+              <div class="flex items-center justify-between gap-1">
+                <h2 class="text-xs font-bold text-lime-400">Freigegebene Funktionen</h2>
+                <div class="flex items-center gap-1">
+                  <span id="green-active-count" class="text-[10px] font-medium text-lime-300">0 aktiv</span>
+                  <button id="btn-toggle-green" type="button" title="Schließen (✕)" aria-label="Freigegebene Funktionen schließen" class="rounded-md px-1.5 py-0.5 text-xs font-bold cursor-pointer">✕</button>
+                </div>
+              </div>
+              <div id="green-body-content" class="flex flex-wrap gap-1"></div>
+            </section>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RESIZER 1 -->
+      <div id="resizer-left" class="pane-resizer" role="separator" aria-orientation="vertical" aria-label="Linke Spaltenbreite anpassen" title="Ziehen zum Anpassen der Breite"></div>
+
+      <!-- ZENTRALER BEREICH (BLAU): DIALOG-STREAM, RECHTSBÜNDIGE BUBBLES & THINK -->
+      <section id="panel-center" class="pane-panel" aria-label="Zentraler Dialog-Container">
+        <div class="flex items-center justify-between gap-2 px-3 py-1.5 shrink-0" style="background: var(--bg-elevated); border-bottom: 1px solid var(--border-subtle);">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background: var(--accent-center);"></span>
+            <h2 class="text-xs font-bold truncate">DIALOG-STREAM &amp; THINK</h2>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="think-pref-badge" class="mono-font text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30">Think: Standard zu</span>
+            <button id="btn-clear-chat" type="button" title="Dialog leeren (✕)" aria-label="Dialog leeren" class="rounded-md px-1.5 py-0.5 text-xs font-bold cursor-pointer hover:bg-red-500/25">✕</button>
+          </div>
+        </div>
+
+        <div id="chat-stream" class="custom-scroll"></div>
+
+        <div class="p-2.5 shrink-0 flex flex-col gap-1.5" style="border-top: 1px solid var(--border-subtle); background: var(--bg-surface);">
+          <div class="flex items-center gap-1.5 rounded-2xl px-2.5 py-1.5" style="background: var(--bg-input); color: #f1f5f9; border: 1px solid rgba(51, 65, 85, 0.85);">
+            <button id="btn-plus-context" type="button" title="Lokale Datei hinzufügen" class="w-8 h-8 rounded-xl bg-slate-800 text-sky-400 font-bold cursor-pointer shrink-0">+</button>
+            <input id="local-file-picker" type="file" multiple class="hidden" />
+
+            <textarea id="chat-input" rows="1" placeholder="Nachricht eingeben..." class="flex-1 min-w-0 resize-none bg-transparent border-0 text-xs text-slate-100 py-1 focus:outline-none" style="max-height: 96px;"></textarea>
+
+            <button id="btn-mic-input" type="button" title="Spracheingabe" class="w-8 h-8 rounded-xl bg-slate-800 text-amber-300 cursor-pointer shrink-0">🎙️</button>
+            <button id="btn-send-prompt" type="button" class="h-8 px-3 rounded-xl bg-sky-500 text-slate-950 text-xs font-bold cursor-pointer shrink-0">Senden</button>
+          </div>
+          <div id="ui-feedback-bar" class="text-[11px] min-h-[16px]" style="color: var(--text-secondary);"></div>
+        </div>
+      </section>
+
+      <!-- RESIZER 2 -->
+      <div id="resizer-right" class="pane-resizer" role="separator" aria-orientation="vertical" aria-label="Rechte Spaltenbreite anpassen" title="Ziehen zum Anpassen der Breite"></div>
+
+      <!-- RECHTER BEREICH (ROT): 4x2 MODUS-FELD & VIEWER (IM HANDY-HOCHFORMAT DAUERHAFT RECHTS) -->
+      <aside id="panel-right" class="pane-panel" aria-label="Rechtes System- und Modus-Panel (Rot)">
+        <div id="right-collapsed-rail" class="pane-collapsed-rail" style="background: var(--accent-right-soft);"></div>
+
+        <div class="pane-expanded-view flex flex-col flex-1 min-h-0">
+          <div class="right-panel-header flex items-center justify-between gap-2 px-2.5 py-1.5 shrink-0" style="background: var(--accent-right-soft); border-bottom: 1px solid var(--border-subtle);">
+            <button id="btn-toggle-right" type="button" title="Rechtes Panel klappen" aria-label="Rechtes Panel ein- oder ausklappen" class="rounded-md px-2 py-0.5 text-xs font-extrabold cursor-pointer bg-red-600 text-white border border-red-400">
+              ▸
+            </button>
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span id="active-right-mode-badge" class="mono-font text-[10px] text-red-300 truncate">VS Code</span>
+              <span class="w-2 h-2 rounded-full shrink-0" style="background: var(--accent-right);"></span>
+            </div>
+          </div>
+
+          <div class="p-2.5 shrink-0" style="border-bottom: 1px solid var(--border-subtle);">
+            <div id="right-modes-grid" class="grid-4-cols"></div>
+          </div>
+
+          <div id="workspace-view" class="flex-1 min-h-0 p-2.5 flex flex-col overflow-hidden">
+            <div id="view-empty-stage" class="hidden flex-1 rounded-xl border border-dashed flex flex-col items-center justify-center text-center p-4 text-xs" style="border-color: var(--border-strong); color: var(--text-secondary);">
+              <p class="font-semibold" style="color: var(--text-primary);">Session / Ansicht beendet</p>
+              <p class="mt-1">Wähle oben im 4×2-Raster einen Modus aus.</p>
+            </div>
+
+            <!-- VIEW 1: VS CODE -->
+            <div id="view-vscode" class="flex-1 min-h-0 rounded-xl flex flex-col overflow-hidden" style="background: var(--bg-elevated); border: 1px solid var(--border-subtle);">
+              <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 shrink-0" style="background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle);">
+                <div class="min-w-0">
+                  <span class="text-xs font-bold block">VS Code · Projektordner</span>
+                  <span class="mono-font text-[10px] block" style="color: var(--text-secondary);">/workspace/agent-project-01</span>
+                </div>
+                <div class="flex gap-1">
+                  <button id="btn-download-file" type="button" title="Datei herunterladen" class="rounded-md px-2 py-0.5 text-xs font-bold cursor-pointer bg-red-600 text-white">⬇</button>
+                  <button id="btn-close-vscode-session" type="button" title="VS-Code-Session schließen (✕)" aria-label="VS-Code-Session schließen" class="rounded-md px-1.5 py-0.5 text-xs font-bold cursor-pointer hover:bg-red-500/25">✕</button>
+                </div>
+              </div>
+              <div class="flex-1 min-h-0 grid" style="grid-template-columns: 34% 66%;">
+                <div id="project-file-list" class="custom-scroll p-1.5 flex flex-col gap-1" style="border-right: 1px solid var(--border-subtle); background: var(--bg-surface);"></div>
+                <div class="p-2 flex flex-col min-h-0" style="background: var(--bg-input);">
+                  <div class="flex justify-between text-[10px] text-slate-400 pb-1 mb-1" style="border-bottom: 1px solid #1e293b;">
+                    <span id="active-file-name" class="mono-font font-semibold text-slate-200">analysis.ipynb</span>
+                    <span id="active-file-size" class="mono-font">1.4 KB</span>
+                  </div>
+                  <pre id="file-preview-content" class="mono-font custom-scroll text-[11px] text-slate-200 whitespace-pre-wrap break-words flex-1"></pre>
+                </div>
+              </div>
+            </div>
+
+            <!-- VIEW 2: TERMINAL -->
+            <div id="view-terminal" class="hidden flex-1 min-h-0 rounded-xl flex flex-col overflow-hidden" style="background: var(--bg-input); color: #f1f5f9; border: 1px solid #1e293b;">
+              <div class="flex items-center justify-between px-2.5 py-1.5 shrink-0" style="border-bottom: 1px solid #1e293b;">
+                <span class="mono-font text-xs font-semibold text-emerald-400">$_ Terminal / CMD</span>
+                <button id="btn-close-terminal" type="button" aria-label="Terminal schließen" class="rounded-md px-1.5 py-0.5 text-xs font-bold cursor-pointer text-slate-300 hover:bg-red-500/25">✕</button>
+              </div>
+              <div id="terminal-output" class="mono-font custom-scroll flex-1 p-2.5 text-xs text-slate-300 whitespace-pre-wrap"></div>
+              <form id="terminal-form" class="flex gap-1.5 px-2.5 py-1.5" style="border-top: 1px solid #1e293b;">
+                <span class="mono-font text-xs text-emerald-400 self-center">&gt;</span>
+                <input id="terminal-input" type="text" placeholder="Befehl (help, status, scan <kw>, discover, preview, clear)..." class="mono-font flex-1 min-w-0 bg-transparent border-0 text-xs text-slate-100 focus:outline-none" />
+                <button type="submit" class="rounded px-2 py-0.5 text-[11px] bg-slate-800 text-emerald-300 cursor-pointer">Run</button>
+              </form>
+            </div>
+
+            <!-- VIEW 3: RESULT VIEWER -->
+            <div id="view-viewer" class="hidden flex-1 min-h-0 rounded-xl flex flex-col p-2.5 gap-2 overflow-hidden" style="background: var(--accent-green-bg); border: 1px solid var(--accent-green-border);">
+              <div class="flex items-center justify-between gap-2 shrink-0">
+                <div class="min-w-0">
+                  <span class="text-xs font-bold text-lime-200 block">Ergebnis-Viewer</span>
+                  <span id="viewer-subtitle" class="text-[10px] block" style="color: var(--text-secondary);">Artefakt-Vorschau</span>
+                </div>
+                <div class="flex gap-1">
+                  <button id="btn-toggle-fullscreen-viewer" type="button" title="Vollbild" class="rounded-md px-1.5 py-0.5 text-xs font-bold cursor-pointer text-lime-200">⛶</button>
+                  <button id="btn-close-viewer" type="button" aria-label="Viewer schließen" class="rounded-md px-1.5 py-0.5 text-xs font-bold cursor-pointer text-lime-200">✕</button>
+                </div>
+              </div>
+              <div id="result-viewer-stage" class="custom-scroll flex-1 min-h-0 rounded-lg p-2.5 text-xs" style="background: var(--bg-surface); border: 1px solid var(--border-subtle);"></div>
+            </div>
+
+            <!-- VIEW 4: JUPYTER KERNEL -->
+            <div id="view-jupyter" class="hidden flex-1 min-h-0 rounded-xl flex flex-col overflow-hidden" style="background: var(--bg-elevated); border: 1px solid rgba(56, 189, 248, 0.4);">
+              <div class="flex items-center justify-between px-2.5 py-1.5 shrink-0" style="background: rgba(56, 189, 248, 0.1); border-bottom: 1px solid var(--border-subtle);">
+                <div class="min-w-0">
+                  <span class="text-xs font-bold text-sky-300 block">Jupyter Kernel · Python 3</span>
+                  <span id="jupyter-kernel-status" class="text-[10px]" style="color: var(--text-secondary);">Verbunden · Bereit</span>
+                </div>
+                <button id="btn-kill-jupyter-session" type="button" aria-label="Jupyter-Session beenden" class="rounded-md px-1.5 py-0.5 text-xs font-bold cursor-pointer bg-red-500/20 text-red-200">✕</button>
+              </div>
+              <div id="jupyter-cells-output" class="mono-font custom-scroll flex-1 p-2.5 text-xs">
+                <div class="rounded-lg p-2 bg-slate-950 text-slate-200 border border-slate-800">
+                  <div class="text-[10px] text-sky-400 mb-1">In [1]:</div>
+                  <div>import sys; print("Python Kernel:", sys.version.split()[0])</div>
+                  <div class="text-emerald-400 mt-1">Out [1]: Python Kernel: 3.11.9</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- VIEW 5: LOGS -->
+            <div id="view-logs" class="hidden flex-1 min-h-0 rounded-xl flex flex-col p-2.5 gap-2 overflow-hidden" style="background: var(--bg-elevated); border: 1px solid var(--border-subtle);">
+              <div class="flex items-center justify-between pb-1 shrink-0" style="border-bottom: 1px solid var(--border-subtle);">
+                <span class="text-xs font-bold" style="color: var(--text-secondary);">Protokoll</span>
+                <button id="btn-close-logs" type="button" aria-label="Protokoll schließen" class="rounded-md px-1.5 py-0.5 text-xs font-bold cursor-pointer">✕</button>
+              </div>
+              <div id="audit-log-list" class="mono-font custom-scroll flex-1 text-[11px] flex flex-col gap-1" style="color: var(--text-secondary);"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         0. GLOBAL SETDEFAULT CONFIGURATION & NOTEBOOK AUTO-DISCOVERY
+         ======================================================================= */
+      const _cfg = Object.create(null);
+
+      /**
+       * Gibt den vorhandenen Wert zurück, falls der Schlüssel existiert und nicht undefined ist;
+       * andernfalls wird der Standardwert gesetzt und zurückgegeben.
+       */
+      function setDefault(key, defaultValue) {
+        if (Object.prototype.hasOwnProperty.call(_cfg, key) && _cfg[key] !== undefined) {
+          return _cfg[key];
+        }
+        _cfg[key] = defaultValue;
+        return _cfg[key];
+      }
+
+      // Netzwerk-, Socket- & Projekt-Defaults
+      setDefault('SOCKET_TIMEOUT', 10.0);
+      setDefault('API_TIMEOUT', 30.0);
+      setDefault('MAX_START_RETRIES', 5);
+      setDefault('RETRY_WAIT_SEC', 2.0);
+      setDefault('PORT_DEFAULT', 11434);
+      setDefault('PROJECT_MODELS_DIR', './data/models');
+
+      // Ollama-Modellkonfiguration
+      setDefault('OLLAMA_MODEL_CODE_LOW', 'qwen2.5-coder:7b');
+      setDefault('OLLAMA_MODEL_CODE_HIGH', 'qwen2.5-coder:14b');
+      setDefault('OLLAMA_MODEL_LOGIC_LOW', 'mistral:7b');
+      setDefault('OLLAMA_MODEL_LOGIC_HIGH', 'deepseek-r1:14b');
+      setDefault('OLLAMA_MODEL_REASONING', 'deepseek-r1:14b');
+      setDefault('OLLAMA_MODEL_TEXT_LOW', 'llama3.2:8b');
+      setDefault('OLLAMA_MODEL_TEXT_HIGH', 'llama3.1:70b');
+      setDefault('OLLAMA_MODEL_FUSION', 'gemma3:4b');
+
+      // Runner-Agent-Konfiguration & Schutzgrenzen (inkl. MAX_PLAN_STEPS = 5)
+      setDefault('MAX_PLAN_STEPS', 5);
+      setDefault('MAX_RETRIES', 3);
+      setDefault('MAX_ESCALATIONS', 2);
+      setDefault('MAX_TOOL_TURNS', 4);
+      setDefault('MAX_CONCURRENT_LLM_CALLS', 3);
+      setDefault('CMD_TIMEOUT_SEC', 120);
+      setDefault('WEB_TIMEOUT_SEC', 20);
+      setDefault('MODEL_CALL_TIMEOUT_SEC', 120.0);
+      setDefault('MAX_MODEL_SIZE_GB', 20.0);
+      setDefault('DEFAULT_NUM_CTX', 4096);
+      setDefault('QUALIFICATION_PASS_PCT', 70.0);
+      setDefault('QUALIFICATION_RENORM_PCT', 50.0);
+      setDefault('ALLOW_DESKTOP_EXPORT', false);
+      setDefault('ALLOW_ONLINE_NLI_DOWNLOAD', false);
+      setDefault('BENCHMARK_LATENCY_BUDGET_S', 60.0);
+
+      // Runner-Pfade & Zustandsdateien
+      setDefault('RUNNER_SANDBOX_ROOT', './runner_sandbox');
+      setDefault('RUNNER_STATE_FILE', './runner_sandbox/runner_session_state.json');
+      setDefault('RUNNER_KNOWLEDGE_DB', './runner_sandbox/runner_knowledge.db');
+
+      // Ziel-Notebook & Aktions-Trigger (on / off / status / start / stop)
+      setDefault('TARGET_NOTEBOOK_NAME', 'AI Agent Blueprint Runner Manager LLM System.ipynb');
+      setDefault('TRIGGER_STOCHASTIC_SCAN', 'status');
+      setDefault('TRIGGER_WEB_SEARCH', 'off');
+      setDefault('TRIGGER_RUNNER_STATE', 'stop');
+      setDefault('DISCOVERED_NOTEBOOK_PATH', null);
+      setDefault('NOTEBOOK_DISCOVERY_MODE', 'fallback_simulated');
+
+      // Globale Konfigurationsschnittstelle
+      window.AgentConfig = {
+        getAll: () => ({ ..._cfg }),
+        get: (key, fallback = undefined) => (Object.prototype.hasOwnProperty.call(_cfg, key) ? _cfg[key] : fallback),
+        setDefault,
+        setTrigger: (triggerKey, value) => {
+          _cfg[triggerKey] = value;
+          return _cfg[triggerKey];
+        }
+      };
+
+      const STORAGE_KEY = 'ki_agent_workbench_state_v4';
+
+      const defaultState = {
+        theme: 'dark',
+        activeAgent: 'research_code',
+        keywordsInput: 'Jupyter Notebook, Code Execution, Web Search',
+        leftCollapsed: false,
+        rightCollapsed: false,
+        leftPanePct: 28,
+        rightPanePct: 32,
+        activeConfigToolId: null,
+        yellowVisible: true,
+        greenVisible: true,
+        activeRightView: 'vscode',
+        viewerFullscreen: false,
+        /* Think ist standardmäßig eingeklappt (false). Wenn der Nutzer es öffnet,
+           wird thinkStickyOpen auf true gesetzt, sodass der aktuelle Turn aufgeklappt bleibt
+           und ältere Analysen automatisch zuklappen. */
+        thinkStickyOpen: false,
+        isThinking: false,
+        tools: [
+          { id: 'web_search', name: 'Web Search', icon: '🌐', triggerKey: 'TRIGGER_WEB_SEARCH', keywords: ['web', 'search', 'suche', 'internet', 'wlan'], enabled: false, usage: 24, description: 'Web-Suche und Abruf externer Quellen.', options: [{ id: 'net_search', label: 'Internet-Suche', enabled: true }, { id: 'url_fetch', label: 'URL-Abruf', enabled: true }] },
+          { id: 'filesystem', name: 'Dateisystem', icon: '🗂️', triggerKey: 'TRIGGER_RUNNER_STATE', keywords: ['datei', 'ordner', 'projekt', 'file'], enabled: false, usage: 20, description: 'Zugriff auf Projektordner und Dateien.', options: [{ id: 'fs_read', label: 'Ordner lesen', enabled: true }, { id: 'fs_write', label: 'Dateien schreiben', enabled: true }] },
+          { id: 'jupyter', name: 'Jupyter Notebook', icon: '📓', triggerKey: 'TRIGGER_STOCHASTIC_SCAN', keywords: ['jupyter', 'notebook', 'ipynb', 'python'], enabled: false, usage: 18, description: 'Ausführung von Python-Zellen und Notebooks.', options: [{ id: 'nb_exec', label: 'Zellen ausführen', enabled: true }, { id: 'nb_kernel', label: 'Python-3-Kernel', enabled: true }] },
+          { id: 'code_exec', name: 'Code Execution', icon: '⚙️', triggerKey: 'TRIGGER_STOCHASTIC_SCAN', keywords: ['code', 'execution', 'script'], enabled: false, usage: 15, description: 'Isolierte Skriptausführung.', options: [{ id: 'py_run', label: 'Python-Laufzeit', enabled: true }] },
+          { id: 'audio_stt', name: 'Audio & Sprache', icon: '🎙️', triggerKey: 'TRIGGER_RUNNER_STATE', keywords: ['audio', 'sprache', 'mikrofon'], enabled: false, usage: 12, description: 'Spracherkennung und Diktat.', options: [{ id: 'stt_on', label: 'Diktat aktiv', enabled: true }] },
+          { id: 'sql_db', name: 'SQL & Tabellen', icon: '🗄️', triggerKey: 'TRIGGER_RUNNER_STATE', keywords: ['sql', 'daten', 'tabelle'], enabled: false, usage: 9, description: 'Tabellenabfragen und Analyse.', options: [{ id: 'sql_ro', label: 'Nur Lesezugriff', enabled: true }] },
+          { id: 'vision_ui', name: 'UI & Vorschau', icon: '🖼️', triggerKey: 'TRIGGER_RUNNER_STATE', keywords: ['bild', 'html', 'viewer', 'ui'], enabled: false, usage: 8, description: 'Darstellung visueller Ergebnisse.', options: [{ id: 'html_view', label: 'HTML-Rendering', enabled: true }] },
+          { id: 'terminal_ctl', name: 'Terminal / CLI', icon: '💻', triggerKey: 'TRIGGER_RUNNER_STATE', keywords: ['terminal', 'shell', 'cmd'], enabled: false, usage: 7, description: 'Befehlszeilen- und Testumgebung.', options: [{ id: 'cli_exec', label: 'Testbefehle', enabled: true }] },
+          { id: 'git_diff', name: 'Git Diff', icon: '🔀', triggerKey: 'TRIGGER_RUNNER_STATE', keywords: ['git', 'diff'], enabled: false, usage: 5, description: 'Versionsvergleich.', options: [{ id: 'diff_on', label: 'Diff-Ansicht', enabled: true }] },
+          { id: 'api_hook', name: 'API Schnittstelle', icon: '🔌', triggerKey: 'TRIGGER_WEB_SEARCH', keywords: ['api', 'json'], enabled: false, usage: 4, description: 'REST- und JSON-Anbindung.', options: [{ id: 'json_strict', label: 'JSON-Prüfung', enabled: true }] },
+          { id: 'doc_parse', name: 'Dokumente', icon: '📄', keywords: ['pdf', 'text', 'md'], enabled: false, usage: 4, description: 'Text- und Dokumentanalyse.', options: [{ id: 'doc_read', label: 'Text-Extraktion', enabled: true }] },
+          { id: 'chart_gen', name: 'Diagramme', icon: '📈', keywords: ['plot', 'chart'], enabled: false, usage: 3, description: 'Erzeugung von Diagrammen.', options: [{ id: 'svg_out', label: 'SVG-Grafik', enabled: true }] },
+          { id: 'sandbox_run', name: 'Sandbox', icon: '🧪', keywords: ['sandbox', 'test'], enabled: false, usage: 2, description: 'Isolierter Testbereich.', options: [{ id: 'iso_box', label: 'Sandbox aktiv', enabled: true }] },
+          { id: 'export_zip', name: 'Export-Paket', icon: '📦', keywords: ['export', 'download'], enabled: false, usage: 2, description: 'Projekt-Export.', options: [{ id: 'zip_pack', label: 'Archiv erstellen', enabled: true }] },
+          { id: 'regex_tool', name: 'Muster & Regex', icon: '🧩', keywords: ['regex', 'muster'], enabled: false, usage: 1, description: 'Reguläre Ausdrücke.', options: [{ id: 'regex_ci', label: 'Groß/Klein ignorieren', enabled: false }] },
+          { id: 'sync_cloud', name: 'Sync', icon: '🔄', keywords: ['sync', 'cloud'], enabled: false, usage: 1, description: 'Zustandssynchronisation.', options: [{ id: 'auto_sync', label: 'Auto-Sync', enabled: true }] }
+        ],
+        projectFiles: {
+          'analysis.ipynb': {
+            size: '1.4 KB',
+            content: '{\n  "cells": [\n    {\n      "cell_type": "code",\n      "source": ["import pandas as pd\\n# Stochastische Werkzeugbindung aktiv"]\n    }\n  ]\n}'
+          },
+          'preview.html': {
+            size: '0.9 KB',
+            content: '<div style="font-family:sans-serif;padding:12px;border-radius:8px;background:#ecfccb;color:#1a2e05;">\n  <h3 style="margin:0 0 6px 0;">Ergebnis-Viewer</h3>\n  <p style="margin:0;">Vollflächige Ansicht im rechten Panel.</p>\n</div>'
+          },
+          'readme.md': {
+            size: '0.6 KB',
+            content: '# Projektordner\n\nVS-Code-Ansicht mit Dateibaum, Vorschau und Download.'
+          }
+        },
+        selectedFile: 'analysis.ipynb',
+        turns: [
+          {
+            id: 'turn-init-1',
+            userPrompt: 'Hallo, zeige mir den aktuellen Status der Workbench.',
+            replyText: 'Bereit. Benutzeranfragen erscheinen rechts als Bubbles mit Kopieren, Refresh und Neu starten. Think ist standardmäßig eingeklappt.',
+            thinkOpen: false,
+            thinkSteps: [
+              'Initialisiere 3-Spalten-Layout und Resizer.',
+              'Prüfe Hochformat-Verankerung: Gelb links, Rot rechts.',
+              'Setze Think-Standardzustand auf eingeklappt.'
+            ]
+          }
+        ],
+        terminalLines: [
+          'Terminal bereit. Befehle: help | status | scan <kw> | discover | preview | clear'
+        ],
+        auditLogs: [
+          'Workbench initialisiert.'
+        ]
+      };
+
+      let state = loadState();
+
+      function cloneDefault() {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return cloneDefault();
+          return { ...cloneDefault(), ...JSON.parse(raw) };
+        } catch (err) {
+          return cloneDefault();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          setFeedback('Hinweis: Speicher nicht verfügbar.');
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function setFeedback(text) {
+        const el = document.getElementById('ui-feedback-bar');
+        if (el) el.textContent = text;
+      }
+
+      function logAudit(entry) {
+        const stamp = new Date().toLocaleTimeString('de-DE', { hour12: false });
+        state.auditLogs = [`[${stamp}] ${entry}`, ...state.auditLogs].slice(0, 60);
+        renderAuditLog();
+        saveState();
+      }
+
+      function isMobilePortrait() {
+        return window.innerWidth <= 768 && window.matchMedia('(orientation: portrait)').matches;
+      }
+
+      /* =======================================================================
+         AUTOMATISCHE SUCHE NACH "AI Agent Blueprint Runner Manager LLM System.ipynb"
+         ======================================================================= */
+      async function discoverTargetNotebook() {
+        const targetName = setDefault('TARGET_NOTEBOOK_NAME', 'AI Agent Blueprint Runner Manager LLM System.ipynb');
+        const encodedName = encodeURIComponent(targetName);
+        const candidatePaths = [
+          `./${encodedName}`,
+          `./notebooks/${encodedName}`,
+          `./src/${encodedName}`,
+          `./agents/${encodedName}`,
+          `./blueprints/${encodedName}`,
+          `./ai_agent_blueprint_runner_manager_llm_system.ipynb`,
+          `./notebooks/ai_agent_blueprint_runner_manager_llm_system.ipynb`,
+          `../${encodedName}`,
+          `../notebooks/${encodedName}`
+        ];
+
+        const badge = document.getElementById('notebook-discovery-badge');
+
+        for (const path of candidatePaths) {
+          try {
+            const resp = await fetch(path, { method: 'HEAD' });
+            if (resp && resp.ok) {
+              _cfg.DISCOVERED_NOTEBOOK_PATH = decodeURIComponent(path);
+              _cfg.NOTEBOOK_DISCOVERY_MODE = 'discovered';
+              if (badge) badge.textContent = 'NB: gefunden';
+              logAudit(`Notebook gefunden: ${_cfg.DISCOVERED_NOTEBOOK_PATH}`);
+              return _cfg.DISCOVERED_NOTEBOOK_PATH;
+            }
+          } catch (_) {
+            // Im Sandbox- oder statischen Kontext fortsetzen
+          }
+        }
+
+        const fallbackPath = `./notebooks/${targetName}`;
+        _cfg.DISCOVERED_NOTEBOOK_PATH = fallbackPath;
+        _cfg.NOTEBOOK_DISCOVERY_MODE = 'fallback_simulated';
+        if (badge) badge.textContent = 'NB: fallback';
+        logAudit(`Notebook-Suche nutzt Fallback (${targetName}) mit MAX_PLAN_STEPS=${_cfg.MAX_PLAN_STEPS}.`);
+        return fallbackPath;
+      }
+
+      /* =======================================================================
+         DIALOG- & THINK-LOGIK
+         ======================================================================= */
+      function collapseAllTurnsThinkExcept(keepId = null) {
+        state.turns.forEach((turn) => {
+          turn.thinkOpen = keepId !== null && turn.id === keepId;
+        });
+      }
+
+      function toggleTurnThink(turnId) {
+        const target = state.turns.find((t) => t.id === turnId);
+        if (!target) return;
+
+        const nextOpen = !target.thinkOpen;
+        if (nextOpen) {
+          collapseAllTurnsThinkExcept(turnId);
+          state.thinkStickyOpen = true;
+        } else {
+          target.thinkOpen = false;
+          state.thinkStickyOpen = false;
+        }
+
+        renderChatStream();
+        saveState();
+      }
+
+      function buildPlanSteps(promptText) {
+        const maxSteps = Math.max(1, Number(_cfg.MAX_PLAN_STEPS) || 5);
+        const rawSteps = [
+          `1. Prüfe Schlüssel & Defaults (MAX_PLAN_STEPS=${maxSteps}, Modell=${_cfg.OLLAMA_MODEL_CODE_LOW}).`,
+          `2. Notebook-Ziel: ${_cfg.DISCOVERED_NOTEBOOK_PATH || _cfg.TARGET_NOTEBOOK_NAME} (${_cfg.NOTEBOOK_DISCOVERY_MODE}).`,
+          `3. Trigger-Status: STOCHASTIC_SCAN=${_cfg.TRIGGER_STOCHASTIC_SCAN}, WEB_SEARCH=${_cfg.TRIGGER_WEB_SEARCH}, RUNNER=${_cfg.TRIGGER_RUNNER_STATE}.`,
+          `4. Analysiere Anfrage: "${promptText}".`,
+          `5. Bereite Antwort & Arbeitsflächen-Status vor.`
+        ];
+        return rawSteps.slice(0, maxSteps);
+      }
+
+      function submitUserPrompt(rawText, options = {}) {
+        const promptText = String(rawText || '').trim();
+        if (!promptText) return;
+
+        const reuseTurnId = options.reuseTurnId || null;
+        const shouldOpenThink = Boolean(state.thinkStickyOpen);
+
+        _cfg.TRIGGER_RUNNER_STATE = 'start';
+        collapseAllTurnsThinkExcept(null);
+
+        let turn = reuseTurnId ? state.turns.find((t) => t.id === reuseTurnId) : null;
+        if (turn) {
+          turn.userPrompt = promptText;
+          turn.replyText = `Neu verarbeitet für: "${promptText}"`;
+          turn.thinkOpen = shouldOpenThink;
+          turn.thinkSteps = buildPlanSteps(promptText);
+        } else {
+          turn = {
+            id: 'turn-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            userPrompt: promptText,
+            replyText: `Antwort auf: "${promptText}" (Agent: ${state.activeAgent}).`,
+            thinkOpen: shouldOpenThink,
+            thinkSteps: buildPlanSteps(promptText)
+          };
+          state.turns.push(turn);
+        }
+
+        state.isThinking = true;
+        updateStatusBanner();
+        renderChatStream();
+        saveState();
+
+        setTimeout(() => {
+          state.isThinking = false;
+          _cfg.TRIGGER_RUNNER_STATE = 'stop';
+          updateStatusBanner();
+          logAudit(`Anfrage bearbeitet: "${promptText.slice(0, 36)}"`);
+          renderChatStream();
+          saveState();
+        }, 550);
+      }
+
+      function copyTextToClipboard(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          setFeedback('Text in Zwischenablage kopiert.');
+        } catch (err) {
+          setFeedback('Kopieren nicht möglich.');
+        }
+      }
+
+      function renderChatStream() {
+        const stream = document.getElementById('chat-stream');
+        const prefBadge = document.getElementById('think-pref-badge');
+        if (prefBadge) {
+          prefBadge.textContent = state.thinkStickyOpen ? 'Think: Aktiv offen' : 'Think: Standard zu';
+        }
+        if (!stream) return;
+
+        stream.innerHTML = '';
+
+        state.turns.forEach((turn, index) => {
+          const isLatest = index === state.turns.length - 1;
+
+          const userRow = document.createElement('div');
+          userRow.className = 'user-bubble-row';
+
+          const bubble = document.createElement('div');
+          bubble.className = 'user-bubble';
+          bubble.textContent = turn.userPrompt;
+
+          const actions = document.createElement('div');
+          actions.className = 'bubble-actions';
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'bubble-action-btn';
+          copyBtn.textContent = 'Kopieren';
+          copyBtn.addEventListener('click', () => copyTextToClipboard(turn.userPrompt));
+
+          const refreshBtn = document.createElement('button');
+          refreshBtn.type = 'button';
+          refreshBtn.className = 'bubble-action-btn';
+          refreshBtn.textContent = 'Refresh';
+          refreshBtn.addEventListener('click', () => submitUserPrompt(turn.userPrompt, { reuseTurnId: turn.id }));
+
+          const resendBtn = document.createElement('button');
+          resendBtn.type = 'button';
+          resendBtn.className = 'bubble-action-btn';
+          resendBtn.textContent = 'Neu starten';
+          resendBtn.addEventListener('click', () => submitUserPrompt(turn.userPrompt));
+
+          actions.appendChild(copyBtn);
+          actions.appendChild(refreshBtn);
+          actions.appendChild(resendBtn);
+
+          userRow.appendChild(bubble);
+          userRow.appendChild(actions);
+          stream.appendChild(userRow);
+
+          const card = document.createElement('article');
+          card.className = 'assistant-card';
+
+          const topRow = document.createElement('div');
+          topRow.className = 'flex items-center justify-between gap-2';
+
+          const thinkBtn = document.createElement('button');
+          thinkBtn.type = 'button';
+          thinkBtn.className = 'think-toggle-btn';
+          thinkBtn.setAttribute('aria-expanded', String(Boolean(turn.thinkOpen)));
+          thinkBtn.innerHTML = `<span class="think-chevron ${turn.thinkOpen ? 'is-open' : ''}">▸</span><span>Think</span>`;
+          thinkBtn.addEventListener('click', () => toggleTurnThink(turn.id));
+
+          const meta = document.createElement('span');
+          meta.className = 'text-[10px]';
+          meta.style.color = 'var(--text-muted)';
+          meta.textContent = turn.thinkOpen
+            ? (isLatest ? 'Aktuell geöffnet' : 'Geöffnet')
+            : 'Eingeklappt';
+
+          topRow.appendChild(thinkBtn);
+          topRow.appendChild(meta);
+          card.appendChild(topRow);
+
+          if (turn.thinkOpen) {
+            const ul = document.createElement('ul');
+            ul.className = 'mono-font think-steps-list';
+            (turn.thinkSteps || []).forEach((step) => {
+              const li = document.createElement('li');
+              li.textContent = step;
+              ul.appendChild(li);
+            });
+            card.appendChild(ul);
+          }
+
+          const replyEl = document.createElement('div');
+          replyEl.className = 'text-xs leading-relaxed';
+          replyEl.textContent = turn.replyText;
+          card.appendChild(replyEl);
+
+          stream.appendChild(card);
+        });
+
+        stream.scrollTop = stream.scrollHeight;
+      }
+
+      /* =======================================================================
+         LINKES PANEL (GELB: 4x4 GRID, EXKLUSIVES TOGGLE & STOCHASTIK-BINDING)
+         ======================================================================= */
+      function getSortedTools() {
+        return [...state.tools].sort((a, b) => b.usage - a.usage || a.name.localeCompare(b.name));
+      }
+
+      function syncToolTrigger(tool) {
+        if (!tool || !tool.triggerKey) return;
+        _cfg[tool.triggerKey] = tool.enabled ? 'on' : 'off';
+      }
+
+      function runStochasticBinding(customKeywords) {
+        const text = customKeywords !== undefined ? customKeywords : state.keywordsInput;
+        state.keywordsInput = String(text || '');
+        _cfg.TRIGGER_STOCHASTIC_SCAN = 'on';
+
+        const tokens = state.keywordsInput
+          .toLowerCase()
+          .split(/[\s,;/|+]+/)
+          .map((t) => t.trim())
+          .filter(Boolean);
+
+        const agentBoosts = {
+          research_code: ['jupyter', 'code_exec'],
+          web_analyst: ['web_search', 'sql_db'],
+          fs_architect: ['filesystem', 'terminal_ctl']
+        };
+        const boosted = agentBoosts[state.activeAgent] || [];
+
+        state.tools.forEach((tool) => {
+          const hit = tool.keywords.some((kw) => tokens.some((tok) => kw.includes(tok) || tok.includes(kw)));
+          if (hit || boosted.includes(tool.id)) {
+            tool.enabled = true;
+            tool.usage += hit ? 2 : 1;
+            syncToolTrigger(tool);
+          }
+        });
+
+        _cfg.TRIGGER_STOCHASTIC_SCAN = 'status';
+        logAudit(`Stochastik-Scan für "${state.keywordsInput}" (Notebook: ${_cfg.TARGET_NOTEBOOK_NAME}).`);
+        renderLeftPanel();
+        saveState();
+      }
+
+      function toggleToolTile(toolId) {
+        const tool = state.tools.find((t) => t.id === toolId);
+        if (!tool) return;
+
+        if (state.activeConfigToolId === toolId) {
+          state.activeConfigToolId = null;
+          tool.enabled = false;
+          syncToolTrigger(tool);
+        } else {
+          if (state.activeConfigToolId) {
+            const prev = state.tools.find((t) => t.id === state.activeConfigToolId);
+            if (prev) {
+              prev.enabled = false;
+              syncToolTrigger(prev);
+            }
+          }
+          tool.enabled = true;
+          tool.usage += 1;
+          state.activeConfigToolId = tool.id;
+          syncToolTrigger(tool);
+        }
+
+        renderLeftPanel();
+        saveState();
+      }
+
+      function closeAndResetActiveTool() {
+        if (!state.activeConfigToolId) return;
+        const tool = state.tools.find((t) => t.id === state.activeConfigToolId);
+        if (tool) {
+          tool.enabled = false;
+          syncToolTrigger(tool);
+          (tool.options || []).forEach((opt) => {
+            opt.enabled = false;
+          });
+        }
+        state.activeConfigToolId = null;
+        renderLeftPanel();
+        saveState();
+      }
+
+      function renderLeftPanel() {
+        const grid = document.getElementById('left-tools-grid');
+        const rail = document.getElementById('left-collapsed-rail');
+        const sorted = getSortedTools();
+
+        if (rail) {
+          rail.innerHTML = '';
+          const expandBtn = document.createElement('button');
+          expandBtn.type = 'button';
+          expandBtn.className = 'symbol-tile bg-yellow-400 text-slate-950 text-xs font-extrabold';
+          expandBtn.style.width = '34px';
+          expandBtn.style.height = '34px';
+          expandBtn.textContent = '▸';
+          expandBtn.addEventListener('click', () => setPanelCollapsed('left', false));
+          rail.appendChild(expandBtn);
+
+          sorted.slice(0, 3).forEach((tool) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `symbol-tile ${tool.enabled ? 'left-active' : ''}`;
+            b.style.width = '34px';
+            b.style.height = '34px';
+            b.textContent = tool.icon;
+            b.addEventListener('click', () => {
+              setPanelCollapsed('left', false);
+              toggleToolTile(tool.id);
+            });
+            rail.appendChild(b);
+          });
+        }
+
+        if (grid) {
+          grid.innerHTML = '';
+          sorted.slice(0, 16).forEach((tool) => {
+            const active = state.activeConfigToolId === tool.id || Boolean(tool.enabled);
+            const tile = document.createElement('button');
+            tile.type = 'button';
+            const trigState = tool.triggerKey ? _cfg[tool.triggerKey] : 'n/a';
+            tile.title = `${tool.name} (${tool.usage}× · ${trigState})`;
+            tile.setAttribute('aria-label', tool.name);
+            tile.className = [
+              'symbol-tile',
+              active ? 'left-active' : '',
+              state.activeConfigToolId === tool.id ? 'ring-selected' : ''
+            ].filter(Boolean).join(' ');
+            tile.innerHTML = `<span>${tool.icon}</span>${tool.enabled ? '<span class="tile-usage-dot"></span>' : ''}`;
+            tile.addEventListener('click', () => toggleToolTile(tool.id));
+            grid.appendChild(tile);
+          });
+        }
+
+        const cfgModal = document.getElementById('tool-config-modal');
+        const activeTool = state.tools.find((t) => t.id === state.activeConfigToolId);
+        if (cfgModal) {
+          if (!activeTool) {
+            cfgModal.classList.add('hidden');
+          } else {
+            cfgModal.classList.remove('hidden');
+            document.getElementById('cfg-tool-icon').textContent = activeTool.icon;
+            document.getElementById('cfg-tool-title').textContent = activeTool.name;
+            document.getElementById('cfg-tool-desc').textContent = activeTool.description;
+            const swBox = document.getElementById('cfg-tool-switches');
+            swBox.innerHTML = '';
+            (activeTool.options || []).forEach((opt) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'flex items-center justify-between w-full rounded-lg px-2 py-1 text-[11px] cursor-pointer';
+              btn.style.background = opt.enabled ? 'rgba(16, 185, 129, 0.2)' : 'var(--bg-surface)';
+              btn.style.border = '1px solid var(--border-subtle)';
+              btn.innerHTML = `<span>${escapeHtml(opt.label)}</span><span class="mono-font text-[10px]">${opt.enabled ? 'ON' : 'OFF'}</span>`;
+              btn.addEventListener('click', () => {
+                opt.enabled = !opt.enabled;
+                renderLeftPanel();
+                saveState();
+              });
+              swBox.appendChild(btn);
+            });
+          }
+        }
+
+        const yellowBox = document.getElementById('yellow-stochastic-field');
+        const greenBox = document.getElementById('green-stochastic-field');
+        if (yellowBox) yellowBox.classList.toggle('hidden', !state.yellowVisible);
+        if (greenBox) greenBox.classList.toggle('hidden', !state.greenVisible);
+
+        const enabledTools = state.tools.filter((t) => t.enabled);
+        const prob = Math.min(0.99, Number((0.7 + Math.min(0.29, enabledTools.length * 0.045)).toFixed(2)));
+        document.getElementById('yellow-match-score').textContent = `P = ${prob}`;
+        document.getElementById('yellow-field-summary').textContent = `${enabledTools.length} aktive Werkzeuge für "${state.keywordsInput}".`;
+        document.getElementById('yellow-field-tags').innerHTML = enabledTools
+          .map((t) => `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-200 border border-amber-400/40">${t.icon} ${escapeHtml(t.name)}</span>`)
+          .join('');
+
+        const activeOpts = [];
+        enabledTools.forEach((t) => {
+          (t.options || []).forEach((o) => {
+            if (o.enabled) activeOpts.push(`${t.icon} ${o.label}`);
+          });
+        });
+        document.getElementById('green-active-count').textContent = `${activeOpts.length} aktiv`;
+        document.getElementById('green-body-content').innerHTML = activeOpts.length
+          ? activeOpts.map((lbl) => `<span class="text-[11px] px-2 py-0.5 rounded bg-lime-500/20 text-lime-200 border border-lime-400/40">✓ ${escapeHtml(lbl)}</span>`).join('')
+          : `<span class="text-[11px]" style="color: var(--text-secondary);">Keine Unterfunktionen aktiviert.</span>`;
+      }
+
+      /* =======================================================================
+         RECHTES PANEL (ROT: 4x2 MODUS-FELD & VIEWER)
+         ======================================================================= */
+      function toggleRightView(viewKey) {
+        if (state.activeRightView === viewKey) {
+          closeRightView(viewKey);
+          return;
+        }
+        state.activeRightView = viewKey;
+        renderRightPanel();
+        saveState();
+      }
+
+      function closeRightView(viewKey) {
+        if (viewKey === 'viewer') state.viewerFullscreen = false;
+        state.activeRightView = null;
+        renderRightPanel();
+        saveState();
+      }
+
+      function renderRightPanel() {
+        const grid = document.getElementById('right-modes-grid');
+        const rail = document.getElementById('right-collapsed-rail');
+
+        const modes = [
+          { id: 'vscode', icon: '📝', title: 'VS Code', active: state.activeRightView === 'vscode', action: () => toggleRightView('vscode') },
+          { id: 'terminal', icon: '💻', title: 'Terminal', active: state.activeRightView === 'terminal', action: () => toggleRightView('terminal') },
+          { id: 'viewer', icon: '🌿', title: 'Ergebnis-Viewer', active: state.activeRightView === 'viewer', action: () => toggleRightView('viewer') },
+          {
+            id: 'theme',
+            icon: state.theme === 'dark' ? '☀️' : '🌙',
+            title: 'Hell-/Dunkelmodus',
+            active: true,
+            action: () => toggleTheme()
+          },
+          { id: 'jupyter', icon: '📓', title: 'Jupyter Kernel', active: state.activeRightView === 'jupyter', action: () => toggleRightView('jupyter') },
+          { id: 'logs', icon: '📋', title: 'Protokoll', active: state.activeRightView === 'logs', action: () => toggleRightView('logs') },
+          { id: 'download', icon: '⬇️', title: 'Datei herunterladen', active: false, action: () => downloadActiveFile() },
+          { id: 'scan', icon: '🔄', title: 'Stochastik-Scan', active: false, action: () => runStochasticBinding() }
+        ];
+
+        if (rail) {
+          rail.innerHTML = '';
+          const expandBtn = document.createElement('button');
+          expandBtn.type = 'button';
+          expandBtn.className = 'symbol-tile bg-red-600 text-white text-xs font-extrabold';
+          expandBtn.style.width = '34px';
+          expandBtn.style.height = '34px';
+          expandBtn.textContent = '◂';
+          expandBtn.addEventListener('click', () => setPanelCollapsed('right', false));
+          rail.appendChild(expandBtn);
+
+          modes.slice(0, 3).forEach((m) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `symbol-tile ${m.active ? 'right-active' : ''}`;
+            b.style.width = '34px';
+            b.style.height = '34px';
+            b.textContent = m.icon;
+            b.addEventListener('click', () => {
+              setPanelCollapsed('right', false);
+              m.action();
+            });
+            rail.appendChild(b);
+          });
+        }
+
+        if (grid) {
+          grid.innerHTML = '';
+          modes.forEach((m) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.title = m.title;
+            btn.setAttribute('aria-label', m.title);
+            btn.className = `symbol-tile ${m.active ? 'right-active' : ''}`;
+            btn.textContent = m.icon;
+            btn.addEventListener('click', m.action);
+            grid.appendChild(btn);
+          });
+        }
+
+        ['vscode', 'terminal', 'viewer', 'jupyter', 'logs'].forEach((v) => {
+          const el = document.getElementById(`view-${v}`);
+          if (el) el.classList.toggle('hidden', state.activeRightView !== v);
+        });
+
+        const emptyStage = document.getElementById('view-empty-stage');
+        if (emptyStage) emptyStage.classList.toggle('hidden', Boolean(state.activeRightView));
+
+        const labels = {
+          vscode: 'VS Code',
+          terminal: 'Terminal',
+          viewer: 'Viewer',
+          jupyter: 'Jupyter',
+          logs: 'Protokoll'
+        };
+        const badge = document.getElementById('active-right-mode-badge');
+        if (badge) badge.textContent = state.activeRightView ? labels[state.activeRightView] : 'Geschlossen';
+
+        const viewerEl = document.getElementById('view-viewer');
+        if (viewerEl) {
+          viewerEl.classList.toggle('viewer-fullscreen-active', Boolean(state.viewerFullscreen && state.activeRightView === 'viewer'));
+        }
+
+        renderProjectFiles();
+        renderResultViewer();
+        renderTerminal();
+        renderAuditLog();
+      }
+
+      function renderProjectFiles() {
+        const listEl = document.getElementById('project-file-list');
+        const nameEl = document.getElementById('active-file-name');
+        const sizeEl = document.getElementById('active-file-size');
+        const preEl = document.getElementById('file-preview-content');
+        if (!listEl || !nameEl || !sizeEl || !preEl) return;
+
+        listEl.innerHTML = '';
+        Object.keys(state.projectFiles).forEach((fname) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const selected = fname === state.selectedFile;
+          btn.className = 'mono-font text-left text-[11px] px-2 py-1 rounded truncate cursor-pointer';
+          btn.style.background = selected ? 'rgba(239, 68, 68, 0.2)' : 'transparent';
+          btn.style.color = selected ? '#fca5a5' : 'var(--text-secondary)';
+          btn.textContent = `📄 ${fname}`;
+          btn.addEventListener('click', () => {
+            state.selectedFile = fname;
+            renderProjectFiles();
+            saveState();
+          });
+          listEl.appendChild(btn);
+        });
+
+        const fileObj = state.projectFiles[state.selectedFile];
+        if (fileObj) {
+          nameEl.textContent = state.selectedFile;
+          sizeEl.textContent = fileObj.size;
+          preEl.textContent = fileObj.content;
+        }
+      }
+
+      function downloadActiveFile() {
+        const fileObj = state.projectFiles[state.selectedFile];
+        if (!fileObj) return;
+        const blob = new Blob([fileObj.content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = state.selectedFile;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        setFeedback(`Download: ${state.selectedFile}`);
+      }
+
+      function renderResultViewer() {
+        const stage = document.getElementById('result-viewer-stage');
+        if (stage && !stage.innerHTML.trim()) {
+          stage.innerHTML = state.projectFiles['preview.html']?.content || '';
+        }
+      }
+
+      function renderTerminal() {
+        const out = document.getElementById('terminal-output');
+        if (!out) return;
+        out.innerHTML = state.terminalLines.map((l) => `<div>${escapeHtml(l)}</div>`).join('');
+        out.scrollTop = out.scrollHeight;
+      }
+
+      function renderAuditLog() {
+        const list = document.getElementById('audit-log-list');
+        if (!list) return;
+        list.innerHTML = state.auditLogs.map((l) => `<div>${escapeHtml(l)}</div>`).join('');
+      }
+
+      /* =======================================================================
+         RESIZERS (BIS CA. 90% BREITE) & PANEL-VERANKERUNG
+         ======================================================================= */
+      function applyColumnWidths() {
+        const workspace = document.getElementById('main-workspace');
+        if (!workspace) return;
+        const leftPct = Math.max(14, Math.min(90, Number(state.leftPanePct) || 28));
+        const rightPct = Math.max(15, Math.min(90, Number(state.rightPanePct) || 32));
+        workspace.style.setProperty('--left-pane-pct', String(leftPct));
+        workspace.style.setProperty('--right-pane-pct', String(rightPct));
+      }
+
+      function setupResizers() {
+        const workspace = document.getElementById('main-workspace');
+        const resLeft = document.getElementById('resizer-left');
+        const resRight = document.getElementById('resizer-right');
+        if (!workspace || !resLeft || !resRight) return;
+
+        function bindHandle(handle, side) {
+          let active = false;
+
+          const onStart = (e) => {
+            if (isMobilePortrait()) return;
+            e.preventDefault();
+            active = true;
+            handle.classList.add('is-dragging');
+            document.body.style.cursor = 'col-resize';
+          };
+
+          const onMove = (e) => {
+            if (!active) return;
+            const rect = workspace.getBoundingClientRect();
+            const x = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+            if (typeof x !== 'number' || rect.width <= 0) return;
+
+            if (side === 'left') {
+              if (state.leftCollapsed) setPanelCollapsed('left', false);
+              const pct = ((x - rect.left) / rect.width) * 100;
+              state.leftPanePct = Math.max(14, Math.min(90, Math.round(pct)));
+            } else {
+              if (state.rightCollapsed) setPanelCollapsed('right', false);
+              const pct = ((rect.right - x) / rect.width) * 100;
+              state.rightPanePct = Math.max(15, Math.min(90, Math.round(pct)));
+            }
+            applyColumnWidths();
+          };
+
+          const onEnd = () => {
+            if (!active) return;
+            active = false;
+            handle.classList.remove('is-dragging');
+            document.body.style.cursor = '';
+            saveState();
+          };
+
+          handle.addEventListener('mousedown', onStart);
+          handle.addEventListener('touchstart', onStart, { passive: false });
+          window.addEventListener('mousemove', onMove);
+          window.addEventListener('touchmove', onMove, { passive: false });
+          window.addEventListener('mouseup', onEnd);
+          window.addEventListener('touchend', onEnd);
+        }
+
+        bindHandle(resLeft, 'left');
+        bindHandle(resRight, 'right');
+      }
+
+      function setPanelCollapsed(side, collapsed) {
+        const isCollapsed = Boolean(collapsed);
+        if (side === 'left') {
+          state.leftCollapsed = isCollapsed;
+          if (!isCollapsed && isMobilePortrait()) {
+            state.rightCollapsed = true;
+          }
+        } else {
+          state.rightCollapsed = isCollapsed;
+          if (!isCollapsed && isMobilePortrait()) {
+            state.leftCollapsed = true;
+          }
+        }
+        applyPanelClasses();
+        saveState();
+      }
+
+      function applyPanelClasses() {
+        const workspace = document.getElementById('main-workspace');
+        const leftPanel = document.getElementById('panel-left');
+        const rightPanel = document.getElementById('panel-right');
+        const btnLeft = document.getElementById('btn-toggle-left');
+        const btnRight = document.getElementById('btn-toggle-right');
+        if (!workspace || !leftPanel || !rightPanel) return;
+
+        workspace.classList.toggle('left-collapsed', Boolean(state.leftCollapsed));
+        workspace.classList.toggle('right-collapsed', Boolean(state.rightCollapsed));
+        const hasOpenDrawer = !state.leftCollapsed || !state.rightCollapsed;
+        workspace.classList.toggle('mobile-has-open-drawer', hasOpenDrawer);
+
+        leftPanel.classList.toggle('is-collapsed', Boolean(state.leftCollapsed));
+        rightPanel.classList.toggle('is-collapsed', Boolean(state.rightCollapsed));
+
+        if (btnLeft) btnLeft.textContent = state.leftCollapsed ? '▸' : '◂';
+        if (btnRight) btnRight.textContent = state.rightCollapsed ? '◂' : '▸';
+      }
+
+      function toggleTheme(explicit) {
+        if (explicit === 'light' || explicit === 'dark') {
+          state.theme = explicit;
+        } else {
+          state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        }
+        document.documentElement.setAttribute('data-theme', state.theme);
+        renderRightPanel();
+        saveState();
+      }
+
+      function updateStatusBanner() {
+        const el = document.getElementById('status-banner');
+        if (!el) return;
+        const mode = state.isThinking ? 'DENKT' : 'Bereit';
+        el.textContent = `${mode} · Agent: ${state.activeAgent} · Steps: ${_cfg.MAX_PLAN_STEPS}`;
+      }
+
+      function bindEvents() {
+        document.getElementById('agent-selector').addEventListener('change', (e) => {
+          state.activeAgent = e.target.value;
+          document.getElementById('active-agent-badge').textContent = state.activeAgent;
+          runStochasticBinding();
+          updateStatusBanner();
+        });
+
+        document.getElementById('btn-stochastic-scan').addEventListener('click', () => runStochasticBinding());
+        document.getElementById('btn-apply-keywords').addEventListener('click', () => {
+          runStochasticBinding(document.getElementById('keyword-scan-input').value);
+        });
+
+        document.getElementById('btn-toggle-left').addEventListener('click', () => setPanelCollapsed('left', !state.leftCollapsed));
+        document.getElementById('btn-toggle-right').addEventListener('click', () => setPanelCollapsed('right', !state.rightCollapsed));
+        document.getElementById('btn-close-tool-cfg').addEventListener('click', closeAndResetActiveTool);
+
+        document.getElementById('btn-toggle-yellow').addEventListener('click', () => {
+          state.yellowVisible = false;
+          renderLeftPanel();
+          saveState();
+        });
+
+        document.getElementById('btn-toggle-green').addEventListener('click', () => {
+          state.greenVisible = false;
+          renderLeftPanel();
+          saveState();
+        });
+
+        document.getElementById('btn-close-vscode-session').addEventListener('click', () => closeRightView('vscode'));
+        document.getElementById('btn-close-terminal').addEventListener('click', () => closeRightView('terminal'));
+        document.getElementById('btn-close-viewer').addEventListener('click', () => closeRightView('viewer'));
+        document.getElementById('btn-kill-jupyter-session').addEventListener('click', () => closeRightView('jupyter'));
+        document.getElementById('btn-close-logs').addEventListener('click', () => closeRightView('logs'));
+
+        document.getElementById('btn-download-file').addEventListener('click', downloadActiveFile);
+        document.getElementById('btn-toggle-fullscreen-viewer').addEventListener('click', () => {
+          state.viewerFullscreen = !state.viewerFullscreen;
+          renderRightPanel();
+        });
+
+        const inputEl = document.getElementById('chat-input');
+        document.getElementById('btn-send-prompt').addEventListener('click', () => {
+          const text = inputEl.value.trim();
+          if (!text) return;
+          inputEl.value = '';
+          submitUserPrompt(text);
+        });
+
+        inputEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            const text = inputEl.value.trim();
+            if (!text) return;
+            inputEl.value = '';
+            submitUserPrompt(text);
+          }
+        });
+
+        document.getElementById('btn-mic-input').addEventListener('click', () => {
+          const text = inputEl.value.trim() || 'Analysiere aktuelle Notebook-Zellen.';
+          inputEl.value = '';
+          submitUserPrompt(text);
+        });
+
+        const filePicker = document.getElementById('local-file-picker');
+        document.getElementById('btn-plus-context').addEventListener('click', () => filePicker.click());
+        filePicker.addEventListener('change', (e) => {
+          const files = Array.from(e.target.files || []);
+          if (!files.length) return;
+          files.forEach((f) => {
+            state.projectFiles[f.name] = {
+              size: `${Math.max(0.1, f.size / 1024).toFixed(1)} KB`,
+              content: `(Lokale Datei: ${f.name})`
+            };
+            state.selectedFile = f.name;
+          });
+          renderProjectFiles();
+          saveState();
+          setFeedback(`Eingebunden: ${files.map((f) => f.name).join(', ')}`);
+        });
+
+        document.getElementById('btn-clear-chat').addEventListener('click', () => {
+          state.turns = [];
+          renderChatStream();
+          saveState();
+        });
+
+        document.getElementById('terminal-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const tInput = document.getElementById('terminal-input');
+          const cmd = tInput.value.trim();
+          if (!cmd) return;
+          tInput.value = '';
+          state.terminalLines.push(`$ ${cmd}`);
+          const low = cmd.toLowerCase();
+          if (low === 'help') {
+            state.terminalLines.push('Befehle: help | status | scan <kw> | discover | preview | clear');
+          } else if (low === 'status') {
+            state.terminalLines.push(`Agent=${state.activeAgent}, MAX_PLAN_STEPS=${_cfg.MAX_PLAN_STEPS}, Notebook=${_cfg.TARGET_NOTEBOOK_NAME}`);
+          } else if (low === 'discover') {
+            discoverTargetNotebook().then((p) => {
+              state.terminalLines.push(`Notebook-Pfad: ${p} (${_cfg.NOTEBOOK_DISCOVERY_MODE})`);
+              renderTerminal();
+            });
+          } else if (low.startsWith('scan ')) {
+            runStochasticBinding(cmd.slice(5).trim());
+            state.terminalLines.push('Stochastik-Scan ausgeführt.');
+          } else if (low === 'preview') {
+            state.activeRightView = 'viewer';
+            renderRightPanel();
+          } else if (low === 'clear') {
+            state.terminalLines = [];
+          } else {
+            state.terminalLines.push(`OK: ${cmd}`);
+          }
+          renderTerminal();
+          saveState();
+        });
+
+        setupResizers();
+
+        window.addEventListener('resize', () => {
+          applyPanelClasses();
+        });
+
+        window.addEventListener('message', (event) => {
+          const data = event.data;
+          if (!data || typeof data !== 'object') return;
+          const methodName = data.method || data.action;
+          if (typeof methodName === 'string' && typeof window.AgentUI[methodName] === 'function') {
+            const args = Array.isArray(data.args) ? data.args : (data.payload !== undefined ? [data.payload] : []);
+            window.AgentUI[methodName](...args);
+          }
+        });
+      }
+
+      /* =======================================================================
+         SCHNITTSTELLE FÜR PYTHON / JUPYTER / EXTERNE NACHRICHTEN: window.AgentUI
+         ======================================================================= */
+      window.AgentUI = {
+        getState: () => JSON.parse(JSON.stringify(state)),
+        getConfig: () => ({ ..._cfg }),
+
+        setStatus: (statusText) => {
+          const el = document.getElementById('status-banner');
+          if (el) el.textContent = String(statusText);
+          logAudit(`Status: ${statusText}`);
+        },
+
+        appendMessage: (replyText, options = {}) => {
+          const userPrompt = options.userPrompt || 'Jupyter / Agent-Auftrag';
+          const steps = Array.isArray(options.thinkSteps) ? options.thinkSteps : buildPlanSteps(userPrompt);
+          collapseAllTurnsThinkExcept(null);
+          state.turns.push({
+            id: 'turn-' + Date.now(),
+            userPrompt: String(userPrompt),
+            replyText: String(replyText),
+            thinkOpen: Boolean(options.thinkOpen !== undefined ? options.thinkOpen : state.thinkStickyOpen),
+            thinkSteps: steps
+          });
+          renderChatStream();
+          saveState();
+        },
+
+        setThink: (isOpen, turnId = null) => {
+          const openFlag = Boolean(isOpen);
+          state.thinkStickyOpen = openFlag;
+          if (openFlag) {
+            const targetId = turnId || (state.turns.length ? state.turns[state.turns.length - 1].id : null);
+            collapseAllTurnsThinkExcept(targetId);
+          } else {
+            collapseAllTurnsThinkExcept(null);
+          }
+          renderChatStream();
+          saveState();
+        },
+
+        setConfig: (patch = {}) => {
+          if (patch && typeof patch === 'object') {
+            Object.keys(patch).forEach((k) => {
+              if (Object.prototype.hasOwnProperty.call(_cfg, k)) {
+                _cfg[k] = patch[k];
+              }
+            });
+          }
+          if (typeof patch.agent === 'string') {
+            state.activeAgent = patch.agent;
+            document.getElementById('agent-selector').value = patch.agent;
+            document.getElementById('active-agent-badge').textContent = patch.agent;
+          }
+          if (typeof patch.keywords === 'string') {
+            document.getElementById('keyword-scan-input').value = patch.keywords;
+            runStochasticBinding(patch.keywords);
+          }
+          if (typeof patch.rightView === 'string' || patch.rightView === null) {
+            state.activeRightView = patch.rightView;
+            renderRightPanel();
+          }
+          if (typeof patch.leftCollapsed === 'boolean') {
+            setPanelCollapsed('left', patch.leftCollapsed);
+          }
+          if (typeof patch.rightCollapsed === 'boolean') {
+            setPanelCollapsed('right', patch.rightCollapsed);
+          }
+          if (typeof patch.leftPanePct === 'number') {
+            state.leftPanePct = patch.leftPanePct;
+            applyColumnWidths();
+          }
+          if (typeof patch.rightPanePct === 'number') {
+            state.rightPanePct = patch.rightPanePct;
+            applyColumnWidths();
+          }
+          updateStatusBanner();
+          saveState();
+        },
+
+        discoverNotebook: () => discoverTargetNotebook(),
+        toggleTheme: (explicitTheme) => toggleTheme(explicitTheme)
+      };
+
+      /* INITIALES RENDERN */
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('agent-selector').value = state.activeAgent;
+      document.getElementById('active-agent-badge').textContent = state.activeAgent;
+      document.getElementById('keyword-scan-input').value = state.keywordsInput;
+      applyColumnWidths();
+      applyPanelClasses();
+      updateStatusBanner();
+      bindEvents();
+      renderLeftPanel();
+      renderRightPanel();
+      renderChatStream();
+      discoverTargetNotebook();
+    })();
+  </script>
+</body>
+</html>
