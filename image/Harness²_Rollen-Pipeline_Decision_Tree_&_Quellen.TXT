@@ -1,0 +1,83 @@
+1. Start, Namenserkennung & <NOTEBOOK_NAME>_01.bak
+• Besprochenes: Harness (Hannes) startet kurz nach den Imports im RAM / Notebook als äußerer Container.
+
+• Ablauf & Mechanik: Erkennt den Namen des aktiven Notebooks (<NOTEBOOK_NAME>.ipynb) und erstellt im selben Verzeichnis die 1:1-Kopie <NOTEBOOK_NAME>_01.bak; initialisiert Session, Log-Ordner und SQLite.
+
+• Schutzregeln & Grenzen: <NOTEBOOK_NAME>_01.bak bleibt dauerhaft erhalten und wird nie überschrieben oder gelöscht; Nutzervorgaben im Chat haben stets Vorrang.
+
+2. Augen, Arme & Schritt-für-Schritt-Logs
+• Besprochenes: Beobachtungspunkte (Augen), Speicher-/Kopierkanäle (Arme) und Log-Protokoll.
+
+• Ablauf & Mechanik: Setzt nach jedem relevanten Schritt/Checkpoint Überwachungs- & Log-Abfragen (eingelesene Daten, Ausgaben, Fehler, Fallbacks, Überspringungen) und legt sie im Log-Ordner und in SQLite ab.
+
+• Schutzregeln & Grenzen: Regulärer Ablauf wird nicht blockiert; unautorisierte Daten (Namen, Kundendaten, Kontonummern, Keys, nicht im Chat vorhandene Inhalte) werden erkannt und geblockt/markiert.
+
+3. Decision Tree & Quellen-Routing
+• Besprochenes: Gezielte Wege je nach Anfrageart, Werkzeug/Bibliothek und Suchtiefe.
+
+• Ablauf & Mechanik: Lenkt Anfragen u. a. auf HTML, Python, aktuellen Zustand, gesetzliche Anfrage (mit anderem Suchkriterium/Werkzeug/Bibliothek), Text, Geschichte oder Image; bei Recherche mind. 3 Quellen prüfen und bei intensiver Recherche weitere ungeprüfte Quellen nachziehen.
+
+• Schutzregeln & Grenzen: Eindeutiger Fallback bei unklarem Intent; doppelte/unzuverlässige Quellen filtern und Widersprüche sichtbar machen.
+
+4. Abschluss-Trigger (Beine), Aufräumen & Rückführung
+• Besprochenes: Auslöser nach der letzten Zelle, Bereinigung und Wiederherstellung.
+
+• Ablauf & Mechanik: Nach Durchlauf der letzten Zelle und gespeichertem Stand startet die Auswertung über Logs, Ausgaben, Visualisierungen und Dialog; entfernt temporäre Augen/Beine und stellt nicht-harness-bezogene Blöcke & Fixpunkte sauber wieder her.
+
+• Schutzregeln & Grenzen: Bei unauffälligem Lauf ohne Verbesserungsbedarf bleibt das Notebook unverändert; kein unnötiger Code-Ballast im Zielstand.
+
+5. Multi-Turn-Feedback, Kriterien & Modell-Check
+• Besprochenes: Bewertung von Ehrlichkeit, Genauigkeit, Passung, Security/Leak-Schutz, Folge-Turns & LLM-Eignung.
+
+ Ablauf & Mechanik: Wertet Folge-Reaktionen des Nutzers (Lob, Korrektur, Ablehnung) aus, prüft Kriterien (erst Gewichte/Schwellen kalibrieren, dann bei blinden Flecken neue Kriterien wie Codesicherheit/Ausfallsicherheit/Leaks ergänzen) und bewertet Modell-/Tool-Eignung.
+
+• Schutzregeln & Grenzen: Schwache Modelle primär für einfache Textausgaben nutzen, stärkere für Code/Prüfung; Modell-Downloads nur empfehlen, nicht blind automatisch laden; Kriterienzahl begrenzen.
+
+6. Harness als Lernfaktor & Diagnose
+• Besprochenes: Fehler- & Schwachstellenanalyse aus Lauf, Logs, Feedback und Varianten.
+
+• Ablauf & Mechanik: Gleicht Ziel und Ist-Ergebnis ab, listet konkrete Fehlstellen (A ging schief, B übersprungen, C unpassend) und testet gezielte Varianten/Simulationen, um Verbesserungskonzepte zu verdichten.
+
+• Schutzregeln & Grenzen: Keine Rekursion des Harness in generierten Optimierungsschleifen, um Endlosschleifen und Selbst-Überholung zu vermeiden; geschützte Fixpunkte (z. B. 8-Punkt-Bewertung, Visualisierungen) erhalten.
+
+7. CEO (Rolle 1: Ziel & Rahmen)
+• Besprochenes: Übernimmt die Diagnose vom Harness und gibt Zielrichtung & Prioritäten vor.
+
+• Ablauf & Mechanik: Übersetzt erkannte Schwachstellen und Kriterien-/Routenbedarf in einen klaren Verbesserungsauftrag für das Team.
+
+• Schutzregeln & Grenzen: Hält Fokus auf Nutzeranfrage und geschützte Fixpunkte; verhindert Zielverwässerung.
+
+8. CTO (Rolle 2: Architektur & Security)
+• Besprochenes: Legt technischen Zuschnitt, Schnittstellen, Sicherheit und Modell-/Tool-Einsatz fest.
+
+• Ablauf & Mechanik: Definiert, wie die Erweiterung sauber in den Notebook-Aufbau und spätere Projektstrukturen passt (inkl. Leak-/Security-Schutz und Eignungsprüfung der LLMs).
+
+• Schutzregeln & Grenzen: Keine harten Keys/Secrets im Code; klare Modulgrenzen statt unkontrollierter Eingriffe.
+
+9. Programmierer (Rolle 3: Code & Erweiterung)
+• Besprochenes: Setzt die Verbesserungen und neuen Kriterien/Routen gezielt um.
+
+• Ablauf & Mechanik: Erweitert bzw. repariert gezielt die betroffenen Schwerpunkte und Entscheidungsfolgen im Notebook auf Basis unmanipulierter Struktur/Snapshots.
+
+• Schutzregeln & Grenzen: Bestehende funktionierende Teile und Fixpunkte nicht zerstören; Änderungen gegen Snapshot/SQLite nachvollziehbar halten.
+
+10. Reviewer (Rolle 4: Qualität & Kriterien-Check)
+• Besprochenes: Prüft Logik, Kriterien-Erfüllung, Nachvollziehbarkeit und Schutzregeln.
+
+• Ablauf & Mechanik: Kontrolliert den erstellten Stand gegen Bewertungskriterien, Leak-Schutz und Code-Qualität; schickt bei Mängeln zurück an Programmierer oder CTO.
+
+• Schutzregeln & Grenzen: Kein blindes Durchwinken unvollständiger oder fehlerhafter Änderungen; Schleifenanzahl begrenzen.
+
+11. Tester, SQLite-Rotation, HTML-UI & Projektverzeichnis
+• Besprochenes: Freigabe-Gate, Versionsrotation, Dialog-Oberfläche und Ausbau auf das Projektverzeichnis.
+
+• Ablauf & Mechanik: Tester führt Checks/Tests aus; bei mindestens gleichwertiger/besserer Qualität wird der Stand übernommen, in SQLite gesichert und ab ca. 10 Versionen werden älteste/schlechteste Archiv-Einträge rotiert. Späterer Ausbau für HTML-Frage-Antwort-UI und gesamtes Projektverzeichnis nach erfolgreichem erstem Fuß im Notebook.
+
+• Schutzregeln & Grenzen: Bei Regression/Fehltest verwerfen oder zurücksetzen; aktiver Arbeitsstand und <NOTEBOOK_NAME>_01.bak bleiben geschützt.
+
+12. Quellen & Referenzen aus dem Verlauf
+• Besprochenes: Open-Source-Projekte, Papers & Notizen aus der Recherche.
+
+• Ablauf & Mechanik: AutoHarness (pritampanda15/autoharness – GitHub), OpenTracy (OpenTracy/OpenTracy – GitHub), Multi-Agent-Code-Review-Pipelines (alanchn31/multi-agent-code-review, sebcheung/Multi-Agent-Code-Review-System, cun3yt/four-agent-review-pipeline – GitHub), ChatDev / ChatDev 2.0 (OpenBMB/ChatDev – GitHub / Tsinghua-Universität, Apache-2.0) sowie ClawLoop & Agentic-Evals (huggingface/papers/2610.14118 & huggingface/blog/agentic-evals – Hugging Face) plus Notiz Instagram Links KI & Security Klassifizierung.
+
+• Schutzregeln & Grenzen: Dienen als konzeptionelle und architektonische Bausteine (Traces, Evals, Diff-/Regressions-Checks, Rollen-Workflows), nicht als 1:1-Fertiglösung für dein Notebook.
