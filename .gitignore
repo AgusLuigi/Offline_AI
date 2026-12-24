@@ -18,3 +18,7 @@ temp/*
 cache/ollama_models_catalog_cache.json
 notebooks/ollama_model_download_utility.ipynb.bak
 tests/*
+src/docker/__pycache__/*
+knowledge/release/library_agent/harness/modules/__pycache__/*
+knowledge/release/library_agent/harness/agents/__pycache__/*
+_quarantaene/*
