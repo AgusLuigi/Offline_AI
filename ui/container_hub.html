@@ -1,0 +1,3993 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>Container Hub – Project Root &amp; Hardware-Steuerung</title>
+  <style>
+    /* =====================================================================
+       1. DESIGN-TOKENS & BASIS-STYLES (100% LOKAL, OHNE EXTERNE ABHÄNGIGKEITEN)
+       ===================================================================== */
+    :root {
+      --bg-app: #0b1120;
+      --bg-surface: #0f172a;
+      --bg-panel: #111b2e;
+      --bg-card: #090f1d;
+      --bg-input: #0f172a;
+      --bg-hover: #1e293b;
+      --border-subtle: #1e293b;
+      --border-strong: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --text-faint: #64748b;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --accent-text: #041220;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #fb7185;
+      --violet: #a78bfa;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-pill: 9999px;
+      --font-sans: "Segoe UI", Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.92em;
+      color: var(--accent);
+      background: rgba(15, 23, 42, 0.85);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    button, select, input {
+      font-family: inherit;
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: var(--radius-pill);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    /* =====================================================================
+       2. LAYOUT-STRUKTUR (TOP-LEISTE + HAUPTARBEITSBEREICH)
+       ===================================================================== */
+    .hub-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .hub-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 8px 12px 0 12px;
+      min-height: 46px;
+      flex-shrink: 0;
+    }
+
+    .hub-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 8px 8px 2px;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .hub-brand.is-busy {
+      color: var(--warning);
+    }
+
+    .hub-brand-svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    @keyframes hubPulse {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(1.16);
+        opacity: 0.55;
+      }
+    }
+
+    .hub-brand.is-busy .hub-brand-svg {
+      animation: hubPulse 0.85s ease-in-out infinite;
+    }
+
+    .tabs-bar {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      overflow-x: auto;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .home-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 12px;
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+      border: 1px solid transparent;
+      border-bottom: none;
+      background: rgba(30, 41, 59, 0.55);
+      color: var(--text-muted);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .home-tab-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+
+    .home-tab-btn.is-active {
+      background: var(--bg-app);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    .active-tabs-list {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .module-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px 6px 12px;
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      border-bottom: none;
+      background: rgba(30, 41, 59, 0.65);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      max-width: 220px;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .module-tab.is-pinned {
+      padding-right: 12px;
+    }
+
+    .module-tab.is-active {
+      background: var(--bg-app);
+      color: var(--text-primary);
+      border-color: rgba(56, 189, 248, 0.6);
+    }
+
+    .module-tab-title {
+      background: transparent;
+      border: none;
+      color: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+      padding: 0;
+      cursor: pointer;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: left;
+    }
+
+    .module-tab-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 10px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .module-tab-close:hover {
+      background: rgba(251, 113, 133, 0.2);
+      color: var(--danger);
+    }
+
+    .icon-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      margin-bottom: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: rgba(30, 41, 59, 0.75);
+      color: var(--text-secondary);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-action-btn:hover {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+
+    /* =====================================================================
+       3. HAUPTARBEITSBEREICH & STARTSEITEN-SEKTIONEN
+       ===================================================================== */
+    .hub-main {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background-color: var(--bg-app);
+      overflow: hidden;
+    }
+
+    .home-view {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 18px 16px 36px 16px;
+    }
+
+    @media (min-width: 640px) {
+      .home-view {
+        padding: 24px 24px 44px 24px;
+      }
+    }
+
+    .home-container {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .home-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .home-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .top-controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-hover);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #283548;
+      color: var(--text-primary);
+      border-color: #475569;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #7dd3fc;
+      border-color: #7dd3fc;
+      color: var(--accent-text);
+    }
+
+    .btn-sky-soft {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .btn-sky-soft:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.24);
+    }
+
+    .btn-emerald-soft {
+      background: rgba(52, 211, 153, 0.14);
+      border-color: rgba(52, 211, 153, 0.38);
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .btn-emerald-soft:hover:not(:disabled) {
+      background: rgba(52, 211, 153, 0.24);
+    }
+
+    .btn-violet-soft {
+      background: rgba(167, 139, 250, 0.15);
+      border-color: rgba(167, 139, 250, 0.4);
+      color: var(--violet);
+      font-weight: 600;
+    }
+
+    .btn-violet-soft:hover:not(:disabled) {
+      background: rgba(167, 139, 250, 0.25);
+    }
+
+    .btn-indigo-soft {
+      background: rgba(129, 140, 248, 0.15);
+      border-color: rgba(129, 140, 248, 0.4);
+      color: #a5b4fc;
+      font-weight: 600;
+    }
+
+    .btn-indigo-soft:hover:not(:disabled) {
+      background: rgba(129, 140, 248, 0.25);
+    }
+
+    .btn-cloud-toggle.is-cloud-active {
+      background: rgba(251, 191, 36, 0.18);
+      border-color: rgba(251, 191, 36, 0.6);
+      color: var(--warning);
+      font-weight: 700;
+    }
+
+    .btn-sm {
+      padding: 4px 9px;
+      font-size: 11px;
+    }
+
+    .drop-zone {
+      border: 1px dashed rgba(71, 85, 105, 0.9);
+      background: rgba(15, 23, 42, 0.4);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .drop-zone.is-dragover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .surfaces-list {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .surface-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.85);
+      transition: background-color 0.15s ease;
+    }
+
+    .surface-row:last-child {
+      border-bottom: none;
+    }
+
+    .surface-row:hover {
+      background: rgba(30, 41, 59, 0.35);
+    }
+
+    .surface-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1 1 260px;
+    }
+
+    .surface-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .surface-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .surface-file {
+      font-size: 11px;
+      color: var(--text-faint);
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .surface-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .hub-switch-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .hub-switch {
+      appearance: none;
+      width: 38px;
+      height: 20px;
+      border-radius: var(--radius-pill);
+      background: #1e293b;
+      border: 1.5px solid #475569;
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .hub-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 13px;
+      height: 13px;
+      border-radius: var(--radius-pill);
+      background: #94a3b8;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .hub-switch:checked {
+      background: var(--accent-strong);
+      border-color: var(--accent);
+    }
+
+    .hub-switch:checked::after {
+      transform: translateX(18px);
+      background: #f8fafc;
+    }
+
+    .mode-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .mode-pill.is-auto {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: var(--accent);
+    }
+
+    .panel-card {
+      background: rgba(15, 23, 42, 0.52);
+      border: 1px solid rgba(30, 41, 59, 0.92);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background: var(--success);
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .badge-info {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: var(--bg-surface);
+      color: var(--accent);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .badge-emerald {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--success);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      font-weight: 600;
+    }
+
+    .badge-warning {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--warning);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      font-weight: 600;
+    }
+
+    .project-root-banner {
+      background: rgba(9, 15, 29, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .project-root-path {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .subdirs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (min-width: 768px) {
+      .subdirs-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .subdirs-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+    }
+
+    .subdir-box {
+      background: rgba(9, 15, 29, 0.8);
+      border: 1px solid rgba(30, 41, 59, 0.95);
+      border-radius: var(--radius-md);
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .subdir-name {
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .subdir-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .subdir-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .subdir-badge.is-ok {
+      background: rgba(52, 211, 153, 0.14);
+      border-color: rgba(52, 211, 153, 0.4);
+      color: var(--success);
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-hover);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 18%;
+      background: var(--accent);
+      border-radius: var(--radius-pill);
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .hw-top-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 860px) {
+      .hw-top-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .hw-card {
+      background: rgba(9, 15, 29, 0.82);
+      border: 1px solid rgba(30, 41, 59, 0.95);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .hw-label {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .hw-value {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .hw-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .gpu-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .gpu-arrow-btn {
+      padding: 2px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .gpu-arrow-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .gpu-name-input {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--success);
+    }
+
+    .gpu-edit-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .gpu-vram-input {
+      width: 66px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      padding: 3px 6px;
+      font-size: 11px;
+      color: var(--text-primary);
+      text-align: right;
+    }
+
+    .ram-inline-input {
+      width: 54px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-size: 11px;
+      color: var(--text-primary);
+      text-align: right;
+    }
+
+    .mode-switch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .mode-btn {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .mode-btn:hover {
+      border-color: #64748b;
+      color: var(--text-primary);
+    }
+
+    .mode-btn.is-selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+
+    .mode-detail-box {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .limit-control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(30, 41, 59, 0.85);
+    }
+
+    .limit-select {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 5px 8px;
+      font-size: 12px;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .confirm-bar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: var(--radius-md);
+      padding: 9px 12px;
+      font-size: 12px;
+      color: #fde68a;
+    }
+
+    .confirm-bar.is-visible {
+      display: flex;
+    }
+
+    .models-box {
+      background: rgba(9, 15, 29, 0.78);
+      border: 1px solid rgba(30, 41, 59, 0.95);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .model-item-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 6px 9px;
+      font-size: 11px;
+    }
+
+    .log-panel {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .log-panel.is-visible {
+      display: flex;
+    }
+
+    .log-pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-secondary);
+      max-height: 150px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      line-height: 1.45;
+    }
+
+    .frames-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .frames-layer.is-interactive {
+      pointer-events: auto;
+    }
+
+    .frame-wrapper {
+      position: absolute;
+      inset: 0;
+      display: none;
+    }
+
+    .frame-wrapper.is-visible {
+      display: block;
+    }
+
+    .frame-wrapper iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #0b1120;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      max-width: 380px;
+      background: var(--bg-surface);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: var(--text-primary);
+      font-size: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 999;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="hub-shell">
+
+    <!-- ===================================================================
+         OBERE STEUERLEISTE: 4-KÄSTCHEN-INDIKATOR + HÄUSCHEN + TABS + + HTML
+         =================================================================== -->
+    <header class="hub-header">
+      <div id="hubActivityBadge" class="hub-brand" title="Bereit – Lokaler Modus aktiv">
+        <svg class="hub-brand-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+        </svg>
+        <span>Container Hub</span>
+      </div>
+
+      <div class="tabs-bar">
+        <button
+          id="homeTabBtn"
+          type="button"
+          class="home-tab-btn is-active"
+          title="Startseite (Häuschen) – Oberflächen, Hardware, Project Root &amp; Modelle"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z" />
+          </svg>
+        </button>
+
+        <div id="activeTabsContainer" class="active-tabs-list"></div>
+
+        <button
+          id="quickAddBtn"
+          type="button"
+          class="icon-action-btn"
+          title="Load HTML – HTML-Oberfläche auswählen &amp; in ui/ sichern"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+      </div>
+
+      <button
+        id="appWindowBtn"
+        type="button"
+        class="icon-action-btn"
+        title="Vollbild / Fenster-Ansicht umschalten"
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+        </svg>
+      </button>
+
+      <!-- Versteckte Datei-Eingaben -->
+      <input type="file" id="fileInput" accept=".html,.htm" multiple class="is-hidden" />
+      <input type="file" id="reimportFileInput" accept=".html,.htm" class="is-hidden" />
+      <input type="file" id="setupImportInput" accept=".json" class="is-hidden" />
+    </header>
+
+    <!-- ===================================================================
+         HAUPTARBEITSBEREICH: STARTSEITE & AKTIVE MODUL-IFRAMES
+         =================================================================== -->
+    <main id="viewport" class="hub-main">
+
+      <section id="homeView" class="home-view">
+        <div class="home-container">
+
+          <!-- a) Kopfzeile: Titel + Setup Import / Setup Export / + Load HTML -->
+          <div class="home-top-bar">
+            <h1 class="home-title">Oberflächen &amp; Lokaler Container-Workspace</h1>
+
+            <div class="top-controls-group">
+              <button
+                id="setupImportBtn"
+                type="button"
+                class="btn"
+                title="Setup-Konfiguration aus container-hub-settings.json importieren"
+              >
+                Setup Import
+              </button>
+              <button
+                id="setupExportBtn"
+                type="button"
+                class="btn"
+                title="Setup-Konfiguration als container-hub-settings.json exportieren"
+              >
+                Setup Export
+              </button>
+              <button
+                id="homeAddBtn"
+                type="button"
+                class="btn btn-primary"
+                title="Load HTML – Datei(en) wählen und in ui/ sichern"
+              >
+                + Load HTML
+              </button>
+            </div>
+          </div>
+
+          <!-- Drag & Drop für HTML-Oberflächen -->
+          <div id="dropZone" class="drop-zone">
+            <strong>+ Load HTML</strong> oder <code>.html</code>-Dateien hier ablegen · <code>container_hub</code> / <code>Container Hub</code> wird als Selbst erkannt und nicht doppelt geladen.
+          </div>
+
+          <!-- b) #surfacesList: Aktive & geladene HTML-Oberflächen -->
+          <div id="surfacesList" class="surfaces-list"></div>
+
+          <!-- ===============================================================
+               c) LOKALE GERÄTE-HARDWARE, RAM/VRAM-MODI & SPEICHER-BEGRENZUNG
+               =============================================================== -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <span class="status-dot" style="background: var(--accent);"></span>
+                <span class="panel-title">Lokale Geräte-Hardware, RAM/VRAM-Modi &amp; Speicher-Begrenzung</span>
+                <span id="gpuCountPill" class="badge-info">GPU wird erfasst…</span>
+              </div>
+
+              <div class="top-controls-group">
+                <button
+                  id="scanModelsBtn"
+                  type="button"
+                  class="btn btn-sm btn-violet-soft"
+                  title="Durchsucht Verzeichnisse tief nach real vorhandenen Modellen (.gguf, .safetensors, .bin, .onnx, Ollama-Manifeste/Blobs/Library)"
+                >
+                  Scan Models
+                </button>
+                <button
+                  id="runRamTestBtn"
+                  type="button"
+                  class="btn btn-sm btn-indigo-soft"
+                  title="Prüft lokalen Testpuffer und gibt ihn sofort wieder frei"
+                >
+                  Check Buffer
+                </button>
+              </div>
+            </div>
+
+            <!-- CPU | System-RAM | Multi-GPU-Karussell -->
+            <div class="hw-top-grid">
+              <div class="hw-card">
+                <div class="hw-label">Lokale CPU (dieses Gerät)</div>
+                <div id="cpuBenchmarkResult" class="hw-value">Wird gemessen…</div>
+                <div id="cpuBenchmarkMeta" class="hw-meta">Lokale Rechenkerne werden erfasst</div>
+              </div>
+
+              <div class="hw-card">
+                <div class="gpu-nav-row">
+                  <span class="hw-label">System-RAM (Gesamt / Belegt / Frei)</span>
+                  <label style="display: inline-flex; align-items: center; gap: 4px; font-size: 10px; color: var(--text-muted);">
+                    <span>Belegt (GB):</span>
+                    <input
+                      id="systemUsedRamInput"
+                      type="number"
+                      min="0"
+                      max="512"
+                      step="1"
+                      value="0"
+                      class="ram-inline-input"
+                    />
+                  </label>
+                </div>
+                <div id="ramSignalResult" class="hw-value">RAM wird erfasst…</div>
+                <div id="ramProbeResult" class="hw-meta">Systemanteil bleibt geschützt</div>
+              </div>
+
+              <div class="hw-card">
+                <div class="gpu-nav-row">
+                  <span class="hw-label">Grafikkarten (Multi-GPU)</span>
+                  <div style="display: inline-flex; align-items: center; gap: 4px;">
+                    <button id="prevGpuBtn" type="button" class="gpu-arrow-btn" title="Previous GPU">◀</button>
+                    <span id="gpuIndexBadge" style="font-size: 10px; font-family: var(--font-mono); color: var(--text-muted); padding: 0 3px;">1/1</span>
+                    <button id="nextGpuBtn" type="button" class="gpu-arrow-btn" title="Next GPU">▶</button>
+                    <button id="addGpuBtn" type="button" class="gpu-arrow-btn" title="GPU-Eintrag hinzufügen">+</button>
+                    <button id="removeGpuBtn" type="button" class="gpu-arrow-btn" title="Aktuelle GPU entfernen">−</button>
+                  </div>
+                </div>
+                <input
+                  id="activeGpuNameField"
+                  type="text"
+                  aria-label="GPU-Name"
+                  class="gpu-name-input"
+                />
+                <div class="gpu-edit-row">
+                  <span style="font-size: 10px; color: var(--text-muted);">VRAM (GB):</span>
+                  <input
+                    id="activeGpuVramInput"
+                    type="number"
+                    min="0"
+                    max="1024"
+                    step="1"
+                    value="0"
+                    class="gpu-vram-input"
+                  />
+                  <span id="activeGpuMeta" class="hw-meta" style="margin-left: auto;"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Speicher-Modi (RAM Only / VRAM Only / Combined) + Begrenzung (Schalter + Dropdown) -->
+            <div class="mode-detail-box" style="gap: 12px;">
+              <div class="panel-header">
+                <span class="panel-title">Speicher-Modus für lokale LLMs</span>
+                <span id="modePoolSummaryBadge" class="badge-info">Pool wird berechnet…</span>
+              </div>
+
+              <div class="mode-switch-grid">
+                <button id="modeRamBtn" type="button" class="mode-btn">RAM Only</button>
+                <button id="modeVramBtn" type="button" class="mode-btn">VRAM Only</button>
+                <button id="modeCombinedBtn" type="button" class="mode-btn is-selected">Combined</button>
+              </div>
+
+              <div class="mode-detail-box" style="background: rgba(9, 15, 29, 0.72);">
+                <div id="modeDetailHeadline" style="font-size: 12px; font-weight: 700; color: var(--success);"></div>
+                <p id="modeDetailDescription" style="margin: 0; font-size: 11px; color: var(--text-secondary); line-height: 1.5;"></p>
+                <p id="modeQuantizationTip" style="margin: 0; font-size: 11px; color: var(--accent); line-height: 1.5;"></p>
+              </div>
+
+              <!-- Schalter + Dropdown (4 GB Standard; <4 GB sofort aktiv, >4 GB mit Bestätigung) -->
+              <div class="limit-control-bar">
+                <label class="hub-switch-wrap">
+                  <input id="limitSwitchInput" type="checkbox" checked class="hub-switch" />
+                  <span style="font-size: 12px; font-weight: 600; color: var(--text-primary);">Speicher-Begrenzung</span>
+                </label>
+
+                <div class="top-controls-group">
+                  <label for="memoryLimitSelect" style="font-size: 11px; color: var(--text-muted);">Limit (Standard 4 GB):</label>
+                  <select id="memoryLimitSelect" class="limit-select"></select>
+                  <span id="limitWarningTag" class="badge-emerald">4 GB Standard aktiv</span>
+                </div>
+              </div>
+
+              <!-- Bestätigungsleiste für Werte > 4 GB -->
+              <div id="highLimitConfirmBar" class="confirm-bar">
+                <span id="highLimitConfirmText">
+                  Auswahl über 4 GB erfordert Bestätigung, damit das Gerät flüssig weiterarbeitet.
+                </span>
+                <div class="top-controls-group">
+                  <button id="confirmHighLimitBtn" type="button" class="btn btn-sm btn-primary">Confirm</button>
+                  <button id="cancelHighLimitBtn" type="button" class="btn btn-sm">Reset to 4 GB</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===============================================================
+               d) PROJECT ROOT & LOCAL WORKSPACE
+               =============================================================== -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <span id="storagePulseDot" class="status-dot"></span>
+                <span class="panel-title">Project Root &amp; Local Workspace</span>
+                <span id="projectRootBadge" class="badge-info">Kontext aktiv</span>
+                <span id="hostEnvBadge" class="badge-info">Gerät wird erkannt…</span>
+                <span id="executionModeBadge" class="badge-emerald">Lokalbetrieb aktiv</span>
+              </div>
+
+              <div class="top-controls-group">
+                <button
+                  id="cloudModeToggleBtn"
+                  type="button"
+                  class="btn btn-sm btn-cloud-toggle"
+                  title="Standardmäßig lokal auf dem Gerät. Nur bei Bedarf auf Cloud-Betrieb umschalten."
+                >
+                  Cloud Mode
+                </button>
+                <button
+                  id="reconnectFolderBtn"
+                  type="button"
+                  class="btn btn-sm btn-emerald-soft is-hidden"
+                >
+                  Reconnect
+                </button>
+                <button
+                  id="syncFolderNowBtn"
+                  type="button"
+                  class="btn btn-sm btn-sky-soft is-hidden"
+                  title="Project Root und Unterordner ui/, data/, data/models/, knowledge/, temp/, logs/ prüfen &amp; indizieren"
+                >
+                  Index Now
+                </button>
+                <button
+                  id="connectFolderBtn"
+                  type="button"
+                  class="btn btn-sm btn-primary"
+                  title="Hauptverzeichnis (Project Root) für direkten Lese-/Schreibzugriff autorisieren"
+                >
+                  Authorize Directory
+                </button>
+              </div>
+            </div>
+
+            <!-- Aktiver Kontext / Project Root -->
+            <div class="project-root-banner">
+              <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+                <span id="contextOriginLabel" style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700;">
+                  Aktueller Verzeichnis-Kontext
+                </span>
+                <span id="projectRootDisplay" class="project-root-path">
+                  Wird ermittelt…
+                </span>
+              </div>
+              <span id="projectRootGlobalKeyBadge" class="badge-info">
+                window.ContainerHub.projectRoot
+              </span>
+            </div>
+
+            <!-- Kompakte Kacheln der 6 Basisordner: ui/, data/, data/models/, knowledge/, temp/, logs/ -->
+            <div class="subdirs-grid">
+              <div class="subdir-box">
+                <div class="surface-meta">
+                  <div class="subdir-name" style="color: var(--accent);">ui/</div>
+                  <div id="dirUiCount" class="subdir-sub">0 HTML</div>
+                </div>
+                <span id="dirUiBadge" class="subdir-badge">Bereit</span>
+              </div>
+
+              <div class="subdir-box">
+                <div class="surface-meta">
+                  <div class="subdir-name" style="color: var(--success);">data/</div>
+                  <div id="dirDataCount" class="subdir-sub">0 Keys</div>
+                </div>
+                <span id="dirDataBadge" class="subdir-badge">Bereit</span>
+              </div>
+
+              <div class="subdir-box">
+                <div class="surface-meta">
+                  <div class="subdir-name" style="color: #38bdf8;">data/models/</div>
+                  <div id="dirModelsCount" class="subdir-sub">0 Modelle</div>
+                </div>
+                <span id="dirModelsBadge" class="subdir-badge">Kein Root</span>
+              </div>
+
+              <div class="subdir-box">
+                <div class="surface-meta">
+                  <div class="subdir-name" style="color: var(--violet);">knowledge/</div>
+                  <div id="dirKnowledgeCount" class="subdir-sub">0 Einträge</div>
+                </div>
+                <span id="dirKnowledgeBadge" class="subdir-badge">Kein Root</span>
+              </div>
+
+              <div class="subdir-box">
+                <div class="surface-meta">
+                  <div class="subdir-name" style="color: var(--warning);">temp/</div>
+                  <div id="dirTempCount" class="subdir-sub">0 Einträge</div>
+                </div>
+                <button id="clearTempBtn" type="button" class="btn btn-sm" title="temp/ leeren">
+                  Clear
+                </button>
+              </div>
+
+              <div class="subdir-box">
+                <div class="surface-meta">
+                  <div class="subdir-name" style="color: #a5b4fc;">logs/</div>
+                  <div id="dirLogsCount" class="subdir-sub">0 Events</div>
+                </div>
+                <button id="viewLogsBtn" type="button" class="btn btn-sm" title="logs/session_log.json anzeigen">
+                  Logs
+                </button>
+              </div>
+            </div>
+
+            <!-- Speicher- & Pfadstatus -->
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--text-muted);">
+                <span id="storagePrimaryLine">Kontext-Workspace aktiv</span>
+                <span id="storageSecondaryLine">Frei: <strong id="storageFreeLabel" style="color: var(--success);">–</strong> · Gesamt: <strong id="storageTotalLabel" style="color: var(--text-secondary);">–</strong></span>
+              </div>
+              <div class="meter-track">
+                <div id="storageBarFill" class="meter-fill"></div>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--text-faint);">
+                <span id="storageDetailHint">Authorize Directory prüft vorhandene Ordner und legt fehlende Basisordner an</span>
+                <span id="connectedFolderStatus">Project Root: Nicht autorisiert</span>
+              </div>
+            </div>
+
+            <!-- Ausklappbare Log-Ansicht -->
+            <div id="logPreviewPanel" class="log-panel">
+              <div class="panel-header">
+                <span style="font-size: 11px; font-weight: 700; color: #a5b4fc;">Protokoll (<code>logs/session_log.json</code>)</span>
+                <div class="top-controls-group">
+                  <button id="flushLogsBtn" type="button" class="btn btn-sm btn-indigo-soft">Write Logs</button>
+                  <button id="closeLogPreviewBtn" type="button" class="btn btn-sm">Close</button>
+                </div>
+              </div>
+              <pre id="logPreviewContent" class="log-pre"></pre>
+            </div>
+          </div>
+
+          <!-- ===============================================================
+               e) REAL ERKANNTE MODELLE & QUANTISIERUNGEN
+               =============================================================== -->
+          <div class="panel-card">
+            <div class="models-box">
+              <div class="panel-header">
+                <span style="font-size: 12px; font-weight: 700; color: var(--violet);">Real erkannte Modelle &amp; Quantisierungen</span>
+                <span id="modelsSummaryBadge" style="font-size: 11px; color: var(--text-muted);">Keine realen Modelle geladen</span>
+              </div>
+              <div id="detectedModelsList" style="display: flex; flex-direction: column; gap: 6px; font-size: 11px; color: var(--text-secondary);">
+                <p style="margin: 0; color: var(--text-muted);">
+                  Noch keine realen Modelle geladen. Wähle mit <strong>Authorize Directory</strong> dein Hauptverzeichnis oder klicke auf <strong>Scan Models</strong>.
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Container für geladene HTML-Oberflächen -->
+      <div id="framesContainer" class="frames-layer"></div>
+    </main>
+  </div>
+
+  <!-- Toast-Benachrichtigung -->
+  <div id="toastBanner" class="toast"></div>
+
+  <script>
+    /* =====================================================================
+       KONFIGURATION, SELBST-ERKENNUNG & LOKALE ZUSTANDSKLASSE
+       ===================================================================== */
+    const CONFIG = {
+      TABS_STORAGE_KEY: "CONTAINER_HUB_TABS_V7",
+      ACTIVE_VIEW_KEY: "CONTAINER_HUB_VIEW_V7",
+      SHARED_DATA_KEY: "WORKSPACE_SHARED_DATA",
+      TEMP_DATA_KEY: "CONTAINER_HUB_TEMP_V1",
+      LOGS_DATA_KEY: "CONTAINER_HUB_LOGS_V1",
+      HW_PREFS_KEY: "CONTAINER_HUB_HW_PREFS_V1",
+      CLOUD_MODE_KEY: "CONTAINER_HUB_CLOUD_ONLY_V1",
+      PROJECT_FOLDER_NAME_KEY: "CONTAINER_HUB_PROJECT_FOLDER_NAME",
+      DB_NAME: "ContainerHubLocalDB_V7",
+      DB_HANDLES_STORE: "fs_handles",
+      DB_HTML_CACHE_STORE: "ui_html_cache",
+      DB_KV_STORE: "shared_kv",
+      SUBDIRS: ["ui", "data", "knowledge", "temp", "logs"],
+      FILES: {
+        MODULES_MANIFEST: "ui_modules.json",
+        DATA_STATE: "workspace_state.json",
+        KNOWLEDGE_INDEX: "knowledge_index.json",
+        TEMP_CACHE: "temp_cache.json",
+        SESSION_LOG: "session_log.json",
+        MODELS_INDEX: "models_index.json"
+      },
+      SETTINGS_EXPORT_NAME: "container-hub-settings.json"
+    };
+
+    let surfaces = [];
+    let currentView = "home";
+    let reimportTargetId = null;
+    let activeTasksCount = 0;
+    let cpuMeasured = false;
+    let lastTestedBufferMb = null;
+    let cloudOnlyMode = false;
+    let sessionLogs = [];
+    let tempStore = {};
+    let detectedModels = [];
+    let knowledgeEntriesCount = 0;
+    let runtimeContext = {
+      kind: "chat-context",
+      label: "Chat-Kontext",
+      path: "chat-workspace/",
+      isColab: false
+    };
+
+    const detectedRamGb = typeof navigator.deviceMemory === "number" && navigator.deviceMemory > 0
+      ? Number(navigator.deviceMemory)
+      : 16;
+
+    let hwState = {
+      totalSystemRamGb: detectedRamGb,
+      usedSystemRamGb: Math.max(1, Math.round(detectedRamGb * 0.25)),
+      memoryMode: "combined", // "ram" | "vram" | "combined"
+      limitEnabled: true,
+      selectedLimitGb: 4,
+      pendingHighLimitGb: null,
+      activeGpuIndex: 0,
+      gpus: [
+        { id: "gpu-0", rawName: "Geräte-GPU (nicht ausgelesen)", vramGb: 0 }
+      ]
+    };
+
+    let projectRootHandle = null;
+    let pendingSavedProjectHandle = null;
+    let savedProjectFolderName = null;
+    let connectedProjectLabel = null;
+    let subDirHandles = {
+      ui: null,
+      data: null,
+      models: null,
+      knowledge: null,
+      temp: null,
+      logs: null
+    };
+
+    let folderExistence = {
+      ui: false,
+      data: false,
+      models: false,
+      knowledge: false,
+      temp: false,
+      logs: false
+    };
+
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    /**
+     * Erkennt Namen und Dateinamen wie "container_hub", "container-hub",
+     * "container hub", "containerhub" oder "container_hub_project_root_local_workspace_ram_vram_steuerung"
+     * (unabhängig von Groß-/Kleinschreibung), damit sich der Hub niemals selbst lädt.
+     */
+    function isSelfContainerHub(title = "", fileName = "") {
+      const normalize = (s) =>
+        String(s || "")
+          .toLowerCase()
+          .replace(/\.(html?|htm)$/i, "")
+          .replace(/[\s_-]+/g, "");
+      const nTitle = normalize(title);
+      const nFile = normalize(fileName);
+      return (
+        nTitle === "containerhub" ||
+        nFile === "containerhub" ||
+        nTitle.startsWith("containerhubprojectroot") ||
+        nFile.startsWith("containerhubprojectroot")
+      );
+    }
+
+    function detectWorkspaceContext() {
+      const href = String(window.location.href || "");
+      const ref = String(document.referrer || "");
+      const combined = `${href} ${ref}`.toLowerCase();
+      const isColab = combined.includes("colab.research.google") || combined.includes("googleusercontent.com/colaboratory");
+
+      if (isColab) {
+        return {
+          kind: "colab-context",
+          label: "Google Colab",
+          path: "/content/ (Google Colab)",
+          isColab: true
+        };
+      }
+
+      const isFileProtocol = window.location.protocol === "file:";
+      const pathname = String(window.location.pathname || "/");
+      const dirPart = pathname.includes("/") ? pathname.slice(0, pathname.lastIndexOf("/") + 1) : "/";
+
+      return {
+        kind: "chat-context",
+        label: "Chat-Kontext",
+        path: isFileProtocol ? `file://${dirPart}` : `${window.location.host || "chat-host"}${dirPart}`,
+        isColab: false
+      };
+    }
+
+    function detectRealGpuFromWebGL() {
+      try {
+        const canvas = document.createElement("canvas");
+        const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
+        if (!gl) {
+          return [{ id: "gpu-0", rawName: "Keine WebGL-GPU erkannt", vramGb: 0 }];
+        }
+        const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+        if (dbg) {
+          const renderer = gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL);
+          if (renderer && typeof renderer === "string" && renderer.trim()) {
+            return [{ id: "gpu-0", rawName: sanitizeGpuName(renderer), vramGb: 0 }];
+          }
+        }
+        const generic = gl.getParameter(gl.RENDERER);
+        return [{ id: "gpu-0", rawName: sanitizeGpuName(generic || "Geräte-GPU"), vramGb: 0 }];
+      } catch (_) {
+        return [{ id: "gpu-0", rawName: "Geräte-GPU (nicht abrufbar)", vramGb: 0 }];
+      }
+    }
+
+    function parseModelSizeGb(sizeLabel) {
+      const m = String(sizeLabel || "").match(/([\d.]+)\s*GB/i);
+      if (m && m[1]) return parseFloat(m[1]) || 0;
+      const kb = String(sizeLabel || "").match(/([\d.]+)\s*KB/i);
+      if (kb && kb[1]) return (parseFloat(kb[1]) || 0) / (1024 * 1024);
+      return 0;
+    }
+
+    class LocalDeviceStateController {
+      constructor() {
+        this.cpuInfo = {
+          cores: navigator.hardwareConcurrency || 1,
+          kOpsPerMs: null,
+          durationMs: null,
+          checksum: null
+        };
+        this.storageQuota = {
+          usageBytes: 0,
+          quotaBytes: 0,
+          freeGb: null,
+          totalGb: null
+        };
+      }
+
+      getRuntimeContext() {
+        return { ...runtimeContext };
+      }
+
+      getDeviceProfile() {
+        return detectDeviceProfile();
+      }
+
+      getProjectRootInfo() {
+        return getProjectRootSnapshot();
+      }
+
+      getDirectorySnapshot() {
+        const dataKeys = Object.keys(getSharedDataAll()).length;
+        const tempKeys = Object.keys(tempStore || {}).length;
+        return {
+          authorized: Boolean(projectRootHandle),
+          pendingReconnect: Boolean(!projectRootHandle && (pendingSavedProjectHandle || savedProjectFolderName)),
+          rootName: projectRootHandle ? projectRootHandle.name : (connectedProjectLabel || savedProjectFolderName || null),
+          existence: { ...folderExistence },
+          counts: {
+            ui: surfaces.length,
+            dataKeys,
+            models: detectedModels.length,
+            knowledge: knowledgeEntriesCount,
+            temp: tempKeys,
+            logs: sessionLogs.length
+          }
+        };
+      }
+
+      getHardwareSnapshot() {
+        const calc = getModeCalculation();
+        const totalVramGb = getTotalVramGb();
+        const freeRamGb = Math.max(0, (Number(hwState.totalSystemRamGb) || detectedRamGb) - (Number(hwState.usedSystemRamGb) || 0));
+        return {
+          ...hwState,
+          totalVramGb,
+          freeRamGb,
+          lastTestedBufferMb,
+          cpu: { ...this.cpuInfo },
+          calculation: calc
+        };
+      }
+
+      getSurfaceSnapshot() {
+        return {
+          currentView,
+          surfaces: surfaces
+            .filter((s) => !isSelfContainerHub(s.title, s.fileName))
+            .map((s) => ({
+              id: s.id,
+              title: s.title,
+              fileName: s.fileName,
+              autoOpen: Boolean(s.autoOpen),
+              enabled: Boolean(s.enabled),
+              hasHtml: Boolean(s.html && s.html.length > 0)
+            }))
+        };
+      }
+
+      recordCpuBenchmark({ kOpsPerMs, durationMs, checksum, cores }) {
+        this.cpuInfo = {
+          cores: cores || navigator.hardwareConcurrency || 1,
+          kOpsPerMs,
+          durationMs,
+          checksum
+        };
+        publishGlobalHubContext("CONTAINER_HUB_HW_UPDATED");
+      }
+
+      async refreshStorageEstimate() {
+        if (!navigator.storage || typeof navigator.storage.estimate !== "function") {
+          return this.storageQuota;
+        }
+        try {
+          const est = await navigator.storage.estimate();
+          if (est && typeof est.quota === "number" && est.quota > 0) {
+            const used = est.usage || 0;
+            this.storageQuota = {
+              usageBytes: used,
+              quotaBytes: est.quota,
+              freeGb: Math.max(0, (est.quota - used) / (1024 * 1024 * 1024)),
+              totalGb: est.quota / (1024 * 1024 * 1024)
+            };
+          }
+        } catch (_) {}
+        return this.storageQuota;
+      }
+
+      canLoadSurface(title = "", fileName = "") {
+        return !isSelfContainerHub(title, fileName);
+      }
+
+      getFullState() {
+        return {
+          context: this.getRuntimeContext(),
+          device: this.getDeviceProfile(),
+          projectRoot: this.getProjectRootInfo(),
+          directories: this.getDirectorySnapshot(),
+          hardware: this.getHardwareSnapshot(),
+          ui: this.getSurfaceSnapshot(),
+          models: [...detectedModels],
+          cloudOnlyMode
+        };
+      }
+    }
+
+    const deviceStateController = new LocalDeviceStateController();
+
+    const hubActivityBadge = document.getElementById("hubActivityBadge");
+    const homeTabBtn = document.getElementById("homeTabBtn");
+    const activeTabsContainer = document.getElementById("activeTabsContainer");
+    const homeView = document.getElementById("homeView");
+    const dropZone = document.getElementById("dropZone");
+    const surfacesList = document.getElementById("surfacesList");
+    const framesContainer = document.getElementById("framesContainer");
+    const fileInput = document.getElementById("fileInput");
+    const reimportFileInput = document.getElementById("reimportFileInput");
+    const setupImportInput = document.getElementById("setupImportInput");
+    const toastBanner = document.getElementById("toastBanner");
+
+    /* =====================================================================
+       GLOBALE SCHNITTSTELLE FÜR ANDERE HTML-SEITEN & UNTERCONTAINER
+       ===================================================================== */
+    function getProjectRootSnapshot() {
+      const rootName = projectRootHandle
+        ? projectRootHandle.name
+        : (connectedProjectLabel || savedProjectFolderName || null);
+
+      return {
+        name: rootName,
+        authorized: Boolean(projectRootHandle),
+        pendingReconnect: Boolean(!projectRootHandle && (pendingSavedProjectHandle || savedProjectFolderName)),
+        cloudOnlyMode,
+        workspaceContext: { ...runtimeContext },
+        paths: {
+          root: rootName ? `${rootName}/` : runtimeContext.path,
+          ui: rootName ? `${rootName}/ui/` : "ui/",
+          data: rootName ? `${rootName}/data/` : "data/",
+          models: rootName ? `${rootName}/data/models/` : null,
+          knowledge: rootName ? `${rootName}/knowledge/` : null,
+          temp: rootName ? `${rootName}/temp/` : "temp/",
+          logs: rootName ? `${rootName}/logs/` : "logs/"
+        },
+        existence: { ...folderExistence },
+        subDirHandles: { ...subDirHandles }
+      };
+    }
+
+    function broadcastToSubcontainers(messagePayload) {
+      framesContainer.querySelectorAll("iframe").forEach((frame) => {
+        try {
+          if (frame.contentWindow) {
+            frame.contentWindow.postMessage(messagePayload, "*");
+          }
+        } catch (_) {}
+      });
+    }
+
+    function publishGlobalHubContext(eventType = "CONTAINER_HUB_ROOT_UPDATED") {
+      try {
+        const snapshot = getProjectRootSnapshot();
+        const hwSnapshot = {
+          ...hwState,
+          totalVramGb: getTotalVramGb(),
+          calculation: getModeCalculation()
+        };
+        const globalApi = {
+          version: "7.0",
+          selfIdentifier: "container_hub",
+          isSelfContainerHub,
+          deviceState: deviceStateController,
+          getRealDeviceState: () => deviceStateController.getFullState(),
+          projectRoot: snapshot,
+          getProjectRoot: getProjectRootSnapshot,
+          getHardware: () => ({
+            ...hwState,
+            totalVramGb: getTotalVramGb(),
+            calculation: getModeCalculation()
+          }),
+          getModels: () => [...detectedModels],
+          getSurfaces: () => surfaces.map((s) => ({
+            id: s.id,
+            title: s.title,
+            fileName: s.fileName,
+            autoOpen: Boolean(s.autoOpen),
+            enabled: Boolean(s.enabled)
+          })),
+          storage: window.SharedWorkspaceStore,
+          authorizeDirectory: connectProjectFolder,
+          reindex: async () => {
+            if (projectRootHandle) return await indexProjectFolderDirectly(projectRootHandle);
+            return null;
+          }
+        };
+
+        window.ContainerHub = globalApi;
+        window.containerHubGlobals = globalApi;
+
+        broadcastToSubcontainers({
+          type: eventType,
+          projectRoot: snapshot,
+          hardware: hwSnapshot,
+          models: detectedModels
+        });
+      } catch (err) {
+        console.warn("Globale Weitergabe fehlgeschlagen:", err);
+      }
+    }
+
+    /* =====================================================================
+       HILFSFUNKTIONEN: NAMENSBEREINIGUNG, QUANTISIERUNG & TOAST
+       ===================================================================== */
+    function sanitizeGpuName(rawName) {
+      if (!rawName || typeof rawName !== "string") return "Lokale GPU";
+      const tokens = rawName.trim().split(/\s+/);
+      const cleaned = [];
+      for (const token of tokens) {
+        const prev = cleaned[cleaned.length - 1];
+        if (prev && prev.toLowerCase() === token.toLowerCase()) {
+          continue;
+        }
+        cleaned.push(token);
+      }
+      return cleaned.join(" ");
+    }
+
+    function extractQuantizationTag(nameOrPath) {
+      const text = String(nameOrPath || "");
+      const patterns = [
+        /\b(Q[2-8]_[0-9A-Za-z_]+)\b/i,
+        /\b(IQ[1-4]_[A-Za-z0-9_]+)\b/i,
+        /\b(FP16|FP8|BF16|INT4|INT8)\b/i,
+        /\b(AWQ|GPTQ|GGUF)\b/i,
+        /\b([248]-bit)\b/i
+      ];
+      for (const re of patterns) {
+        const m = text.match(re);
+        if (m && m[1]) return m[1].toUpperCase();
+      }
+      return "Standard / Unquantisiert";
+    }
+
+    function stripExtension(fileName) {
+      return String(fileName || "").replace(/\.[^/.]+$/, "");
+    }
+
+    function showToast(message) {
+      try {
+        toastBanner.textContent = message;
+        toastBanner.classList.add("is-visible");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          toastBanner.classList.remove("is-visible");
+        }, 3600);
+      } catch (err) {
+        console.warn("Toast-Fehler:", err);
+      }
+    }
+
+    function setHubBusy(isBusy, label = "Lokaler Vorgang läuft…") {
+      try {
+        activeTasksCount = isBusy ? activeTasksCount + 1 : Math.max(0, activeTasksCount - 1);
+        const busy = activeTasksCount > 0;
+        hubActivityBadge.classList.toggle("is-busy", busy);
+        hubActivityBadge.title = busy ? label : (cloudOnlyMode ? "Cloud-Betrieb aktiv" : "Bereit – Lokalbetrieb aktiv");
+      } catch (_) {}
+    }
+
+    async function runTask(label, fn) {
+      setHubBusy(true, label);
+      try {
+        return await fn();
+      } finally {
+        setHubBusy(false);
+      }
+    }
+
+    function detectDeviceProfile() {
+      const ua = navigator.userAgent || "";
+      const isAndroid = /Android/i.test(ua);
+      const isIOS = /iPhone|iPad|iPod/i.test(ua);
+      const isMobile = isAndroid || isIOS || (navigator.maxTouchPoints > 1 && window.innerWidth < 900);
+      let label = "Lokaler Desktop-Rechner";
+      if (isAndroid) label = "Lokales Android-Gerät";
+      else if (isIOS) label = "Lokales iOS-Gerät";
+      else if (isMobile) label = "Lokales Mobilgerät";
+      return { label: `${label} · ${runtimeContext.label}`, isMobile };
+    }
+
+    /* =====================================================================
+       INDEXEDDB (FÜR HANDLES, HTML-CACHE & LOKALE SPIEGELUNG)
+       ===================================================================== */
+    const LocalDB = {
+      db: null,
+
+      init() {
+        if (!window.indexedDB) return Promise.resolve(null);
+        return new Promise((resolve) => {
+          let done = false;
+          const finish = (val) => {
+            if (!done) {
+              done = true;
+              resolve(val);
+            }
+          };
+          const timer = setTimeout(() => finish(null), 1500);
+
+          try {
+            const req = indexedDB.open(CONFIG.DB_NAME, 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(CONFIG.DB_HANDLES_STORE)) {
+                db.createObjectStore(CONFIG.DB_HANDLES_STORE, { keyPath: "id" });
+              }
+              if (!db.objectStoreNames.contains(CONFIG.DB_HTML_CACHE_STORE)) {
+                db.createObjectStore(CONFIG.DB_HTML_CACHE_STORE, { keyPath: "fileName" });
+              }
+              if (!db.objectStoreNames.contains(CONFIG.DB_KV_STORE)) {
+                db.createObjectStore(CONFIG.DB_KV_STORE, { keyPath: "key" });
+              }
+            };
+            req.onsuccess = (e) => {
+              clearTimeout(timer);
+              this.db = e.target.result;
+              finish(this.db);
+            };
+            req.onerror = () => {
+              clearTimeout(timer);
+              finish(null);
+            };
+          } catch (_) {
+            clearTimeout(timer);
+            finish(null);
+          }
+        });
+      },
+
+      async saveFolderHandle(dirHandle) {
+        try {
+          if (dirHandle && dirHandle.name) {
+            savedProjectFolderName = dirHandle.name;
+            localStorage.setItem(CONFIG.PROJECT_FOLDER_NAME_KEY, dirHandle.name);
+          }
+          if (!this.db) await this.init();
+          if (!this.db) return;
+          const tx = this.db.transaction(CONFIG.DB_HANDLES_STORE, "readwrite");
+          tx.objectStore(CONFIG.DB_HANDLES_STORE).put({
+            id: "project_root",
+            handle: dirHandle,
+            name: dirHandle ? dirHandle.name : "",
+            savedAt: Date.now()
+          });
+        } catch (err) {
+          console.warn("Project-Root-Handle konnte nicht gespeichert werden:", err);
+        }
+      },
+
+      async loadFolderHandle() {
+        try {
+          savedProjectFolderName = localStorage.getItem(CONFIG.PROJECT_FOLDER_NAME_KEY) || null;
+          if (!this.db) await this.init();
+          if (!this.db) return null;
+          return await new Promise((resolve) => {
+            const tx = this.db.transaction(CONFIG.DB_HANDLES_STORE, "readonly");
+            const req = tx.objectStore(CONFIG.DB_HANDLES_STORE).get("project_root");
+            req.onsuccess = () => resolve(req.result ? req.result.handle : null);
+            req.onerror = () => resolve(null);
+          });
+        } catch (_) {
+          return null;
+        }
+      },
+
+      async putHtml(surface) {
+        try {
+          if (!surface || !surface.fileName || typeof surface.html !== "string") return;
+          if (isSelfContainerHub(surface.title, surface.fileName)) return;
+          if (!this.db) await this.init();
+          if (!this.db) return;
+          const tx = this.db.transaction(CONFIG.DB_HTML_CACHE_STORE, "readwrite");
+          tx.objectStore(CONFIG.DB_HTML_CACHE_STORE).put({
+            fileName: surface.fileName,
+            title: surface.title,
+            html: surface.html,
+            updatedAt: Date.now()
+          });
+        } catch (_) {}
+      },
+
+      async loadAllCachedHtml() {
+        try {
+          if (!this.db) await this.init();
+          if (!this.db) return [];
+          return await new Promise((resolve) => {
+            const tx = this.db.transaction(CONFIG.DB_HTML_CACHE_STORE, "readonly");
+            const req = tx.objectStore(CONFIG.DB_HTML_CACHE_STORE).getAll();
+            req.onsuccess = () => {
+              const rows = Array.isArray(req.result) ? req.result : [];
+              resolve(rows.filter((r) => !isSelfContainerHub(r.title, r.fileName)));
+            };
+            req.onerror = () => resolve([]);
+          });
+        } catch (_) {
+          return [];
+        }
+      },
+
+      async deleteHtml(fileName) {
+        try {
+          if (!fileName) return;
+          if (!this.db) await this.init();
+          if (!this.db) return;
+          const tx = this.db.transaction(CONFIG.DB_HTML_CACHE_STORE, "readwrite");
+          tx.objectStore(CONFIG.DB_HTML_CACHE_STORE).delete(fileName);
+        } catch (_) {}
+      }
+    };
+
+    /* =====================================================================
+       PROTOKOLLIERUNG (logs/) & TEMPORÄRER SPEICHER (temp/)
+       ===================================================================== */
+    function loadLogs() {
+      try {
+        const raw = localStorage.getItem(CONFIG.LOGS_DATA_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        sessionLogs = Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        sessionLogs = [];
+      }
+    }
+
+    function logEvent(action, detail = "") {
+      try {
+        const entry = {
+          ts: new Date().toISOString(),
+          time: new Date().toLocaleTimeString("de-DE"),
+          action,
+          detail,
+          context: runtimeContext.kind,
+          projectRoot: connectedProjectLabel || savedProjectFolderName || null,
+          mode: cloudOnlyMode ? "cloud" : "local"
+        };
+        sessionLogs.push(entry);
+        if (sessionLogs.length > 200) sessionLogs = sessionLogs.slice(-200);
+        localStorage.setItem(CONFIG.LOGS_DATA_KEY, JSON.stringify(sessionLogs));
+        updateSubdirBoxes();
+
+        writeJsonFile("logs", CONFIG.FILES.SESSION_LOG, {
+          updatedAt: new Date().toISOString(),
+          context: runtimeContext,
+          projectRoot: connectedProjectLabel || savedProjectFolderName || null,
+          device: detectDeviceProfile().label,
+          events: sessionLogs
+        }).catch(() => {});
+      } catch (_) {}
+    }
+
+    function loadTemp() {
+      try {
+        const raw = localStorage.getItem(CONFIG.TEMP_DATA_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        tempStore = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+      } catch (_) {
+        tempStore = {};
+      }
+    }
+
+    function setTempEntry(key, val) {
+      tempStore[key] = val;
+      try {
+        localStorage.setItem(CONFIG.TEMP_DATA_KEY, JSON.stringify(tempStore));
+      } catch (_) {}
+      writeJsonFile("temp", CONFIG.FILES.TEMP_CACHE, tempStore).catch(() => {});
+      updateSubdirBoxes();
+    }
+
+    async function clearTempFolder() {
+      tempStore = {};
+      localStorage.removeItem(CONFIG.TEMP_DATA_KEY);
+      if (subDirHandles.temp) {
+        try {
+          for await (const [name] of subDirHandles.temp.entries()) {
+            await subDirHandles.temp.removeEntry(name, { recursive: true });
+          }
+          await writeJsonFile("temp", CONFIG.FILES.TEMP_CACHE, {});
+        } catch (err) {
+          console.warn("Leeren von temp/ fehlgeschlagen:", err);
+        }
+      }
+      updateSubdirBoxes();
+      logEvent("TEMP_CLEARED", "temp/ auf 0 Einträge geleert");
+      showToast("Ordner temp/ geleert.");
+    }
+
+    /* =====================================================================
+       PROJECT ROOT & BASISORDNER-PRÜFUNG / ANLAGE (ui/, data/, data/models/,
+       knowledge/, temp/, logs/)
+       ===================================================================== */
+    async function writeJsonFile(subdirKey, fileName, payload) {
+      const dirHandle = subDirHandles[subdirKey];
+      if (!dirHandle) return;
+      try {
+        const fh = await dirHandle.getFileHandle(fileName, { create: true });
+        const writable = await fh.createWritable();
+        await writable.write(JSON.stringify(payload, null, 2));
+        await writable.close();
+      } catch (err) {
+        console.warn(`Schreiben von ${subdirKey}/${fileName} fehlgeschlagen:`, err);
+      }
+    }
+
+    async function copySurfaceToUiFolder(surface) {
+      if (!surface || !surface.fileName || typeof surface.html !== "string") return;
+      if (isSelfContainerHub(surface.title, surface.fileName)) return;
+
+      await LocalDB.putHtml(surface);
+
+      let targetUiHandle = subDirHandles.ui;
+      if (!targetUiHandle && projectRootHandle) {
+        targetUiHandle = await projectRootHandle.getDirectoryHandle("ui", { create: true });
+        subDirHandles.ui = targetUiHandle;
+        folderExistence.ui = true;
+      }
+
+      if (targetUiHandle) {
+        try {
+          const fh = await targetUiHandle.getFileHandle(surface.fileName, { create: true });
+          const writable = await fh.createWritable();
+          await writable.write(surface.html);
+          await writable.close();
+        } catch (err) {
+          console.warn("Kopieren nach ui/ im Project Root fehlgeschlagen:", err);
+        }
+      }
+    }
+
+    async function removeSurfaceFromUiFolder(fileName) {
+      await LocalDB.deleteHtml(fileName);
+      if (!subDirHandles.ui || !fileName) return;
+      try {
+        await subDirHandles.ui.removeEntry(fileName);
+      } catch (_) {}
+    }
+
+    async function ensureFolderStructure(rootHandle) {
+      const next = {
+        ui: null,
+        data: null,
+        models: null,
+        knowledge: null,
+        temp: null,
+        logs: null
+      };
+
+      const checkOrCreateDir = async (parentHandle, dirName) => {
+        try {
+          return await parentHandle.getDirectoryHandle(dirName, { create: false });
+        } catch (_) {
+          return await parentHandle.getDirectoryHandle(dirName, { create: true });
+        }
+      };
+
+      for (const folderName of CONFIG.SUBDIRS) {
+        next[folderName] = await checkOrCreateDir(rootHandle, folderName);
+        folderExistence[folderName] = true;
+      }
+
+      if (next.data) {
+        next.models = await checkOrCreateDir(next.data, "models");
+        folderExistence.models = true;
+      }
+
+      subDirHandles = next;
+      publishGlobalHubContext();
+    }
+
+    async function countKnowledgeEntries(dirHandle = subDirHandles.knowledge) {
+      if (!dirHandle) return 0;
+      let count = 0;
+      try {
+        for await (const [, entry] of dirHandle.entries()) {
+          if (entry.kind === "file") count += 1;
+        }
+      } catch (_) {}
+      return count;
+    }
+
+    /**
+     * Tiefer rekursiver Modell-Scan über beliebige Unterordner (z. B. data/models/,
+     * library/, manifests/, blobs/, HuggingFace-Ordner etc.) nach realen Dateien.
+     */
+    async function scanModelsDirectory(dirHandle = subDirHandles.models, prefix = "data/models", acc = null, seenKeys = null) {
+      const results = acc || [];
+      const seen = seenKeys || new Set();
+      if (!dirHandle) {
+        detectedModels = results;
+        renderModelsSection();
+        publishGlobalHubContext("CONTAINER_HUB_MODELS_UPDATED");
+        return results;
+      }
+
+      const modelExts = [".gguf", ".safetensors", ".bin", ".onnx", ".pt", ".pth", ".json", ".modelfile"];
+
+      try {
+        for await (const [name, entry] of dirHandle.entries()) {
+          const relPath = `${prefix}/${name}`;
+          if (entry.kind === "directory") {
+            await scanModelsDirectory(entry, relPath, results, seen);
+          } else if (entry.kind === "file") {
+            const lower = name.toLowerCase();
+            const isModelFile =
+              modelExts.some((ext) => lower.endsWith(ext)) ||
+              lower === "modelfile" ||
+              lower === "config.json" ||
+              lower.startsWith("sha256-") ||
+              relPath.toLowerCase().includes("manifests/") ||
+              relPath.toLowerCase().includes("blobs/");
+
+            if (isModelFile && name !== CONFIG.FILES.MODELS_INDEX) {
+              let bytes = 0;
+              let extraInfo = "";
+              try {
+                const file = await entry.getFile();
+                bytes = file.size || 0;
+                if (relPath.toLowerCase().includes("manifests/") || lower.endsWith(".json")) {
+                  if (bytes < 512 * 1024) {
+                    const txt = await file.text();
+                    try {
+                      const jsonObj = JSON.parse(txt);
+                      if (jsonObj && Array.isArray(jsonObj.layers)) {
+                        extraInfo = ` · ${jsonObj.layers.length} Layer`;
+                      }
+                    } catch (_) {}
+                  }
+                }
+              } catch (_) {}
+
+              const dedupKey = `${relPath}::${bytes}`;
+              if (seen.has(dedupKey)) continue;
+              seen.add(dedupKey);
+
+              const gb = bytes / (1024 * 1024 * 1024);
+              const sizeLabel = gb >= 0.01 ? `${gb.toFixed(2)} GB` : `${Math.round(bytes / 1024)} KB`;
+
+              let displayName = relPath;
+              const libMatch = relPath.match(/library\/([^/]+)\/([^/]+)$/i);
+              const manMatch = relPath.match(/manifests\/[^/]+\/([^/]+)\/([^/]+)\/([^/]+)$/i);
+              if (libMatch) {
+                displayName = `Ollama: ${libMatch[1]}:${libMatch[2]} (${relPath})`;
+              } else if (manMatch) {
+                displayName = `Ollama Manifest: ${manMatch[1]}/${manMatch[2]}:${manMatch[3]}`;
+              }
+
+              results.push({
+                name,
+                displayName,
+                path: relPath,
+                quantization: extractQuantizationTag(displayName),
+                sizeLabel: `${sizeLabel}${extraInfo}`
+              });
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Scan von data/models/ fehlgeschlagen:", err);
+      }
+
+      if (!acc) {
+        detectedModels = results;
+        renderModelsSection();
+        updateSubdirBoxes();
+        publishGlobalHubContext("CONTAINER_HUB_MODELS_UPDATED");
+        if (subDirHandles.data) {
+          await writeJsonFile("data", CONFIG.FILES.MODELS_INDEX, {
+            scannedAt: new Date().toISOString(),
+            projectRoot: connectedProjectLabel || savedProjectFolderName || null,
+            count: results.length,
+            models: results
+          });
+        }
+      }
+      return results;
+    }
+
+    function renderModelsSection() {
+      const badgeEl = document.getElementById("modelsSummaryBadge");
+      const listEl = document.getElementById("detectedModelsList");
+      if (!badgeEl || !listEl) return;
+
+      const calc = getModeCalculation();
+      const activeLimitGb = hwState.limitEnabled ? hwState.selectedLimitGb : calc.maxSelectableGb;
+
+      if (!subDirHandles.models && detectedModels.length === 0) {
+        badgeEl.textContent = "Keine realen Modelle geladen";
+        listEl.innerHTML = `<p style="margin: 0; color: var(--text-muted);">Noch keine realen Modelle geladen. Wähle mit <strong>Authorize Directory</strong> dein Hauptverzeichnis oder klicke auf <strong>Scan Models</strong>.</p>`;
+        return;
+      }
+
+      badgeEl.textContent = `${detectedModels.length} Modell-Eintrag/Einträge · Limit ${hwState.limitEnabled ? `${hwState.selectedLimitGb} GB` : "Aus"}`;
+      if (detectedModels.length === 0) {
+        listEl.innerHTML = `<p style="margin: 0; color: var(--text-muted);">Im gewählten Verzeichnis wurden aktuell keine Modell-Dateien oder Manifeste gefunden.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = detectedModels
+        .map((m) => {
+          const estGb = parseModelSizeGb(m.sizeLabel);
+          const fitsLimit = !hwState.limitEnabled || estGb <= activeLimitGb + 0.05;
+          const fitBadge = fitsLimit
+            ? `<span style="color: var(--success); font-weight: 700;">Im Limit</span>`
+            : `<span style="color: var(--warning); font-weight: 700;">Über Limit (${activeLimitGb} GB)</span>`;
+          return `
+          <div class="model-item-row">
+            <span style="font-family: var(--font-mono); color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(m.path)}">${escapeHtml(m.displayName || m.path)}</span>
+            <span style="display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;">
+              <span style="color: var(--accent); font-weight: 600;">${escapeHtml(m.quantization)}</span>
+              <span style="color: var(--violet);">${escapeHtml(m.sizeLabel)}</span>
+              ${fitBadge}
+            </span>
+          </div>
+        `;
+        })
+        .join("");
+    }
+
+    async function indexProjectFolderDirectly(rootHandle) {
+      await ensureFolderStructure(rootHandle);
+      knowledgeEntriesCount = await countKnowledgeEntries(subDirHandles.knowledge);
+
+      let savedManifest = null;
+      if (subDirHandles.data) {
+        try {
+          const mh = await subDirHandles.data.getFileHandle(CONFIG.FILES.MODULES_MANIFEST, { create: false });
+          const mf = await mh.getFile();
+          const parsed = JSON.parse(await mf.text());
+          if (parsed && Array.isArray(parsed.modules)) savedManifest = parsed;
+        } catch (_) {}
+
+        try {
+          const dh = await subDirHandles.data.getFileHandle(CONFIG.FILES.DATA_STATE, { create: false });
+          const df = await dh.getFile();
+          const parsedData = JSON.parse(await df.text());
+          if (parsedData && typeof parsedData === "object" && !Array.isArray(parsedData)) {
+            localStorage.setItem(CONFIG.SHARED_DATA_KEY, JSON.stringify(parsedData));
+          }
+        } catch (_) {
+          await writeJsonFile("data", CONFIG.FILES.DATA_STATE, getSharedDataAll());
+        }
+      }
+
+      const uiFiles = [];
+      let skippedSelfCount = 0;
+      if (subDirHandles.ui) {
+        for await (const [name, entry] of subDirHandles.ui.entries()) {
+          if (entry.kind === "file" && /\.(html|htm)$/i.test(name)) {
+            const titleCandidate = stripExtension(name);
+            if (isSelfContainerHub(titleCandidate, name)) {
+              skippedSelfCount += 1;
+              continue;
+            }
+            const file = await entry.getFile();
+            const html = await file.text();
+            uiFiles.push({ fileName: name, title: titleCandidate, html });
+          }
+        }
+      }
+
+      if (skippedSelfCount > 0) {
+        logEvent("SELF_GUARD_SKIP_UI", `${skippedSelfCount} Container-Hub-Datei(en) in ui/ als Selbst erkannt und nicht geladen`);
+      }
+
+      const syncedSurfaces = [];
+      for (const item of uiFiles) {
+        const prevLocal = surfaces.find((s) => s.fileName === item.fileName);
+        const prevMan = savedManifest ? savedManifest.modules.find((m) => m.fileName === item.fileName) : null;
+        const autoOpen = prevMan && typeof prevMan.autoOpen === "boolean"
+          ? prevMan.autoOpen
+          : (prevLocal && typeof prevLocal.autoOpen === "boolean" ? prevLocal.autoOpen : true);
+
+        const surf = {
+          id: (prevLocal && prevLocal.id) || `surf_${item.fileName.replace(/[^a-zA-Z0-9]/g, "_")}`,
+          title: item.title,
+          fileName: item.fileName,
+          html: item.html,
+          autoOpen,
+          enabled: autoOpen
+        };
+
+        const oldEl = framesContainer.querySelector(`[data-surface-id="${surf.id}"]`);
+        if (oldEl) oldEl.remove();
+        await LocalDB.putHtml(surf);
+        syncedSurfaces.push(surf);
+      }
+
+      for (const existing of surfaces) {
+        if (isSelfContainerHub(existing.title, existing.fileName)) continue;
+        if (!syncedSurfaces.some((s) => s.fileName === existing.fileName)) {
+          await copySurfaceToUiFolder(existing);
+          syncedSurfaces.push(existing);
+        }
+      }
+
+      surfaces = syncedSurfaces;
+
+      if (savedManifest && savedManifest.activeView) {
+        currentView = surfaces.some((s) => s.id === savedManifest.activeView && s.enabled)
+          ? savedManifest.activeView
+          : "home";
+      } else {
+        const firstAuto = surfaces.find((s) => s.enabled);
+        currentView = firstAuto ? firstAuto.id : "home";
+      }
+
+      await scanModelsDirectory(subDirHandles.models, "data/models");
+      await writeManifestToDataFolder();
+      publishGlobalHubContext();
+      renderAll();
+      updateSubdirBoxes();
+      return { htmlCount: surfaces.length, modelCount: detectedModels.length };
+    }
+
+    async function writeManifestToDataFolder() {
+      if (!subDirHandles.data) return;
+      await writeJsonFile("data", CONFIG.FILES.MODULES_MANIFEST, {
+        updatedAt: new Date().toISOString(),
+        context: runtimeContext,
+        projectRoot: connectedProjectLabel || savedProjectFolderName || "",
+        cloudOnlyMode,
+        activeView: currentView,
+        hardwarePrefs: hwState,
+        modules: surfaces
+          .filter((s) => !isSelfContainerHub(s.title, s.fileName))
+          .map((s) => ({
+            id: s.id,
+            title: s.title,
+            fileName: s.fileName,
+            autoOpen: Boolean(s.autoOpen)
+          }))
+      });
+    }
+
+    async function connectProjectFolder() {
+      await runTask("Prüfe & indiziere Project Root…", async () => {
+        if (typeof window.showDirectoryPicker === "function") {
+          try {
+            const handle = await window.showDirectoryPicker({ mode: "readwrite" });
+            projectRootHandle = handle;
+            pendingSavedProjectHandle = null;
+            savedProjectFolderName = handle.name;
+            connectedProjectLabel = handle.name;
+            localStorage.setItem(CONFIG.PROJECT_FOLDER_NAME_KEY, handle.name);
+            await LocalDB.saveFolderHandle(handle);
+            publishGlobalHubContext();
+            updateFolderStatusUI();
+
+            const res = await indexProjectFolderDirectly(handle);
+            logEvent("PROJECT_ROOT_AUTHORIZED", `Project Root "${handle.name}" autorisiert & indiziert (${res.htmlCount} UI, ${res.modelCount} Modelle)`);
+            showToast(`Project Root „${handle.name}“ autorisiert & indiziert.`);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+            console.warn("showDirectoryPicker Fallback aktiv:", err);
+          }
+        }
+
+        const fallbackInput = document.createElement("input");
+        fallbackInput.type = "file";
+        fallbackInput.multiple = true;
+        fallbackInput.setAttribute("webkitdirectory", "");
+        fallbackInput.setAttribute("directory", "");
+        fallbackInput.addEventListener("change", async (e) => {
+          const files = Array.from(e.target.files || []);
+          if (!files.length) return;
+
+          const firstRel = files[0].webkitRelativePath || "";
+          const folderName = firstRel.includes("/") ? firstRel.split("/")[0] : "ProjectRoot";
+          savedProjectFolderName = folderName;
+          localStorage.setItem(CONFIG.PROJECT_FOLDER_NAME_KEY, folderName);
+          connectedProjectLabel = folderName;
+
+          const relAll = files.map((f) => (f.webkitRelativePath || f.name).toLowerCase());
+          folderExistence.ui = relAll.some((p) => p.includes("/ui/"));
+          folderExistence.data = relAll.some((p) => p.includes("/data/"));
+          folderExistence.models = relAll.some((p) => p.includes("/data/models/") || p.includes("/models/"));
+          folderExistence.knowledge = relAll.some((p) => p.includes("/knowledge/"));
+          folderExistence.temp = relAll.some((p) => p.includes("/temp/"));
+          folderExistence.logs = relAll.some((p) => p.includes("/logs/"));
+          knowledgeEntriesCount = files.filter((f) => (f.webkitRelativePath || "").toLowerCase().includes("/knowledge/")).length;
+
+          const modelExts = [".gguf", ".safetensors", ".bin", ".onnx", ".pt", ".pth", ".json", ".modelfile"];
+          const seenFallback = new Set();
+          detectedModels = files
+            .filter((f) => {
+              const p = (f.webkitRelativePath || f.name).toLowerCase();
+              const isInModelsArea = p.includes("/models/") || p.includes("ollama") || p.includes("huggingface");
+              const low = f.name.toLowerCase();
+              return (
+                isInModelsArea &&
+                (modelExts.some((ext) => low.endsWith(ext)) ||
+                  low === "modelfile" ||
+                  low === "config.json" ||
+                  low.startsWith("sha256-") ||
+                  p.includes("manifests/"))
+              );
+            })
+            .filter((f) => {
+              const key = `${f.webkitRelativePath || f.name}::${f.size || 0}`;
+              if (seenFallback.has(key)) return false;
+              seenFallback.add(key);
+              return true;
+            })
+            .map((f) => {
+              const rel = f.webkitRelativePath || `data/models/${f.name}`;
+              let displayName = rel;
+              const libMatch = rel.match(/library\/([^/]+)\/([^/]+)$/i);
+              const manMatch = rel.match(/manifests\/[^/]+\/([^/]+)\/([^/]+)\/([^/]+)$/i);
+              if (libMatch) displayName = `Ollama: ${libMatch[1]}:${libMatch[2]} (${rel})`;
+              else if (manMatch) displayName = `Ollama Manifest: ${manMatch[1]}/${manMatch[2]}:${manMatch[3]}`;
+              return {
+                name: f.name,
+                displayName,
+                path: rel,
+                quantization: extractQuantizationTag(displayName),
+                sizeLabel: `${((f.size || 0) / (1024 * 1024 * 1024)).toFixed(2)} GB`
+              };
+            });
+          renderModelsSection();
+
+          const htmlFiles = files.filter((f) => {
+            if (!/\.(html|htm)$/i.test(f.name)) return false;
+            return !isSelfContainerHub(stripExtension(f.name), f.name);
+          });
+          for (const hf of htmlFiles) {
+            const html = await hf.text();
+            const title = stripExtension(hf.name);
+            const existing = surfaces.find((s) => s.fileName === hf.name);
+            if (existing) {
+              existing.html = html;
+              existing.title = title;
+              existing.enabled = Boolean(existing.autoOpen);
+              const oldEl = framesContainer.querySelector(`[data-surface-id="${existing.id}"]`);
+              if (oldEl) oldEl.remove();
+              await LocalDB.putHtml(existing);
+            } else {
+              const s = {
+                id: `surf_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                title,
+                fileName: hf.name,
+                html,
+                autoOpen: true,
+                enabled: true
+              };
+              surfaces.push(s);
+              await LocalDB.putHtml(s);
+            }
+          }
+
+          publishGlobalHubContext("CONTAINER_HUB_MODELS_UPDATED");
+          updateFolderStatusUI();
+          renderAll();
+          logEvent("PROJECT_ROOT_INDEXED_FALLBACK", `Project Root "${folderName}" indiziert (${files.length} Einträge, ${detectedModels.length} Modelle)`);
+          showToast(`Project Root „${folderName}“ indiziert (${htmlFiles.length} HTML, ${detectedModels.length} Modelle).`);
+        });
+        fallbackInput.click();
+      });
+    }
+
+    async function restoreSavedFolder(requestPerm = false) {
+      try {
+        if (!pendingSavedProjectHandle) {
+          pendingSavedProjectHandle = await LocalDB.loadFolderHandle();
+        }
+        if (!pendingSavedProjectHandle) {
+          if (requestPerm) await connectProjectFolder();
+          return false;
+        }
+        let state = "prompt";
+        if (typeof pendingSavedProjectHandle.queryPermission === "function") {
+          state = await pendingSavedProjectHandle.queryPermission({ mode: "readwrite" });
+        }
+        if (state !== "granted" && requestPerm && typeof pendingSavedProjectHandle.requestPermission === "function") {
+          state = await pendingSavedProjectHandle.requestPermission({ mode: "readwrite" });
+        }
+        if (state === "granted") {
+          projectRootHandle = pendingSavedProjectHandle;
+          pendingSavedProjectHandle = null;
+          connectedProjectLabel = projectRootHandle.name;
+          savedProjectFolderName = projectRootHandle.name;
+          publishGlobalHubContext();
+          updateFolderStatusUI();
+          await indexProjectFolderDirectly(projectRootHandle);
+          return true;
+        }
+        publishGlobalHubContext();
+        updateFolderStatusUI();
+        return false;
+      } catch (_) {
+        publishGlobalHubContext();
+        updateFolderStatusUI();
+        return false;
+      }
+    }
+
+    function updateFolderStatusUI() {
+      const statusEl = document.getElementById("connectedFolderStatus");
+      const btnEl = document.getElementById("connectFolderBtn");
+      const reconnectBtn = document.getElementById("reconnectFolderBtn");
+      const syncBtn = document.getElementById("syncFolderNowBtn");
+      const primaryLine = document.getElementById("storagePrimaryLine");
+      const detailHint = document.getElementById("storageDetailHint");
+      const fillEl = document.getElementById("storageBarFill");
+      const rootBadge = document.getElementById("projectRootBadge");
+      const rootDisplay = document.getElementById("projectRootDisplay");
+      const contextOriginLabel = document.getElementById("contextOriginLabel");
+
+      if (projectRootHandle) {
+        const rootName = projectRootHandle.name;
+        if (contextOriginLabel) {
+          contextOriginLabel.textContent = "Autorisiertes Hauptverzeichnis (Project Root)";
+        }
+        if (rootBadge) {
+          rootBadge.textContent = `Root: ${rootName}`;
+          rootBadge.className = "badge-emerald";
+        }
+        if (rootDisplay) {
+          rootDisplay.textContent = `${rootName}/`;
+        }
+        if (statusEl) {
+          statusEl.textContent = `Project Root: ${rootName}/`;
+          statusEl.style.color = "var(--success)";
+        }
+        if (btnEl) btnEl.textContent = "Change Directory";
+        if (reconnectBtn) reconnectBtn.classList.add("is-hidden");
+        if (syncBtn) syncBtn.classList.remove("is-hidden");
+        if (primaryLine) {
+          primaryLine.innerHTML = `Project Root: <strong style="color: var(--success);">${escapeHtml(rootName)}/</strong>`;
+        }
+        if (detailHint) {
+          detailHint.textContent = `Unterordner in ${rootName}/ synchronisiert`;
+        }
+        if (fillEl) {
+          fillEl.style.width = "100%";
+          fillEl.style.background = "var(--success)";
+        }
+      } else if (pendingSavedProjectHandle || savedProjectFolderName) {
+        const label = (pendingSavedProjectHandle && pendingSavedProjectHandle.name) || savedProjectFolderName;
+        if (contextOriginLabel) {
+          contextOriginLabel.textContent = `Gespeicherter Project Root (${runtimeContext.label})`;
+        }
+        if (rootBadge) {
+          rootBadge.textContent = `${label} (Reconnect)`;
+          rootBadge.className = "badge-warning";
+        }
+        if (rootDisplay) {
+          rootDisplay.textContent = `${label}/ · ${runtimeContext.path}`;
+        }
+        if (statusEl) {
+          statusEl.textContent = `Project Root: ${label} (Reconnect erforderlich)`;
+          statusEl.style.color = "var(--warning)";
+        }
+        if (btnEl) btnEl.textContent = "Change Directory";
+        if (reconnectBtn) {
+          reconnectBtn.textContent = `Reconnect ${label}`;
+          reconnectBtn.classList.remove("is-hidden");
+        }
+        if (syncBtn) syncBtn.classList.add("is-hidden");
+      } else {
+        if (contextOriginLabel) {
+          contextOriginLabel.textContent = runtimeContext.isColab
+            ? "Kontext: Google Colab (Kein eigenes Hauptverzeichnis gewählt)"
+            : "Kontext: Chat-Verzeichnis (Kein eigenes Hauptverzeichnis gewählt)";
+        }
+        if (rootBadge) {
+          rootBadge.textContent = runtimeContext.isColab ? "Google Colab" : "Chat-Kontext";
+          rootBadge.className = "badge-info";
+        }
+        if (rootDisplay) {
+          rootDisplay.textContent = runtimeContext.path;
+        }
+        if (statusEl) {
+          statusEl.textContent = `Kontext: ${runtimeContext.label}`;
+          statusEl.style.color = "var(--text-muted)";
+        }
+        if (btnEl) btnEl.textContent = "Authorize Directory";
+        if (reconnectBtn) reconnectBtn.classList.add("is-hidden");
+        if (syncBtn) syncBtn.classList.add("is-hidden");
+        if (primaryLine) {
+          primaryLine.textContent = `Aktiver Kontext: ${runtimeContext.label}`;
+        }
+        if (detailHint) {
+          detailHint.textContent = "Authorize Directory wählen, um Hauptverzeichnis & vorhandene Dateien zu laden";
+        }
+        if (fillEl) {
+          fillEl.style.width = "18%";
+          fillEl.style.background = "var(--accent)";
+        }
+      }
+
+      if (navigator.storage && typeof navigator.storage.estimate === "function") {
+        deviceStateController.refreshStorageEstimate().then((quota) => {
+          const freeEl = document.getElementById("storageFreeLabel");
+          const totalEl = document.getElementById("storageTotalLabel");
+          if (quota && typeof quota.freeGb === "number" && typeof quota.totalGb === "number") {
+            if (freeEl) freeEl.textContent = `${quota.freeGb.toFixed(1)} GB`;
+            if (totalEl) totalEl.textContent = `${quota.totalGb.toFixed(1)} GB`;
+          }
+        }).catch(() => {});
+      }
+
+      updateSubdirBoxes();
+    }
+
+    function updateSubdirBoxes() {
+      const uiCountEl = document.getElementById("dirUiCount");
+      const dataCountEl = document.getElementById("dirDataCount");
+      const modelsCountEl = document.getElementById("dirModelsCount");
+      const knowledgeCountEl = document.getElementById("dirKnowledgeCount");
+      const tempCountEl = document.getElementById("dirTempCount");
+      const logsCountEl = document.getElementById("dirLogsCount");
+
+      const dataKeys = Object.keys(getSharedDataAll()).length;
+      const tempKeys = Object.keys(tempStore || {}).length;
+      const hasRoot = Boolean(projectRootHandle);
+
+      const existsUi = hasRoot ? true : (folderExistence.ui || surfaces.length > 0);
+      const existsData = hasRoot ? true : (folderExistence.data || dataKeys > 0);
+      const existsModels = hasRoot ? true : (folderExistence.models || detectedModels.length > 0);
+      const existsKnowledge = hasRoot ? true : (folderExistence.knowledge || knowledgeEntriesCount > 0);
+
+      if (uiCountEl) uiCountEl.textContent = `${surfaces.length} HTML`;
+      if (dataCountEl) dataCountEl.textContent = `${dataKeys} Keys`;
+      if (modelsCountEl) modelsCountEl.textContent = `${detectedModels.length} Modelle`;
+      if (knowledgeCountEl) knowledgeCountEl.textContent = `${knowledgeEntriesCount} Einträge`;
+      if (tempCountEl) tempCountEl.textContent = `${tempKeys} Einträge`;
+      if (logsCountEl) logsCountEl.textContent = `${sessionLogs.length} Events`;
+
+      const setStatusBadge = (id, exists, fallbackText) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (exists) {
+          el.textContent = "OK";
+          el.classList.add("is-ok");
+        } else {
+          el.textContent = hasRoot ? "Missing" : fallbackText;
+          el.classList.remove("is-ok");
+        }
+      };
+
+      setStatusBadge("dirUiBadge", existsUi, "Kontext");
+      setStatusBadge("dirDataBadge", existsData, "Kontext");
+      setStatusBadge("dirModelsBadge", existsModels, "Kein Root");
+      setStatusBadge("dirKnowledgeBadge", existsKnowledge, "Kein Root");
+    }
+
+    /* =====================================================================
+       GEMEINSAMER WORKSPACE-DATENSPEICHER (FÜR IFRAMES & MODUL-DATEN)
+       ===================================================================== */
+    function getSharedDataAll() {
+      try {
+        const raw = localStorage.getItem(CONFIG.SHARED_DATA_KEY) || "{}";
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    window.SharedWorkspaceStore = {
+      getAll: getSharedDataAll,
+      get(key, fallback = null) {
+        const all = getSharedDataAll();
+        return Object.prototype.hasOwnProperty.call(all, key) ? all[key] : fallback;
+      },
+      set(key, value) {
+        const all = getSharedDataAll();
+        all[key] = value;
+        try {
+          localStorage.setItem(CONFIG.SHARED_DATA_KEY, JSON.stringify(all));
+        } catch (_) {}
+        writeJsonFile("data", CONFIG.FILES.DATA_STATE, all).catch(() => {});
+        framesContainer.querySelectorAll("iframe").forEach((frame) => {
+          try {
+            if (frame.contentWindow) {
+              frame.contentWindow.postMessage({ type: "HUB_STORAGE_UPDATED", key, value }, "*");
+            }
+          } catch (_) {}
+        });
+        updateSubdirBoxes();
+      },
+      remove(key) {
+        const all = getSharedDataAll();
+        delete all[key];
+        try {
+          localStorage.setItem(CONFIG.SHARED_DATA_KEY, JSON.stringify(all));
+        } catch (_) {}
+        writeJsonFile("data", CONFIG.FILES.DATA_STATE, all).catch(() => {});
+        updateSubdirBoxes();
+      }
+    };
+
+    /* =====================================================================
+       HARDWARE-, MULTI-GPU-KARUSSELL, RAM / VRAM / KOMBINIERT & BEGRENZUNG
+       ===================================================================== */
+    function loadHardwarePrefs() {
+      try {
+        const raw = localStorage.getItem(CONFIG.HW_PREFS_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (!p || typeof p !== "object") return;
+        if (typeof p.totalSystemRamGb === "number" && p.totalSystemRamGb >= 1) hwState.totalSystemRamGb = p.totalSystemRamGb;
+        if (typeof p.usedSystemRamGb === "number" && p.usedSystemRamGb >= 0) hwState.usedSystemRamGb = p.usedSystemRamGb;
+        if (["ram", "vram", "combined"].includes(p.memoryMode)) hwState.memoryMode = p.memoryMode;
+        if (typeof p.limitEnabled === "boolean") hwState.limitEnabled = p.limitEnabled;
+        if (typeof p.selectedLimitGb === "number" && p.selectedLimitGb >= 1) hwState.selectedLimitGb = p.selectedLimitGb;
+        if (typeof p.activeGpuIndex === "number" && p.activeGpuIndex >= 0) hwState.activeGpuIndex = p.activeGpuIndex;
+        if (Array.isArray(p.gpus) && p.gpus.length > 0) {
+          hwState.gpus = p.gpus.map((g, idx) => ({
+            id: g.id || `gpu-${idx}`,
+            rawName: sanitizeGpuName(g.rawName || g.name || `GPU ${idx + 1}`),
+            vramGb: typeof g.vramGb === "number" && g.vramGb >= 0 ? g.vramGb : 0
+          }));
+        }
+      } catch (_) {}
+    }
+
+    function saveHardwarePrefs() {
+      try {
+        localStorage.setItem(CONFIG.HW_PREFS_KEY, JSON.stringify(hwState));
+        writeManifestToDataFolder().catch(() => {});
+        publishGlobalHubContext("CONTAINER_HUB_HW_UPDATED");
+      } catch (_) {}
+    }
+
+    function getTotalVramGb() {
+      return hwState.gpus.reduce((sum, g) => sum + (Number(g.vramGb) || 0), 0);
+    }
+
+    function getModeCalculation() {
+      const totalRam = Number(hwState.totalSystemRamGb) || detectedRamGb;
+      const usedRam = Math.min(totalRam, Math.max(0, Number(hwState.usedSystemRamGb) || 0));
+      const freeRam = Math.max(0, totalRam - usedRam);
+      const totalVram = getTotalVramGb();
+      const combinedTotal = totalRam + totalVram;
+      const combinedSafe = freeRam + totalVram;
+      const activeGpu = hwState.gpus[hwState.activeGpuIndex] || hwState.gpus[0];
+      const cleanGpu = sanitizeGpuName(activeGpu ? activeGpu.rawName : "GPU");
+
+      if (hwState.memoryMode === "ram") {
+        return {
+          maxSelectableGb: Math.max(4, totalRam),
+          safeLimitGb: Math.max(1, freeRam),
+          poolBadge: `RAM Only: ${freeRam} GB frei / ${totalRam} GB gesamt`,
+          headline: `RAM Only: ${freeRam} GB frei von ${totalRam} GB System-RAM (${usedRam} GB belegt)`,
+          description: `Werte über ${freeRam} GB greifen in den belegten Systemanteil ein und werden nicht empfohlen.`,
+          quantHint: `Quantisierung (RAM Only): Kompakte GGUF-Varianten (z. B. Q4_K_M / Q5_K_M) helfen, Modelle im freien System-RAM zu halten.`
+        };
+      }
+
+      if (hwState.memoryMode === "vram") {
+        return {
+          maxSelectableGb: Math.max(4, totalVram || totalRam),
+          safeLimitGb: Math.max(1, totalVram || 4),
+          poolBadge: `VRAM Only: ${totalVram} GB über ${hwState.gpus.length} GPU(s)`,
+          headline: `VRAM Only: ${totalVram} GB VRAM über ${hwState.gpus.length} GPU(s) (Aktiv: ${cleanGpu}, ${activeGpu ? activeGpu.vramGb : 0} GB)`,
+          description: `Modell-Layer liegen im dedizierten GPU-VRAM; bei mehreren GPUs summiert sich der eingetragene VRAM.`,
+          quantHint: `Quantisierung (VRAM Only): Höhere Präzision (z. B. Q6_K, Q8_0, FP16) passt in den GPU-VRAM, sofern genügend Speicher vorhanden ist.`
+        };
+      }
+
+      return {
+        maxSelectableGb: Math.max(4, combinedTotal),
+        safeLimitGb: Math.max(1, combinedSafe),
+        poolBadge: `Combined: ${combinedTotal} GB (${totalRam} GB RAM + ${totalVram} GB VRAM)`,
+        headline: `Combined: ${combinedTotal} GB (${totalRam} GB System-RAM + ${totalVram} GB GPU-VRAM über ${hwState.gpus.length} GPU(s))`,
+        description: `Nutzt System-RAM (${freeRam} GB frei, ${usedRam} GB belegt) und GPU-VRAM (${totalVram} GB) gemeinsam.`,
+        quantHint: `Quantisierung (Combined): Laufzeiten wie Ollama können Layer über VRAM und System-RAM verteilen.`
+      };
+    }
+
+    function fillLimitSelect(calc) {
+      const selectEl = document.getElementById("memoryLimitSelect");
+      if (!selectEl) return;
+
+      const maxGb = Math.max(4, Math.round(calc.maxSelectableGb));
+      const list = [1, 2, 4, 6, 8, 12, 16, 24, 32, 48, 64, 80, 96, 128].filter((v) => v <= maxGb);
+      if (!list.includes(4)) list.push(4);
+      if (!list.includes(maxGb)) list.push(maxGb);
+      list.sort((a, b) => a - b);
+
+      if (hwState.selectedLimitGb > maxGb) {
+        hwState.selectedLimitGb = Math.min(4, maxGb);
+      }
+
+      selectEl.innerHTML = list
+        .map((gb) => {
+          let tag = "";
+          if (gb === 4) tag = " (Standard)";
+          else if (gb < 4) tag = " (sofort aktiv)";
+          else if (gb > calc.safeLimitGb) tag = " (nicht empfohlen / Bestätigung)";
+          else tag = " (> 4 GB · Bestätigung)";
+          return `<option value="${gb}">${gb} GB${tag}</option>`;
+        })
+        .join("");
+
+      selectEl.value = String(hwState.selectedLimitGb);
+    }
+
+    function renderHardwareSection() {
+      const calc = getModeCalculation();
+      const totalVram = getTotalVramGb();
+      const freeRam = Math.max(0, (Number(hwState.totalSystemRamGb) || detectedRamGb) - (Number(hwState.usedSystemRamGb) || 0));
+      const activeGpu = hwState.gpus[hwState.activeGpuIndex] || hwState.gpus[0];
+      const cleanGpu = sanitizeGpuName(activeGpu ? activeGpu.rawName : "GPU");
+
+      const gpuPill = document.getElementById("gpuCountPill");
+      if (gpuPill) {
+        gpuPill.textContent = `${hwState.gpus.length} GPU${hwState.gpus.length === 1 ? "" : "s"} · ${totalVram} GB VRAM`;
+      }
+
+      const usedInput = document.getElementById("systemUsedRamInput");
+      if (usedInput && document.activeElement !== usedInput) {
+        usedInput.value = String(hwState.usedSystemRamGb);
+      }
+
+      const ramSignalEl = document.getElementById("ramSignalResult");
+      if (ramSignalEl) {
+        ramSignalEl.textContent = `${hwState.totalSystemRamGb} GB RAM · ${hwState.usedSystemRamGb} GB belegt · ${freeRam} GB frei`;
+      }
+
+      const ramProbeEl = document.getElementById("ramProbeResult");
+      if (ramProbeEl) {
+        if (lastTestedBufferMb !== null) {
+          ramProbeEl.textContent = `Puffer (${lastTestedBufferMb} MB) geprüft & freigegeben · ${freeRam} GB frei`;
+          ramProbeEl.style.color = "var(--success)";
+        } else {
+          ramProbeEl.textContent = `Systemanteil (${hwState.usedSystemRamGb} GB) bleibt geschützt`;
+          ramProbeEl.style.color = "var(--text-muted)";
+        }
+      }
+
+      const gpuIdxEl = document.getElementById("gpuIndexBadge");
+      const gpuNameEl = document.getElementById("activeGpuNameField");
+      const gpuVramInput = document.getElementById("activeGpuVramInput");
+      const gpuMetaEl = document.getElementById("activeGpuMeta");
+
+      if (gpuIdxEl) gpuIdxEl.textContent = `${hwState.activeGpuIndex + 1}/${hwState.gpus.length}`;
+      if (gpuNameEl && document.activeElement !== gpuNameEl) gpuNameEl.value = cleanGpu;
+      if (gpuVramInput && document.activeElement !== gpuVramInput) {
+        gpuVramInput.value = String(activeGpu ? activeGpu.vramGb : 0);
+      }
+      if (gpuMetaEl) {
+        gpuMetaEl.textContent = `Gesamt-VRAM: ${totalVram} GB`;
+      }
+
+      document.getElementById("modeRamBtn").classList.toggle("is-selected", hwState.memoryMode === "ram");
+      document.getElementById("modeVramBtn").classList.toggle("is-selected", hwState.memoryMode === "vram");
+      document.getElementById("modeCombinedBtn").classList.toggle("is-selected", hwState.memoryMode === "combined");
+
+      document.getElementById("modePoolSummaryBadge").textContent = calc.poolBadge;
+      document.getElementById("modeDetailHeadline").textContent = calc.headline;
+      document.getElementById("modeDetailDescription").textContent = calc.description;
+      document.getElementById("modeQuantizationTip").textContent = calc.quantHint;
+
+      fillLimitSelect(calc);
+      const switchEl = document.getElementById("limitSwitchInput");
+      const selectEl = document.getElementById("memoryLimitSelect");
+      const tagEl = document.getElementById("limitWarningTag");
+      const confirmBar = document.getElementById("highLimitConfirmBar");
+      const confirmText = document.getElementById("highLimitConfirmText");
+
+      if (switchEl) switchEl.checked = Boolean(hwState.limitEnabled);
+      if (selectEl) selectEl.disabled = !hwState.limitEnabled;
+
+      if (tagEl) {
+        if (!hwState.limitEnabled) {
+          tagEl.textContent = "Begrenzung AUS";
+          tagEl.className = "badge-info";
+        } else if (hwState.selectedLimitGb <= 4) {
+          tagEl.textContent = hwState.selectedLimitGb === 4 ? "4 GB Standard aktiv" : `${hwState.selectedLimitGb} GB sofort aktiv (< 4 GB)`;
+          tagEl.className = "badge-emerald";
+        } else if (hwState.selectedLimitGb > calc.safeLimitGb) {
+          tagEl.textContent = `${hwState.selectedLimitGb} GB aktiv · Nicht empfohlen`;
+          tagEl.className = "badge-warning";
+        } else {
+          tagEl.textContent = `${hwState.selectedLimitGb} GB bestätigt (> 4 GB)`;
+          tagEl.className = "badge-info";
+        }
+      }
+
+      if (confirmBar) {
+        const showConfirm = hwState.pendingHighLimitGb !== null;
+        confirmBar.classList.toggle("is-visible", showConfirm);
+        if (showConfirm && confirmText) {
+          const overSafe = hwState.pendingHighLimitGb > calc.safeLimitGb;
+          confirmText.textContent = overSafe
+            ? `${hwState.pendingHighLimitGb} GB liegt über dem empfohlenen Bereich (${calc.safeLimitGb} GB) und über 4 GB. Jetzt bestätigen?`
+            : `${hwState.pendingHighLimitGb} GB liegt über dem 4-GB-Standard. Bitte bestätigen.`;
+        }
+      }
+
+      renderModelsSection();
+    }
+
+    function measureCpuOnce() {
+      if (cpuMeasured) return;
+      cpuMeasured = true;
+      setTimeout(() => {
+        runTask("Messe lokale CPU…", () => {
+          const cores = navigator.hardwareConcurrency || 1;
+          const iterations = 160000;
+          const t0 = performance.now();
+          let acc = 1.0001;
+          for (let i = 1; i <= iterations; i++) {
+            acc = (acc * 1.0000013 + (i % 17) * 0.0001) % 1000003;
+          }
+          const ms = Math.max(0.2, performance.now() - t0);
+          const kOpsPerMs = Math.round((iterations / ms) / 1000);
+          const checksum = Math.floor(acc) % 99;
+          deviceStateController.recordCpuBenchmark({
+            cores,
+            kOpsPerMs,
+            durationMs: Number(ms.toFixed(1)),
+            checksum
+          });
+          const resEl = document.getElementById("cpuBenchmarkResult");
+          const metaEl = document.getElementById("cpuBenchmarkMeta");
+          if (resEl) resEl.textContent = `${kOpsPerMs} kOps/ms (${ms.toFixed(1)} ms)`;
+          if (metaEl) metaEl.textContent = `${cores} logische Kerne · Prüfsumme ${checksum}`;
+        });
+      }, 60);
+    }
+
+    async function runBufferCheckAndRelease() {
+      await runTask("Prüfe & gebe lokalen Puffer frei…", async () => {
+        const stepMb = 128;
+        const maxMb = 1024;
+        const buffers = [];
+        let testedMb = 0;
+
+        try {
+          for (let mb = stepMb; mb <= maxMb; mb += stepMb) {
+            const arr = new Uint8Array(stepMb * 1024 * 1024);
+            arr[0] = 1;
+            arr[arr.length - 1] = 1;
+            buffers.push(arr);
+            testedMb = mb;
+            await new Promise((r) => setTimeout(r, 10));
+          }
+        } catch (_) {
+          // Bei Erreichen eines Limits sauber abbrechen und freigeben
+        } finally {
+          buffers.length = 0;
+        }
+
+        lastTestedBufferMb = testedMb;
+        setTempEntry("lastBufferCheck", { testedMb, checkedAt: new Date().toISOString() });
+        renderHardwareSection();
+        logEvent("BUFFER_RELEASED", `${testedMb} MB Testpuffer geprüft und freigegeben`);
+        showToast(`Puffer (${testedMb} MB) geprüft und freigegeben.`);
+      });
+    }
+
+    /* =====================================================================
+       OBERFLÄCHEN, SELBST-SCHUTZ ("container_hub") & EXPORT HTML
+       ===================================================================== */
+    function saveState() {
+      try {
+        const list = surfaces
+          .filter((s) => !isSelfContainerHub(s.title, s.fileName))
+          .map((s) => {
+            const autoOpen = typeof s.autoOpen === "boolean" ? s.autoOpen : Boolean(s.enabled);
+            return {
+              id: s.id,
+              title: s.title,
+              fileName: s.fileName,
+              autoOpen,
+              enabled: autoOpen
+            };
+          });
+        localStorage.setItem(CONFIG.TABS_STORAGE_KEY, JSON.stringify(list));
+        localStorage.setItem(CONFIG.ACTIVE_VIEW_KEY, currentView);
+        writeManifestToDataFolder().catch(() => {});
+        publishGlobalHubContext();
+      } catch (_) {}
+      updateSubdirBoxes();
+    }
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CONFIG.TABS_STORAGE_KEY) || "[]");
+        const savedView = localStorage.getItem(CONFIG.ACTIVE_VIEW_KEY) || "home";
+        if (Array.isArray(saved)) {
+          surfaces = saved
+            .filter((s) => s && !isSelfContainerHub(s.title, s.fileName))
+            .map((s) => {
+              const autoOpen = typeof s.autoOpen === "boolean" ? s.autoOpen : Boolean(s.enabled);
+              return {
+                ...s,
+                html: typeof s.html === "string" ? s.html : "",
+                autoOpen,
+                enabled: autoOpen
+              };
+            });
+          currentView = surfaces.some((s) => s.id === savedView && s.enabled) ? savedView : "home";
+        }
+      } catch (_) {}
+    }
+
+    async function hydrateSurfacesFromCache() {
+      loadState();
+      const cachedList = await LocalDB.loadAllCachedHtml();
+      const cacheMap = new Map(
+        cachedList
+          .filter((item) => !isSelfContainerHub(item.title, item.fileName))
+          .map((item) => [item.fileName, item.html])
+      );
+
+      surfaces = surfaces
+        .filter((s) => !isSelfContainerHub(s.title, s.fileName))
+        .map((s) => {
+          const html = s.html || cacheMap.get(s.fileName) || "";
+          return { ...s, html };
+        });
+    }
+
+    function injectSharedBridge(rawHtml, title) {
+      const rootSnapshot = JSON.stringify(getProjectRootSnapshot());
+      const bridge = `
+        <script>
+          (function() {
+            const initialRoot = ${rootSnapshot};
+            window.ContainerHub = Object.assign({
+              projectRoot: initialRoot,
+              getProjectRoot() {
+                return window.parent && window.parent.ContainerHub ? window.parent.ContainerHub.getProjectRoot() : initialRoot;
+              },
+              getHardware() {
+                return window.parent && window.parent.ContainerHub ? window.parent.ContainerHub.getHardware() : null;
+              },
+              getModels() {
+                return window.parent && window.parent.ContainerHub ? window.parent.ContainerHub.getModels() : [];
+              }
+            }, window.parent && window.parent.ContainerHub ? {
+              authorizeDirectory: window.parent.ContainerHub.authorizeDirectory,
+              reindex: window.parent.ContainerHub.reindex
+            } : {});
+            window.containerHubGlobals = window.ContainerHub;
+
+            window.HubStorage = {
+              tabName: ${JSON.stringify(title)},
+              getAll() {
+                return window.parent && window.parent.SharedWorkspaceStore ? window.parent.SharedWorkspaceStore.getAll() : {};
+              },
+              get(k, fb = null) {
+                return window.parent && window.parent.SharedWorkspaceStore ? window.parent.SharedWorkspaceStore.get(k, fb) : fb;
+              },
+              set(k, v) {
+                if (window.parent && window.parent.SharedWorkspaceStore) window.parent.SharedWorkspaceStore.set(k, v);
+              },
+              remove(k) {
+                if (window.parent && window.parent.SharedWorkspaceStore) window.parent.SharedWorkspaceStore.remove(k);
+              }
+            };
+
+            window.addEventListener("message", function(ev) {
+              if (!ev || !ev.data || typeof ev.data.type !== "string") return;
+              if (ev.data.type === "CONTAINER_HUB_ROOT_UPDATED") {
+                window.ContainerHub.projectRoot = ev.data.projectRoot;
+                window.dispatchEvent(new CustomEvent("container-hub:root-updated", { detail: ev.data }));
+              } else if (ev.data.type === "CONTAINER_HUB_HW_UPDATED") {
+                window.dispatchEvent(new CustomEvent("container-hub:hw-updated", { detail: ev.data }));
+              } else if (ev.data.type === "CONTAINER_HUB_MODELS_UPDATED") {
+                window.dispatchEvent(new CustomEvent("container-hub:models-updated", { detail: ev.data }));
+              }
+            });
+          })();
+        <\/script>
+      `;
+      if (rawHtml.includes("</head>")) return rawHtml.replace("</head>", `${bridge}</head>`);
+      return `${bridge}${rawHtml}`;
+    }
+
+    function syncFrames() {
+      const enabledIds = new Set(surfaces.filter((s) => s.enabled && !isSelfContainerHub(s.title, s.fileName)).map((s) => s.id));
+      Array.from(framesContainer.children).forEach((el) => {
+        if (!enabledIds.has(el.dataset.surfaceId)) el.remove();
+      });
+
+      surfaces.forEach((surface) => {
+        if (!surface.enabled || isSelfContainerHub(surface.title, surface.fileName)) return;
+        let wrap = framesContainer.querySelector(`[data-surface-id="${surface.id}"]`);
+        if (!wrap) {
+          wrap = document.createElement("div");
+          wrap.dataset.surfaceId = surface.id;
+          wrap.className = "frame-wrapper";
+          const iframe = document.createElement("iframe");
+          iframe.title = surface.title;
+          iframe.srcdoc = injectSharedBridge(surface.html || "", surface.title);
+          wrap.appendChild(iframe);
+          framesContainer.appendChild(wrap);
+        }
+        wrap.classList.toggle("is-visible", currentView === surface.id);
+      });
+
+      const isHome = currentView === "home";
+      homeView.classList.toggle("is-hidden", !isHome);
+      framesContainer.classList.toggle("is-interactive", !isHome);
+    }
+
+    function renderTabs() {
+      homeTabBtn.classList.toggle("is-active", currentView === "home");
+      activeTabsContainer.innerHTML = "";
+
+      surfaces
+        .filter((s) => s.enabled && !isSelfContainerHub(s.title, s.fileName))
+        .forEach((surface) => {
+          const isPinnedAuto = Boolean(surface.autoOpen);
+          const tab = document.createElement("div");
+          tab.className = `module-tab ${currentView === surface.id ? "is-active" : ""} ${isPinnedAuto ? "is-pinned" : ""}`;
+          tab.title = isPinnedAuto
+            ? `${surface.fileName} (Auto-Start – oben fixiert ohne ✕)`
+            : `${surface.fileName} (Off – manuell geöffnet, mit ✕ schließbar)`;
+
+          const titleBtn = document.createElement("button");
+          titleBtn.type = "button";
+          titleBtn.className = "module-tab-title";
+          titleBtn.textContent = surface.title;
+          titleBtn.addEventListener("click", () => {
+            currentView = surface.id;
+            logEvent("TAB_OPENED", `Tab "${surface.title}" aktiviert`);
+            renderAll();
+          });
+          tab.appendChild(titleBtn);
+
+          if (!isPinnedAuto) {
+            const closeBtn = document.createElement("button");
+            closeBtn.type = "button";
+            closeBtn.className = "module-tab-close";
+            closeBtn.title = "Close tab";
+            closeBtn.textContent = "✕";
+            closeBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              surface.enabled = false;
+              if (currentView === surface.id) currentView = "home";
+              logEvent("TAB_CLOSED", `Manuellen Tab "${surface.title}" mit ✕ geschlossen`);
+              renderAll();
+              showToast(`„${surface.title}“ geschlossen.`);
+            });
+            tab.appendChild(closeBtn);
+          }
+
+          activeTabsContainer.appendChild(tab);
+        });
+    }
+
+    function exportSingleHtml(surface) {
+      try {
+        const outName = /\.html?$/i.test(surface.fileName || "")
+          ? surface.fileName
+          : `${surface.title || "oberflaeche"}.html`;
+        const blob = new Blob([surface.html || ""], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = outName;
+        a.click();
+        URL.revokeObjectURL(url);
+        logEvent("HTML_EXPORT", `Einzelne Oberfläche "${outName}" heruntergeladen`);
+        showToast(`„${outName}“ exportiert.`);
+      } catch (err) {
+        console.error("HTML-Export fehlgeschlagen:", err);
+        showToast("HTML-Export fehlgeschlagen.");
+      }
+    }
+
+    function renderSurfacesList() {
+      surfaces = surfaces.filter((s) => !isSelfContainerHub(s.title, s.fileName));
+
+      if (surfaces.length === 0) {
+        surfacesList.innerHTML = `
+          <div style="padding: 24px 16px; text-align: center;">
+            <div style="font-size: 13px; font-weight: 600; color: var(--text-secondary);">Keine externen HTML-Oberflächen geladen</div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+              Kontext: <strong>${escapeHtml(runtimeContext.label)}</strong> · Über <strong>+ Load HTML</strong> oder <strong>Authorize Directory</strong> laden.
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      surfacesList.innerHTML = "";
+      surfaces.forEach((surface) => {
+        const isAuto = typeof surface.autoOpen === "boolean" ? surface.autoOpen : Boolean(surface.enabled);
+        surface.autoOpen = isAuto;
+
+        const row = document.createElement("div");
+        row.className = "surface-row";
+
+        const left = document.createElement("div");
+        left.className = "surface-left";
+
+        const swLabel = document.createElement("label");
+        swLabel.className = "hub-switch-wrap";
+        swLabel.title = "Auto-Start = Oben fixiert ohne ✕ · Off = Nur manuell über Open (mit ✕)";
+
+        const swInput = document.createElement("input");
+        swInput.type = "checkbox";
+        swInput.className = "hub-switch";
+        swInput.checked = isAuto;
+        swInput.addEventListener("change", () => {
+          surface.autoOpen = swInput.checked;
+          surface.enabled = swInput.checked;
+          if (!surface.enabled && currentView === surface.id) currentView = "home";
+          logEvent(surface.autoOpen ? "AUTO_ON" : "AUTO_OFF", `"${surface.title}" auf ${surface.autoOpen ? "Auto-Start" : "Off"}`);
+          renderAll();
+          showToast(
+            surface.autoOpen
+              ? `„${surface.title}“ steht auf Auto-Start (oben fixiert ohne ✕).`
+              : `„${surface.title}“ steht auf Off (manuell über Open mit ✕).`
+          );
+        });
+
+        const pill = document.createElement("span");
+        pill.className = `mode-pill ${isAuto ? "is-auto" : ""}`;
+        pill.textContent = isAuto ? "Auto-Start" : "Off";
+
+        swLabel.appendChild(swInput);
+        swLabel.appendChild(pill);
+
+        const meta = document.createElement("div");
+        meta.className = "surface-meta";
+        const rootPrefix = projectRootHandle ? `${escapeHtml(projectRootHandle.name)}/` : "";
+        meta.innerHTML = `
+          <div class="surface-name">${escapeHtml(surface.title)}</div>
+          <div class="surface-file">${rootPrefix}ui/${escapeHtml(surface.fileName)}</div>
+        `;
+
+        left.appendChild(swLabel);
+        left.appendChild(meta);
+
+        const actions = document.createElement("div");
+        actions.className = "surface-actions";
+
+        const openBtn = document.createElement("button");
+        openBtn.type = "button";
+        openBtn.className = "btn btn-sm btn-sky-soft";
+        openBtn.textContent = "Open";
+        openBtn.addEventListener("click", () => {
+          surface.enabled = true;
+          currentView = surface.id;
+          logEvent("OPEN_MODULE", `Modul "${surface.title}" manuell geöffnet`);
+          renderAll();
+        });
+
+        const exportBtn = document.createElement("button");
+        exportBtn.type = "button";
+        exportBtn.className = "btn btn-sm btn-emerald-soft";
+        exportBtn.textContent = "Export HTML";
+        exportBtn.addEventListener("click", () => exportSingleHtml(surface));
+
+        const reloadBtn = document.createElement("button");
+        reloadBtn.type = "button";
+        reloadBtn.className = "btn btn-sm";
+        reloadBtn.textContent = "Reload";
+        reloadBtn.title = "HTML-Datei neu laden & in ui/ sichern";
+        reloadBtn.addEventListener("click", () => {
+          reimportTargetId = surface.id;
+          reimportFileInput.click();
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn btn-sm";
+        delBtn.textContent = "✕";
+        delBtn.title = "Remove module";
+        delBtn.addEventListener("click", () => {
+          const fname = surface.fileName;
+          const t = surface.title;
+          surfaces = surfaces.filter((s) => s.id !== surface.id);
+          if (currentView === surface.id) currentView = "home";
+          logEvent("REMOVE_MODULE", `Modul "${t}" entfernt`);
+          renderAll();
+          removeSurfaceFromUiFolder(fname).catch(() => {});
+          showToast(`„${t}“ entfernt.`);
+        });
+
+        actions.appendChild(openBtn);
+        actions.appendChild(exportBtn);
+        actions.appendChild(reloadBtn);
+        actions.appendChild(delBtn);
+
+        row.appendChild(left);
+        row.appendChild(actions);
+        surfacesList.appendChild(row);
+      });
+    }
+
+    async function handleHtmlSelection(fileList) {
+      await runTask("Prüfe & sichere HTML-Oberfläche in ui/…", async () => {
+        const files = Array.from(fileList || []).filter((f) => /\.(html|htm)$/i.test(f.name));
+        if (!files.length) return;
+
+        if (projectRootHandle && !subDirHandles.ui) {
+          subDirHandles.ui = await projectRootHandle.getDirectoryHandle("ui", { create: true });
+          folderExistence.ui = true;
+        }
+
+        let count = 0;
+        let skippedSelf = 0;
+
+        for (const f of files) {
+          const title = stripExtension(f.name) || "Oberfläche";
+          if (isSelfContainerHub(title, f.name)) {
+            skippedSelf += 1;
+            logEvent("SELF_GUARD_BLOCKED", `"${f.name}" als Container Hub selbst erkannt und nicht in ui/ geladen`);
+            continue;
+          }
+
+          const html = await f.text();
+          const existing = surfaces.find((s) => s.fileName === f.name);
+          if (existing) {
+            existing.html = html;
+            existing.title = title;
+            existing.enabled = true;
+            const oldEl = framesContainer.querySelector(`[data-surface-id="${existing.id}"]`);
+            if (oldEl) oldEl.remove();
+            await copySurfaceToUiFolder(existing);
+            currentView = existing.id;
+          } else {
+            const s = {
+              id: `surf_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+              title,
+              fileName: f.name,
+              html,
+              autoOpen: true,
+              enabled: true
+            };
+            surfaces.push(s);
+            await copySurfaceToUiFolder(s);
+            currentView = s.id;
+          }
+          count += 1;
+        }
+
+        if (count > 0) {
+          await writeManifestToDataFolder();
+          publishGlobalHubContext();
+          logEvent("HTML_LOADED_TO_UI", `${count} HTML-Datei(en) in ui/ gesichert`);
+          renderAll();
+          showToast(
+            subDirHandles.ui
+              ? `${count} HTML-Datei(en) in ui/ des Project Roots gesichert.`
+              : `${count} HTML-Datei(en) geladen & lokal gepuffert.`
+          );
+        } else if (skippedSelf > 0) {
+          showToast("„container_hub“ / „Container Hub“ ist der Hub selbst und wird nicht erneut geladen.");
+        }
+      });
+    }
+
+    function renderAll() {
+      renderTabs();
+      renderSurfacesList();
+      syncFrames();
+      renderHardwareSection();
+      updateFolderStatusUI();
+      publishGlobalHubContext();
+      saveState();
+    }
+
+    function ensureCoreUiReady() {
+      try {
+        if (currentView && currentView !== "home" && !surfaces.some((s) => s.id === currentView && s.enabled)) {
+          currentView = "home";
+        }
+        renderAll();
+      } catch (err) {
+        console.error("UI-Synchronisation fehlgeschlagen:", err);
+      }
+    }
+
+    /* =====================================================================
+       SETUP IMPORT / SETUP EXPORT (container-hub-settings.json) & CLOUD MODE
+       ===================================================================== */
+    function exportSetupSettings() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        product: "Container Hub",
+        context: runtimeContext,
+        mode: cloudOnlyMode ? "cloud" : "local",
+        projectRoot: connectedProjectLabel || savedProjectFolderName || "",
+        hardwarePrefs: hwState,
+        workspaceData: getSharedDataAll(),
+        modules: surfaces
+          .filter((s) => !isSelfContainerHub(s.title, s.fileName))
+          .map((s) => ({
+            id: s.id,
+            title: s.title,
+            fileName: s.fileName,
+            autoOpen: Boolean(s.autoOpen),
+            html: s.html
+          }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = CONFIG.SETTINGS_EXPORT_NAME;
+      a.click();
+      URL.revokeObjectURL(url);
+      logEvent("SETUP_EXPORT", `${CONFIG.SETTINGS_EXPORT_NAME} exportiert`);
+      showToast(`Setup als „${CONFIG.SETTINGS_EXPORT_NAME}“ exportiert.`);
+    }
+
+    async function importSetupSettings(file) {
+      if (!file) return;
+      await runTask("Importiere Setup-Konfiguration…", async () => {
+        try {
+          const parsed = JSON.parse(await file.text());
+          if (!parsed || typeof parsed !== "object") {
+            showToast("Ungültige Setup-JSON-Datei.");
+            return;
+          }
+          if (typeof parsed.projectRoot === "string" && parsed.projectRoot.trim()) {
+            savedProjectFolderName = parsed.projectRoot.trim();
+            localStorage.setItem(CONFIG.PROJECT_FOLDER_NAME_KEY, savedProjectFolderName);
+            if (!connectedProjectLabel) connectedProjectLabel = savedProjectFolderName;
+          }
+          if (parsed.hardwarePrefs && typeof parsed.hardwarePrefs === "object") {
+            hwState = { ...hwState, ...parsed.hardwarePrefs };
+            saveHardwarePrefs();
+          }
+          if (parsed.workspaceData && typeof parsed.workspaceData === "object") {
+            localStorage.setItem(CONFIG.SHARED_DATA_KEY, JSON.stringify(parsed.workspaceData));
+            await writeJsonFile("data", CONFIG.FILES.DATA_STATE, parsed.workspaceData);
+          }
+          if (Array.isArray(parsed.modules)) {
+            for (const m of parsed.modules) {
+              if (!m || !m.fileName || typeof m.html !== "string") continue;
+              const title = m.title || stripExtension(m.fileName);
+              if (isSelfContainerHub(title, m.fileName)) continue;
+
+              const surf = {
+                id: m.id || `surf_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                title,
+                fileName: m.fileName,
+                html: m.html,
+                autoOpen: typeof m.autoOpen === "boolean" ? m.autoOpen : true,
+                enabled: typeof m.autoOpen === "boolean" ? m.autoOpen : true
+              };
+              const idx = surfaces.findIndex((s) => s.fileName === surf.fileName);
+              if (idx >= 0) surfaces[idx] = surf;
+              else surfaces.push(surf);
+              await copySurfaceToUiFolder(surf);
+            }
+          }
+          renderAll();
+          logEvent("SETUP_IMPORT", `Setup aus "${file.name}" importiert`);
+          showToast("Setup-Konfiguration erfolgreich importiert.");
+        } catch (err) {
+          console.error("Setup-Import fehlgeschlagen:", err);
+          showToast("Fehler beim Lesen der Setup-Datei.");
+        } finally {
+          setupImportInput.value = "";
+        }
+      });
+    }
+
+    function updateCloudModeUI() {
+      const btn = document.getElementById("cloudModeToggleBtn");
+      const badge = document.getElementById("executionModeBadge");
+      if (btn) {
+        btn.classList.toggle("is-cloud-active", cloudOnlyMode);
+        btn.textContent = cloudOnlyMode ? "Cloud Mode Active" : "Cloud Mode";
+      }
+      if (badge) {
+        badge.className = cloudOnlyMode ? "badge-warning" : "badge-emerald";
+        badge.textContent = cloudOnlyMode ? "Cloud-Betrieb aktiv" : "Lokalbetrieb aktiv";
+      }
+      publishGlobalHubContext();
+    }
+
+    /* =====================================================================
+       EVENT-BINDING & INITIALISIERUNG
+       ===================================================================== */
+    function bindEvents() {
+      document.getElementById("quickAddBtn").addEventListener("click", () => fileInput.click());
+      document.getElementById("homeAddBtn").addEventListener("click", () => fileInput.click());
+
+      fileInput.addEventListener("change", async (e) => {
+        await handleHtmlSelection(e.target.files);
+        fileInput.value = "";
+      });
+
+      reimportFileInput.addEventListener("change", async (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f && reimportTargetId) {
+          const newTitle = stripExtension(f.name) || "Oberfläche";
+          if (isSelfContainerHub(newTitle, f.name)) {
+            showToast("„container_hub“ / „Container Hub“ ist der Hub selbst und wird nicht als Modul geladen.");
+            reimportTargetId = null;
+            reimportFileInput.value = "";
+            return;
+          }
+          const target = surfaces.find((s) => s.id === reimportTargetId);
+          if (target) {
+            target.html = await f.text();
+            target.title = newTitle;
+            target.fileName = f.name;
+            const oldEl = framesContainer.querySelector(`[data-surface-id="${target.id}"]`);
+            if (oldEl) oldEl.remove();
+            await copySurfaceToUiFolder(target);
+            logEvent("HTML_RELOADED", `Modul "${target.title}" neu geladen & in ui/ gesichert`);
+            renderAll();
+            showToast(`„${target.title}“ aktualisiert.`);
+          }
+        }
+        reimportTargetId = null;
+        reimportFileInput.value = "";
+      });
+
+      ["dragenter", "dragover"].forEach((ev) => {
+        dropZone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.classList.add("is-dragover");
+        });
+      });
+      ["dragleave", "drop"].forEach((ev) => {
+        dropZone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.classList.remove("is-dragover");
+        });
+      });
+      dropZone.addEventListener("drop", async (e) => {
+        if (e.dataTransfer && e.dataTransfer.files) {
+          await handleHtmlSelection(e.dataTransfer.files);
+        }
+      });
+
+      homeTabBtn.addEventListener("click", () => {
+        currentView = "home";
+        logEvent("NAV_HOME", "Startseite geöffnet");
+        renderAll();
+      });
+
+      document.getElementById("appWindowBtn").addEventListener("click", async () => {
+        try {
+          if (!document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+            showToast("Vollbild-Ansicht aktiv (ESC zum Verlassen).");
+          } else {
+            await document.exitFullscreen();
+          }
+        } catch (_) {
+          showToast("Vollbild über Browser-Menü verfügbar.");
+        }
+      });
+
+      document.getElementById("setupExportBtn").addEventListener("click", exportSetupSettings);
+      document.getElementById("setupImportBtn").addEventListener("click", () => setupImportInput.click());
+      setupImportInput.addEventListener("change", async (e) => {
+        const f = e.target.files && e.target.files[0];
+        await importSetupSettings(f);
+      });
+
+      document.getElementById("cloudModeToggleBtn").addEventListener("click", () => {
+        cloudOnlyMode = !cloudOnlyMode;
+        localStorage.setItem(CONFIG.CLOUD_MODE_KEY, cloudOnlyMode ? "1" : "0");
+        updateCloudModeUI();
+        writeManifestToDataFolder().catch(() => {});
+        logEvent("CLOUD_MODE_TOGGLED", cloudOnlyMode ? "Cloud Mode aktiviert" : "Zurück auf reinen Lokalbetrieb");
+        showToast(
+          cloudOnlyMode
+            ? "Cloud Mode aktiviert."
+            : "Lokalbetrieb auf dem Gerät aktiv."
+        );
+      });
+
+      document.getElementById("connectFolderBtn").addEventListener("click", () => {
+        connectProjectFolder().catch((err) => console.error(err));
+      });
+
+      document.getElementById("reconnectFolderBtn").addEventListener("click", () => {
+        runTask("Verbinde Project Root…", async () => {
+          await restoreSavedFolder(true);
+        });
+      });
+
+      document.getElementById("syncFolderNowBtn").addEventListener("click", () => {
+        runTask("Prüfe & indiziere Project Root…", async () => {
+          if (projectRootHandle) {
+            const res = await indexProjectFolderDirectly(projectRootHandle);
+            logEvent("MANUAL_INDEX", `Project Root neu indiziert (${res.htmlCount} UI, ${res.modelCount} Modelle)`);
+            showToast(`Indiziert: ${res.htmlCount} HTML-Oberflächen, ${res.modelCount} Modell-Einträge.`);
+          }
+        });
+      });
+
+      document.getElementById("clearTempBtn").addEventListener("click", () => {
+        clearTempFolder().catch((err) => console.error(err));
+      });
+
+      const logPanel = document.getElementById("logPreviewPanel");
+      const logPre = document.getElementById("logPreviewContent");
+
+      document.getElementById("viewLogsBtn").addEventListener("click", () => {
+        logPanel.classList.toggle("is-visible");
+        if (logPanel.classList.contains("is-visible")) {
+          logPre.textContent = sessionLogs.length
+            ? sessionLogs.slice(-35).map((e) => `[${e.time}] (${e.mode}) ${e.action}: ${e.detail}`).join("\n")
+            : "Noch keine Protokolleinträge vorhanden.";
+        }
+      });
+
+      document.getElementById("closeLogPreviewBtn").addEventListener("click", () => {
+        logPanel.classList.remove("is-visible");
+      });
+
+      document.getElementById("flushLogsBtn").addEventListener("click", async () => {
+        await writeJsonFile("logs", CONFIG.FILES.SESSION_LOG, {
+          updatedAt: new Date().toISOString(),
+          context: runtimeContext,
+          projectRoot: connectedProjectLabel || savedProjectFolderName || null,
+          device: detectDeviceProfile().label,
+          events: sessionLogs
+        });
+        showToast(
+          subDirHandles.logs
+            ? "Protokoll in logs/session_log.json gespeichert."
+            : "Protokoll lokal gesichert."
+        );
+      });
+
+      document.getElementById("prevGpuBtn").addEventListener("click", () => {
+        if (!hwState.gpus.length) return;
+        hwState.activeGpuIndex = (hwState.activeGpuIndex - 1 + hwState.gpus.length) % hwState.gpus.length;
+        saveHardwarePrefs();
+        renderHardwareSection();
+        logEvent("GPU_PREV", sanitizeGpuName(hwState.gpus[hwState.activeGpuIndex].rawName));
+      });
+
+      document.getElementById("nextGpuBtn").addEventListener("click", () => {
+        if (!hwState.gpus.length) return;
+        hwState.activeGpuIndex = (hwState.activeGpuIndex + 1) % hwState.gpus.length;
+        saveHardwarePrefs();
+        renderHardwareSection();
+        logEvent("GPU_NEXT", sanitizeGpuName(hwState.gpus[hwState.activeGpuIndex].rawName));
+      });
+
+      document.getElementById("addGpuBtn").addEventListener("click", () => {
+        const nextIndex = hwState.gpus.length;
+        hwState.gpus.push({
+          id: `gpu-${Date.now()}`,
+          rawName: `GPU ${nextIndex + 1}`,
+          vramGb: 0
+        });
+        hwState.activeGpuIndex = nextIndex;
+        saveHardwarePrefs();
+        renderHardwareSection();
+        logEvent("GPU_ADDED", `GPU ${nextIndex + 1} hinzugefügt`);
+      });
+
+      document.getElementById("removeGpuBtn").addEventListener("click", () => {
+        if (hwState.gpus.length <= 1) {
+          showToast("Mindestens ein GPU-Eintrag bleibt erhalten.");
+          return;
+        }
+        const removed = hwState.gpus.splice(hwState.activeGpuIndex, 1);
+        hwState.activeGpuIndex = Math.max(0, Math.min(hwState.activeGpuIndex, hwState.gpus.length - 1));
+        saveHardwarePrefs();
+        renderHardwareSection();
+        logEvent("GPU_REMOVED", removed[0] ? removed[0].rawName : "GPU entfernt");
+      });
+
+      document.getElementById("activeGpuNameField").addEventListener("change", (e) => {
+        const active = hwState.gpus[hwState.activeGpuIndex] || hwState.gpus[0];
+        if (!active) return;
+        active.rawName = sanitizeGpuName(e.target.value || "GPU");
+        saveHardwarePrefs();
+        renderHardwareSection();
+      });
+
+      document.getElementById("activeGpuVramInput").addEventListener("change", (e) => {
+        const active = hwState.gpus[hwState.activeGpuIndex] || hwState.gpus[0];
+        if (!active) return;
+        active.vramGb = Math.max(0, Math.min(1024, Number(e.target.value) || 0));
+        saveHardwarePrefs();
+        renderHardwareSection();
+      });
+
+      document.getElementById("systemUsedRamInput").addEventListener("change", (e) => {
+        const val = Math.max(0, Math.min(hwState.totalSystemRamGb, Number(e.target.value) || 0));
+        hwState.usedSystemRamGb = val;
+        saveHardwarePrefs();
+        renderHardwareSection();
+        logEvent("RAM_USED_CHANGE", `Belegter RAM: ${val} GB`);
+      });
+
+      document.getElementById("modeRamBtn").addEventListener("click", () => {
+        hwState.memoryMode = "ram";
+        hwState.pendingHighLimitGb = null;
+        saveHardwarePrefs();
+        renderHardwareSection();
+        logEvent("MODE_RAM", "RAM Only gewählt");
+      });
+
+      document.getElementById("modeVramBtn").addEventListener("click", () => {
+        hwState.memoryMode = "vram";
+        hwState.pendingHighLimitGb = null;
+        saveHardwarePrefs();
+        renderHardwareSection();
+        logEvent("MODE_VRAM", "VRAM Only gewählt");
+      });
+
+      document.getElementById("modeCombinedBtn").addEventListener("click", () => {
+        hwState.memoryMode = "combined";
+        hwState.pendingHighLimitGb = null;
+        saveHardwarePrefs();
+        renderHardwareSection();
+        logEvent("MODE_COMBINED", "Combined gewählt");
+      });
+
+      document.getElementById("limitSwitchInput").addEventListener("change", (e) => {
+        hwState.limitEnabled = Boolean(e.target.checked);
+        if (!hwState.limitEnabled) hwState.pendingHighLimitGb = null;
+        saveHardwarePrefs();
+        renderHardwareSection();
+        logEvent("LIMIT_SWITCH", hwState.limitEnabled ? "Aktiviert" : "Deaktiviert");
+      });
+
+      document.getElementById("memoryLimitSelect").addEventListener("change", (e) => {
+        const chosen = Number(e.target.value);
+        if (!Number.isFinite(chosen) || chosen <= 0) return;
+
+        if (chosen <= 4) {
+          hwState.selectedLimitGb = chosen;
+          hwState.pendingHighLimitGb = null;
+          saveHardwarePrefs();
+          renderHardwareSection();
+          logEvent("LIMIT_SET", `${chosen} GB sofort aktiv`);
+          showToast(`Speicherlimit auf ${chosen} GB gesetzt.`);
+        } else {
+          hwState.pendingHighLimitGb = chosen;
+          renderHardwareSection();
+          showToast(`Bitte ${chosen} GB (> 4 GB) bestätigen.`);
+        }
+      });
+
+      document.getElementById("confirmHighLimitBtn").addEventListener("click", () => {
+        if (hwState.pendingHighLimitGb !== null) {
+          hwState.selectedLimitGb = hwState.pendingHighLimitGb;
+          hwState.pendingHighLimitGb = null;
+          saveHardwarePrefs();
+          renderHardwareSection();
+          logEvent("LIMIT_CONFIRMED", `${hwState.selectedLimitGb} GB (> 4 GB) bestätigt`);
+          showToast(`Speicherlimit auf ${hwState.selectedLimitGb} GB bestätigt.`);
+        }
+      });
+
+      document.getElementById("cancelHighLimitBtn").addEventListener("click", () => {
+        hwState.pendingHighLimitGb = null;
+        hwState.selectedLimitGb = 4;
+        saveHardwarePrefs();
+        renderHardwareSection();
+        showToast("Auf 4 GB Standard zurückgesetzt.");
+      });
+
+      document.getElementById("scanModelsBtn").addEventListener("click", async () => {
+        await runTask("Scanne nach Modellen…", async () => {
+          if (subDirHandles.models) {
+            const found = await scanModelsDirectory(subDirHandles.models, "data/models");
+            logEvent("SCAN_MODELS", `${found.length} Modell(e) in data/models/ erkannt`);
+            showToast(`${found.length} Modell-Eintrag/Einträge in data/models/ erkannt.`);
+            return;
+          }
+
+          const picker = document.createElement("input");
+          picker.type = "file";
+          picker.multiple = true;
+          picker.setAttribute("webkitdirectory", "");
+          picker.setAttribute("directory", "");
+          picker.addEventListener("change", (ev) => {
+            const files = Array.from(ev.target.files || []);
+            const exts = [".gguf", ".safetensors", ".bin", ".onnx", ".pt", ".pth", ".json", ".modelfile"];
+            const seenLocal = new Set();
+            detectedModels = files
+              .filter((f) => {
+                const low = f.name.toLowerCase();
+                return (
+                  exts.some((ext) => low.endsWith(ext)) ||
+                  low === "modelfile" ||
+                  low === "config.json" ||
+                  low.startsWith("sha256-") ||
+                  (f.webkitRelativePath || "").toLowerCase().includes("manifests/")
+                );
+              })
+              .filter((f) => {
+                const key = `${f.webkitRelativePath || f.name}::${f.size || 0}`;
+                if (seenLocal.has(key)) return false;
+                seenLocal.add(key);
+                return true;
+              })
+              .map((f) => {
+                const rel = f.webkitRelativePath || `data/models/${f.name}`;
+                let displayName = rel;
+                const libMatch = rel.match(/library\/([^/]+)\/([^/]+)$/i);
+                const manMatch = rel.match(/manifests\/[^/]+\/([^/]+)\/([^/]+)\/([^/]+)$/i);
+                if (libMatch) displayName = `Ollama: ${libMatch[1]}:${libMatch[2]} (${rel})`;
+                else if (manMatch) displayName = `Ollama Manifest: ${manMatch[1]}/${manMatch[2]}:${manMatch[3]}`;
+                return {
+                  name: f.name,
+                  displayName,
+                  path: rel,
+                  quantization: extractQuantizationTag(displayName),
+                  sizeLabel: `${((f.size || 0) / (1024 * 1024 * 1024)).toFixed(2)} GB`
+                };
+              });
+            renderModelsSection();
+            updateSubdirBoxes();
+            publishGlobalHubContext("CONTAINER_HUB_MODELS_UPDATED");
+            logEvent("SCAN_MODELS_LOCAL", `${detectedModels.length} Modell(e) lokal erfasst`);
+            showToast(`${detectedModels.length} Modell-Eintrag/Einträge erfasst.`);
+          });
+          picker.click();
+        });
+      });
+
+      document.getElementById("runRamTestBtn").addEventListener("click", () => {
+        runBufferCheckAndRelease().catch((err) => console.error(err));
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      runtimeContext = detectWorkspaceContext();
+      cloudOnlyMode = localStorage.getItem(CONFIG.CLOUD_MODE_KEY) === "1";
+      loadLogs();
+      loadTemp();
+      loadHardwarePrefs();
+      if (!localStorage.getItem(CONFIG.HW_PREFS_KEY)) {
+        hwState.gpus = detectRealGpuFromWebGL();
+      }
+      publishGlobalHubContext();
+      bindEvents();
+      updateCloudModeUI();
+
+      const envBadge = document.getElementById("hostEnvBadge");
+      if (envBadge) envBadge.textContent = detectDeviceProfile().label;
+
+      runTask("Starte lokalen Container Hub…", async () => {
+        try {
+          await LocalDB.init();
+          await hydrateSurfacesFromCache();
+          await restoreSavedFolder(false);
+          ensureCoreUiReady();
+          renderModelsSection();
+          logEvent("HUB_READY", `Container Hub im Kontext "${runtimeContext.label}" gestartet`);
+        } catch (err) {
+          console.error("Startfehler:", err);
+          ensureCoreUiReady();
+        }
+      });
+
+      measureCpuOnce();
+    });
+  </script>
+</body>
+</html>

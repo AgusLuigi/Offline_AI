@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KI-Agent-Workbench</title>
+  <title>KI-Agent-Workbench · Vorschau</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     /* =========================================================================
@@ -25,7 +25,6 @@
       --text-secondary: #94a3b8;
       --text-muted: #64748b;
 
-      /* Linker Bereich (Gelb / Navigation & Werkzeuge) & Rechter Bereich (Rot / Agent & System) */
       --accent-left: #eab308;
       --accent-left-soft: rgba(234, 179, 8, 0.14);
       --accent-right: #ef4444;
@@ -41,8 +40,10 @@
       --scrollbar-thumb-hover: rgba(203, 213, 225, 0.85);
       --shadow-elevated: 0 18px 40px rgba(0, 0, 0, 0.45);
 
-      --left-pane-pct: 28;
-      --right-pane-pct: 32;
+      /* Standard-Spaltenbreiten für Desktop/PC: Gelb ~18%, Rot 50%, Blau Rest */
+      --left-pane-pct: 18;
+      --right-pane-pct: 50;
+      --explorer-tree-pct: 36;
     }
 
     html[data-theme="light"] {
@@ -103,8 +104,8 @@
     }
 
     .custom-scroll::-webkit-scrollbar {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
     }
 
     .custom-scroll::-webkit-scrollbar-track {
@@ -116,6 +117,11 @@
       background: var(--scrollbar-thumb);
       border-radius: 9999px;
       border: 2px solid transparent;
+      background-clip: content-box;
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: var(--scrollbar-thumb-hover);
       background-clip: content-box;
     }
 
@@ -152,11 +158,11 @@
       margin: 0 auto;
       display: grid;
       grid-template-columns:
-        minmax(150px, calc(var(--left-pane-pct) * 1%))
+        minmax(160px, calc(var(--left-pane-pct) * 1%))
         10px
         minmax(56px, 1fr)
         10px
-        minmax(170px, calc(var(--right-pane-pct) * 1%));
+        minmax(180px, calc(var(--right-pane-pct) * 1%));
       gap: 0.25rem;
       padding: 0.45rem;
       overflow: hidden;
@@ -168,12 +174,12 @@
         10px
         minmax(56px, 1fr)
         10px
-        minmax(170px, calc(var(--right-pane-pct) * 1%));
+        minmax(180px, calc(var(--right-pane-pct) * 1%));
     }
 
     #main-workspace.right-collapsed {
       grid-template-columns:
-        minmax(150px, calc(var(--left-pane-pct) * 1%))
+        minmax(160px, calc(var(--left-pane-pct) * 1%))
         10px
         minmax(56px, 1fr)
         10px
@@ -202,7 +208,6 @@
       position: relative;
     }
 
-    /* Linker Bereich (Gelb) & Rechter Bereich (Rot) */
     #panel-left {
       border-top: 3px solid var(--accent-left);
     }
@@ -263,10 +268,7 @@
     }
 
     /* =========================================================================
-       3. MOBILE PORTRAIT (<= 768px VERTICAL):
-          - Gelbes Panel (links) bleibt IMMER links verankert beim Öffnen & Schließen
-          - Rotes Panel (rechts) bleibt IMMER rechts verankert und wandert nie nach links
-          - Gegenseitiges Ausschließen bei ~85-90% Ausklappbreite/Höhe
+       3. MOBILE PORTRAIT (<= 768px VERTICAL)
        ========================================================================= */
     @media (max-width: 768px) and (orientation: portrait) {
       .pane-resizer {
@@ -285,7 +287,6 @@
         overflow: hidden;
       }
 
-      /* Vertikale Reihenfolge: Gelb (links) oben, Rot (rechts) darunter, Dialog (blau) unten */
       #panel-left {
         order: 1;
         align-self: flex-start;
@@ -303,7 +304,6 @@
         transition: opacity 0.2s ease, max-height 0.2s ease;
       }
 
-      /* Gelbes Panel: links verankert beim Öffnen und Schließen */
       #panel-left.is-collapsed {
         flex: 0 0 auto;
         width: auto;
@@ -331,7 +331,6 @@
         z-index: 25;
       }
 
-      /* Rotes Panel: dauerhaft rechts verankert beim Öffnen und Schließen */
       #panel-right.is-collapsed {
         flex: 0 0 auto;
         width: auto;
@@ -373,7 +372,7 @@
     }
 
     /* =========================================================================
-       4. TILES, MESSENGER BUBBLES & THINK ACCORDION
+       4. TILES, SECTION COLLAPSE, EXPLORER TREE & WAVE MIC ANIMATION
        ========================================================================= */
     .grid-4-cols {
       display: grid;
@@ -427,7 +426,161 @@
       background: #22c55e;
     }
 
-    /* Dialog stream & messenger user bubbles aligned right */
+    .section-min-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 0.4rem;
+      font-size: 0.78rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: rgba(15, 23, 42, 0.45);
+      color: var(--text-primary);
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .section-min-btn:hover {
+      background: rgba(234, 179, 8, 0.28);
+      border-color: rgba(250, 204, 21, 0.85);
+    }
+
+    .explorer-tool-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 22px;
+      border-radius: 0.4rem;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+    }
+
+    .explorer-tool-btn:hover {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.65);
+    }
+
+    @keyframes spinOnce {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .is-refresh-spinning svg {
+      animation: spinOnce 0.45s ease-out;
+    }
+
+    .tree-node-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.2rem;
+      padding: 0.2rem 0.3rem;
+      border-radius: 0.42rem;
+      font-size: 0.7rem;
+      cursor: pointer;
+      user-select: none;
+      border: 1px solid transparent;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .tree-node-row:hover {
+      background: rgba(148, 163, 184, 0.12);
+    }
+
+    .tree-node-row.is-selected {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+
+    .tree-node-row.is-target-folder:not(.is-selected) {
+      background: rgba(239, 68, 68, 0.09);
+      border-color: rgba(239, 68, 68, 0.25);
+    }
+
+    .tree-node-row.is-drag-over {
+      outline: 1px dashed #f87171;
+      background: rgba(239, 68, 68, 0.24);
+    }
+
+    .tree-row-actions {
+      display: none;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .tree-node-row:hover .tree-row-actions,
+    .tree-node-row.is-selected .tree-row-actions {
+      display: inline-flex;
+    }
+
+    .tree-mini-act {
+      padding: 0 3px;
+      border-radius: 3px;
+      font-size: 10px;
+      line-height: 1.35;
+      color: var(--text-secondary);
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+    }
+
+    .tree-mini-act:hover {
+      color: #ffffff;
+      border-color: var(--border-strong);
+    }
+
+    @keyframes wavePulseInner {
+      0%, 100% {
+        opacity: 0.35;
+        transform: scale(0.92);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.06);
+      }
+    }
+
+    @keyframes wavePulseOuter {
+      0%, 100% {
+        opacity: 0.2;
+        transform: scale(0.9);
+      }
+      50% {
+        opacity: 0.95;
+        transform: scale(1.1);
+      }
+    }
+
+    .wave-mic-btn .wave-inner {
+      transform-box: fill-box;
+      transform-origin: center;
+      opacity: 0.65;
+    }
+
+    .wave-mic-btn .wave-outer {
+      transform-box: fill-box;
+      transform-origin: center;
+      opacity: 0.4;
+    }
+
+    .wave-mic-btn.is-auto-send-active .wave-inner {
+      animation: wavePulseInner 1.15s ease-in-out infinite;
+    }
+
+    .wave-mic-btn.is-auto-send-active .wave-outer {
+      animation: wavePulseOuter 1.15s ease-in-out infinite 0.18s;
+    }
+
     #chat-stream {
       flex: 1 1 auto;
       min-height: 0;
@@ -531,11 +684,175 @@
       inset: 1rem !important;
       z-index: 60 !important;
     }
+
+    .view-mode-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.16rem 0.5rem;
+      border-radius: 0.45rem;
+      font-size: 0.625rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .view-mode-tab-btn.is-active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.75);
+      color: #e0f2fe;
+    }
+
+    /* Inner-Explorer Split-Grid mit ziehbarem Slider */
+    #explorer-split-grid {
+      display: grid;
+      grid-template-columns:
+        minmax(108px, calc(var(--explorer-tree-pct) * 1%))
+        8px
+        minmax(150px, 1fr);
+    }
+
+    .explorer-inner-resizer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 8px;
+      height: 100%;
+      cursor: col-resize;
+      touch-action: none;
+      user-select: none;
+      background: rgba(15, 23, 42, 0.45);
+      border-left: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      transition: background-color 0.15s ease;
+    }
+
+    .explorer-inner-resizer::after {
+      content: '';
+      width: 2px;
+      height: 36px;
+      border-radius: 9999px;
+      background: var(--border-strong);
+      transition: background-color 0.15s ease, height 0.15s ease;
+    }
+
+    .explorer-inner-resizer:hover,
+    .explorer-inner-resizer.is-dragging {
+      background: rgba(239, 68, 68, 0.16);
+    }
+
+    .explorer-inner-resizer:hover::after,
+    .explorer-inner-resizer.is-dragging::after {
+      background: #f87171;
+      height: 56px;
+    }
+
+    /* Format-Werkzeugleiste unter den Tabs */
+    .format-tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.2rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 0.38rem;
+      font-size: 0.625rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: rgba(15, 23, 42, 0.85);
+      color: #cbd5e1;
+      white-space: nowrap;
+      transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+
+    .format-tool-btn:hover {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.72);
+      color: #f8fafc;
+    }
+
+    .format-tool-btn.is-primary {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.52);
+      color: #7dd3fc;
+    }
+
+    /* Zwischen-Einfüge-Leiste für Jupyter-Zellen */
+    .cell-insert-divider {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.1rem 0;
+      opacity: 0.78;
+      transition: opacity 0.14s ease;
+    }
+
+    .cell-insert-divider:hover,
+    .cell-insert-divider:focus-within {
+      opacity: 1;
+    }
+
+    .cell-insert-divider::before,
+    .cell-insert-divider::after {
+      content: '';
+      flex: 1 1 auto;
+      height: 1px;
+      background: rgba(56, 189, 248, 0.26);
+    }
+
+    .cell-insert-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.2rem;
+      padding: 0.1rem 0.42rem;
+      border-radius: 9999px;
+      font-size: 0.6rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px dashed rgba(56, 189, 248, 0.55);
+      background: rgba(15, 23, 42, 0.9);
+      color: #7dd3fc;
+      transition: background-color 0.12s ease, border-style 0.12s ease, color 0.12s ease;
+    }
+
+    .cell-insert-btn:hover {
+      border-style: solid;
+      background: rgba(56, 189, 248, 0.22);
+      color: #ffffff;
+    }
+
+    .cell-mini-ctrl {
+      padding: 0.08rem 0.34rem;
+      border-radius: 0.3rem;
+      font-size: 0.6rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.72);
+      color: #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cell-mini-ctrl:hover {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #ffffff;
+    }
+
+    .cell-mini-ctrl.is-trash:hover {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(248, 113, 113, 0.65);
+      color: #fecaca;
+    }
   </style>
 </head>
 <body>
   <div id="app-shell">
-    <!-- TOP BAR (ohne doppelten Hell-/Dunkel-Button; Theme-Switch liegt im 4x2-Feld) -->
+    <!-- TOP BAR -->
     <header id="top-header">
       <div class="flex items-center gap-2 min-w-0">
         <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 font-bold text-xs shrink-0">AI</span>
@@ -556,16 +873,12 @@
         <button id="btn-stochastic-scan" type="button" class="rounded-lg px-2.5 py-1 text-xs font-semibold cursor-pointer" style="background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.45); color: #fcd34d;">
           Stochastik-Scan
         </button>
-
-        <span id="notebook-discovery-badge" class="mono-font text-[10px] px-2 py-1 rounded-lg" style="background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-secondary);">
-          NB: auto-scan
-        </span>
       </div>
     </header>
 
     <!-- MAIN 3-COLUMN WORKSPACE -->
     <main id="main-workspace">
-      <!-- LINKER BEREICH (GELB): 4x4 TOOL GRID & KONFIGURATION (IMMER LINKS VERANKERT) -->
+      <!-- LINKER BEREICH (GELB) -->
       <aside id="panel-left" class="pane-panel" aria-label="Linkes Werkzeug-Panel (Gelb)">
         <div id="left-collapsed-rail" class="pane-collapsed-rail" style="background: var(--accent-left-soft);"></div>
 
@@ -580,52 +893,82 @@
             </button>
           </div>
 
-          <div class="custom-scroll flex-1 min-h-0 p-2.5 flex flex-col gap-2.5">
-            <div class="rounded-xl p-2 flex flex-col gap-1.5" style="background: var(--bg-elevated); border: 1px solid var(--border-subtle);">
-              <div class="flex items-center justify-between gap-1">
-                <label for="keyword-scan-input" class="text-[11px] font-semibold" style="color: var(--text-secondary);">Schlüsselwörter</label>
-                <span id="active-agent-badge" class="mono-font text-[10px] font-medium px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">research_code</span>
+          <div class="custom-scroll flex-1 min-h-0 p-2.5 flex flex-col gap-2">
+            <!-- SEKTION 1: SCHLÜSSELWÖRTER (einzeln auf-/zuklappbar auf 1 Zeile) -->
+            <div id="sec-keywords-card" class="rounded-xl p-2 flex flex-col gap-1.5" style="background: var(--bg-elevated); border: 1px solid var(--border-subtle);">
+              <div class="flex items-center justify-between gap-1.5 min-w-0">
+                <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                  <label for="keyword-scan-input" class="text-[11px] font-semibold shrink-0" style="color: var(--text-secondary);">Schlüsselwörter</label>
+                  <span id="keywords-collapsed-preview" class="hidden text-[10px] truncate" style="color: var(--text-muted);"></span>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <span id="active-agent-badge" class="mono-font text-[10px] font-medium px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">research_code</span>
+                  <button id="btn-min-keywords" type="button" title="Schlüsselwörter auf eine Zeile zuklappen" aria-label="Schlüsselwörter zuklappen" class="section-min-btn">−</button>
+                </div>
               </div>
-              <div class="flex gap-1.5">
+              <div id="sec-keywords-body" class="flex gap-1.5">
                 <input id="keyword-scan-input" type="text" value="Jupyter Notebook, Code Execution, Web Search" class="flex-1 min-w-0 rounded-lg px-2 py-1 text-xs" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-primary);" />
                 <button id="btn-apply-keywords" type="button" class="rounded-lg px-2.5 py-1 text-xs font-semibold cursor-pointer bg-yellow-400 text-slate-950 shrink-0">Bind</button>
               </div>
             </div>
 
-            <section aria-label="4x4 Symbol-Raster">
-              <div id="left-tools-grid" class="grid-4-cols"></div>
-            </section>
-
-            <section id="tool-config-modal" class="hidden rounded-xl p-2.5 flex flex-col gap-2" style="background: var(--bg-elevated); border: 1px solid rgba(250, 204, 21, 0.7);" aria-label="Werkzeug-Konfiguration">
-              <div class="flex items-center justify-between gap-1 pb-1" style="border-bottom: 1px solid var(--border-subtle);">
+            <!-- SEKTION 2: 4x4 WERKZEUG-RASTER (einzeln auf-/zuklappbar auf 1 Zeile) -->
+            <section id="sec-grid-card" class="rounded-xl p-2 flex flex-col gap-1.5" style="background: var(--bg-elevated); border: 1px solid var(--border-subtle);" aria-label="4x4 Symbol-Raster">
+              <div class="flex items-center justify-between gap-1.5 min-w-0">
                 <div class="flex items-center gap-1.5 min-w-0">
-                  <span id="cfg-tool-icon" class="text-sm">🌐</span>
+                  <span class="text-[11px] font-semibold" style="color: var(--text-secondary);">Werkzeug-Raster</span>
+                  <span id="grid-active-summary" class="mono-font text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300">0/16</span>
+                </div>
+                <button id="btn-min-grid" type="button" title="Werkzeug-Raster auf eine Zeile zuklappen" aria-label="Werkzeug-Raster zuklappen" class="section-min-btn">−</button>
+              </div>
+              <div id="sec-grid-body">
+                <div id="left-tools-grid" class="grid-4-cols"></div>
+              </div>
+            </section>
+
+            <!-- SEKTION 3: WERKZEUG-KONFIGURATIONS-KARTE -->
+            <section id="tool-config-modal" class="hidden rounded-xl p-2 flex flex-col gap-2" style="background: var(--bg-elevated); border: 1px solid rgba(250, 204, 21, 0.7);" aria-label="Werkzeug-Konfiguration">
+              <div class="flex items-center justify-between gap-1 min-w-0">
+                <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                  <span id="cfg-tool-icon" class="text-sm shrink-0">🌐</span>
                   <h3 id="cfg-tool-title" class="text-xs font-bold text-amber-300 truncate">Werkzeug-Details</h3>
+                  <span id="cfg-tool-collapsed-badge" class="hidden mono-font text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 shrink-0">AKTIV</span>
                 </div>
-                <button id="btn-close-tool-cfg" type="button" aria-label="Werkzeug schließen und deaktivieren" title="Schließen &amp; deaktivieren (✕)" class="rounded-md px-1.5 py-0.5 text-xs font-bold cursor-pointer hover:bg-red-500/25">✕</button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button id="btn-min-tool-cfg" type="button" title="Auf eine Zeile zuklappen (bleibt aktiv)" aria-label="Werkzeug-Karte zuklappen" class="section-min-btn">−</button>
+                  <button id="btn-close-tool-cfg" type="button" aria-label="Werkzeug schließen und deaktivieren" title="Schließen &amp; deaktivieren (✕)" class="rounded-md px-1.5 py-0.5 text-xs font-bold cursor-pointer hover:bg-red-500/25">✕</button>
+                </div>
               </div>
-              <p id="cfg-tool-desc" class="text-[11px] leading-snug" style="color: var(--text-secondary);"></p>
-              <div id="cfg-tool-switches" class="flex flex-col gap-1"></div>
+              <div id="tool-config-body" class="flex flex-col gap-2 pt-1" style="border-top: 1px solid var(--border-subtle);">
+                <p id="cfg-tool-desc" class="text-[11px] leading-snug" style="color: var(--text-secondary);"></p>
+                <div id="cfg-tool-switches" class="flex flex-col gap-1"></div>
+              </div>
             </section>
 
-            <section id="yellow-stochastic-field" class="rounded-xl p-2.5 flex flex-col gap-1.5" style="background: var(--accent-yellow-bg); border: 1px solid var(--accent-yellow-border);">
-              <div class="flex items-center justify-between gap-1">
-                <h2 class="text-xs font-bold text-amber-400">Werkzeug-Anpassung</h2>
-                <div class="flex items-center gap-1">
+            <!-- SEKTION 4: WERKZEUG-ANPASSUNG -->
+            <section id="yellow-stochastic-field" class="rounded-xl p-2 flex flex-col gap-1.5" style="background: var(--accent-yellow-bg); border: 1px solid var(--accent-yellow-border);">
+              <div class="flex items-center justify-between gap-1 min-w-0">
+                <h2 class="text-xs font-bold text-amber-400 truncate">Werkzeug-Anpassung</h2>
+                <div class="flex items-center gap-1 shrink-0">
                   <span id="yellow-match-score" class="mono-font text-[10px] font-semibold text-amber-300">P = 0.94</span>
-                  <button id="btn-toggle-yellow" type="button" title="Schließen (✕)" aria-label="Werkzeug-Anpassung schließen" class="rounded-md px-1.5 py-0.5 text-xs font-bold cursor-pointer">✕</button>
+                  <button id="btn-min-yellow" type="button" title="Auf eine Zeile zuklappen" aria-label="Werkzeug-Anpassung zuklappen" class="section-min-btn">−</button>
+                  <button id="btn-toggle-yellow" type="button" title="Ausblenden (✕)" aria-label="Werkzeug-Anpassung ausblenden" class="rounded-md px-1.5 py-0.5 text-xs font-bold cursor-pointer">✕</button>
                 </div>
               </div>
-              <p id="yellow-field-summary" class="text-[11px] leading-snug"></p>
-              <div id="yellow-field-tags" class="flex flex-wrap gap-1"></div>
+              <div id="yellow-stochastic-body" class="flex flex-col gap-1.5">
+                <p id="yellow-field-summary" class="text-[11px] leading-snug"></p>
+                <div id="yellow-field-tags" class="flex flex-wrap gap-1"></div>
+              </div>
             </section>
 
-            <section id="green-stochastic-field" class="rounded-xl p-2.5 flex flex-col gap-1.5" style="background: var(--accent-green-bg); border: 1px solid var(--accent-green-border);">
-              <div class="flex items-center justify-between gap-1">
-                <h2 class="text-xs font-bold text-lime-400">Freigegebene Funktionen</h2>
-                <div class="flex items-center gap-1">
+            <!-- SEKTION 5: FREIGEGEBENE FUNKTIONEN -->
+            <section id="green-stochastic-field" class="rounded-xl p-2 flex flex-col gap-1.5" style="background: var(--accent-green-bg); border: 1px solid var(--accent-green-border);">
+              <div class="flex items-center justify-between gap-1 min-w-0">
+                <h2 class="text-xs font-bold text-lime-400 truncate">Freigegebene Funktionen</h2>
+                <div class="flex items-center gap-1 shrink-0">
                   <span id="green-active-count" class="text-[10px] font-medium text-lime-300">0 aktiv</span>
-                  <button id="btn-toggle-green" type="button" title="Schließen (✕)" aria-label="Freigegebene Funktionen schließen" class="rounded-md px-1.5 py-0.5 text-xs font-bold cursor-pointer">✕</button>
+                  <button id="btn-min-green" type="button" title="Auf eine Zeile zuklappen" aria-label="Freigegebene Funktionen zuklappen" class="section-min-btn">−</button>
+                  <button id="btn-toggle-green" type="button" title="Ausblenden (✕)" aria-label="Freigegebene Funktionen ausblenden" class="rounded-md px-1.5 py-0.5 text-xs font-bold cursor-pointer">✕</button>
                 </div>
               </div>
               <div id="green-body-content" class="flex flex-wrap gap-1"></div>
@@ -637,7 +980,7 @@
       <!-- RESIZER 1 -->
       <div id="resizer-left" class="pane-resizer" role="separator" aria-orientation="vertical" aria-label="Linke Spaltenbreite anpassen" title="Ziehen zum Anpassen der Breite"></div>
 
-      <!-- ZENTRALER BEREICH (BLAU): DIALOG-STREAM, RECHTSBÜNDIGE BUBBLES & THINK -->
+      <!-- ZENTRALER BEREICH (BLAU) -->
       <section id="panel-center" class="pane-panel" aria-label="Zentraler Dialog-Container">
         <div class="flex items-center justify-between gap-2 px-3 py-1.5 shrink-0" style="background: var(--bg-elevated); border-bottom: 1px solid var(--border-subtle);">
           <div class="flex items-center gap-2 min-w-0">
@@ -653,14 +996,63 @@
         <div id="chat-stream" class="custom-scroll"></div>
 
         <div class="p-2.5 shrink-0 flex flex-col gap-1.5" style="border-top: 1px solid var(--border-subtle); background: var(--bg-surface);">
+          <!-- Plus-Auswahlmenü für Dateityp-Kürzel, Best-Practice-Ordner & individuelle Projektordner -->
+          <div id="plus-upload-menu" class="hidden rounded-xl p-2.5 flex flex-col gap-2" style="background: var(--bg-elevated); border: 1px solid rgba(56, 189, 248, 0.55); box-shadow: var(--shadow-elevated);">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-sky-300">Zielordner &amp; Typ für Upload wählen</span>
+              <button id="btn-close-plus-menu" type="button" aria-label="Upload-Menü schließen" class="rounded px-1.5 py-0.5 text-xs font-bold cursor-pointer hover:bg-red-500/25">✕</button>
+            </div>
+
+            <div id="plus-type-chips" class="flex flex-wrap gap-1"></div>
+
+            <div class="flex items-center justify-between gap-2 pt-1" style="border-top: 1px solid var(--border-subtle);">
+              <div class="min-w-0">
+                <div id="plus-target-path-preview" class="mono-font text-[10px] text-sky-300 truncate">/workspace/Offline_AI/src</div>
+                <div id="plus-target-hint" class="text-[10px] truncate" style="color: var(--text-secondary);">Typ wählen oder Ordner festlegen</div>
+              </div>
+              <button id="btn-plus-create-target-folder" type="button" class="rounded-lg px-2 py-1 text-[10px] font-bold bg-sky-500/20 text-sky-200 border border-sky-400/40 cursor-pointer shrink-0">
+                + Ordner anlegen
+              </button>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <span class="text-[10px] font-semibold" style="color: var(--text-secondary);">Ordner &amp; Unterordner im Projektverzeichnis:</span>
+              <div id="plus-folder-tree-options" class="custom-scroll flex flex-col gap-1 max-h-36"></div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1" style="border-top: 1px solid var(--border-subtle);">
+              <span id="plus-custom-folders-note" class="text-[10px] truncate" style="color: var(--text-muted);"></span>
+              <button id="btn-plus-choose-file" type="button" class="rounded-lg px-2.5 py-1 text-[11px] font-bold bg-sky-500 text-slate-950 cursor-pointer shrink-0">
+                Datei vom PC wählen…
+              </button>
+            </div>
+          </div>
+
           <div class="flex items-center gap-1.5 rounded-2xl px-2.5 py-1.5" style="background: var(--bg-input); color: #f1f5f9; border: 1px solid rgba(51, 65, 85, 0.85);">
-            <button id="btn-plus-context" type="button" title="Lokale Datei hinzufügen" class="w-8 h-8 rounded-xl bg-slate-800 text-sky-400 font-bold cursor-pointer shrink-0">+</button>
+            <button id="btn-plus-context" type="button" title="Datei mit Typ- &amp; Ordnerauswahl hinzufügen" aria-expanded="false" class="w-8 h-8 rounded-xl bg-slate-800 text-sky-400 font-bold cursor-pointer shrink-0">+</button>
             <input id="local-file-picker" type="file" multiple class="hidden" />
 
             <textarea id="chat-input" rows="1" placeholder="Nachricht eingeben..." class="flex-1 min-w-0 resize-none bg-transparent border-0 text-xs text-slate-100 py-1 focus:outline-none" style="max-height: 96px;"></textarea>
 
-            <button id="btn-mic-input" type="button" title="Spracheingabe" class="w-8 h-8 rounded-xl bg-slate-800 text-amber-300 cursor-pointer shrink-0">🎙️</button>
-            <button id="btn-send-prompt" type="button" class="h-8 px-3 rounded-xl bg-sky-500 text-slate-950 text-xs font-bold cursor-pointer shrink-0">Senden</button>
+            <!-- Manuelles Mikrofon -->
+            <button id="btn-mic-input" type="button" title="Spracheingabe (manuell per ↑ senden)" aria-label="Spracheingabe (manuell per ↑ senden)" class="w-8 h-8 rounded-xl bg-slate-800 text-amber-300 cursor-pointer shrink-0 flex items-center justify-center">🎙️</button>
+
+            <!-- Wellen-Mikrofon: sendet nach Abschluss von Think mit 1,5s Verzögerung automatisch -->
+            <button id="btn-auto-send-after-think" type="button" title="Wellen-Mikrofon Auto-Send nach Think (1,5s): AUS" aria-label="Wellen-Mikrofon Auto-Send nach Think (1,5s)" aria-pressed="false" class="wave-mic-btn w-8 h-8 rounded-xl bg-slate-800 text-sky-300 cursor-pointer shrink-0 flex items-center justify-center transition-all">
+              <svg viewBox="0 0 28 24" class="w-5 h-4 fill-none stroke-current" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path class="wave-inner" d="M6.2 8.2a5.2 5.2 0 0 0 0 7.6"></path>
+                <path class="wave-outer" d="M3.2 5.8a8.8 8.8 0 0 0 0 12.4"></path>
+                <rect x="11.5" y="4.2" width="5" height="9.2" rx="2.5"></rect>
+                <path d="M9.5 11.4a4.5 4.5 0 0 0 9 0"></path>
+                <line x1="14" y1="15.9" x2="14" y2="19.6"></line>
+                <line x1="11.2" y1="19.6" x2="16.8" y2="19.6"></line>
+                <path class="wave-inner" d="M21.8 8.2a5.2 5.2 0 0 1 0 7.6"></path>
+                <path class="wave-outer" d="M24.8 5.8a8.8 8.8 0 0 1 0 12.4"></path>
+              </svg>
+            </button>
+
+            <!-- Manueller Senden-Button -->
+            <button id="btn-send-prompt" type="button" title="Nachricht senden (Enter)" aria-label="Nachricht senden" class="h-8 px-3 rounded-xl bg-sky-500 text-slate-950 text-sm font-extrabold cursor-pointer shrink-0 flex items-center justify-center">↑</button>
           </div>
           <div id="ui-feedback-bar" class="text-[11px] min-h-[16px]" style="color: var(--text-secondary);"></div>
         </div>
@@ -669,7 +1061,7 @@
       <!-- RESIZER 2 -->
       <div id="resizer-right" class="pane-resizer" role="separator" aria-orientation="vertical" aria-label="Rechte Spaltenbreite anpassen" title="Ziehen zum Anpassen der Breite"></div>
 
-      <!-- RECHTER BEREICH (ROT): 4x2 MODUS-FELD & VIEWER (IM HANDY-HOCHFORMAT DAUERHAFT RECHTS) -->
+      <!-- RECHTER BEREICH (ROT) -->
       <aside id="panel-right" class="pane-panel" aria-label="Rechtes System- und Modus-Panel (Rot)">
         <div id="right-collapsed-rail" class="pane-collapsed-rail" style="background: var(--accent-right-soft);"></div>
 
@@ -679,7 +1071,7 @@
               ▸
             </button>
             <div class="flex items-center gap-1.5 min-w-0">
-              <span id="active-right-mode-badge" class="mono-font text-[10px] text-red-300 truncate">VS Code</span>
+              <span id="active-right-mode-badge" class="mono-font text-[10px] text-red-300 truncate">Code Projekt Ordner</span>
               <span class="w-2 h-2 rounded-full shrink-0" style="background: var(--accent-right);"></span>
             </div>
           </div>
@@ -694,26 +1086,90 @@
               <p class="mt-1">Wähle oben im 4×2-Raster einen Modus aus.</p>
             </div>
 
-            <!-- VIEW 1: VS CODE -->
+            <!-- VIEW 1: CODE PROJEKT ORDNER -->
             <div id="view-vscode" class="flex-1 min-h-0 rounded-xl flex flex-col overflow-hidden" style="background: var(--bg-elevated); border: 1px solid var(--border-subtle);">
-              <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 shrink-0" style="background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle);">
-                <div class="min-w-0">
-                  <span class="text-xs font-bold block">VS Code · Projektordner</span>
-                  <span class="mono-font text-[10px] block" style="color: var(--text-secondary);">/workspace/agent-project-01</span>
+              <div class="flex items-start justify-between gap-1.5 px-2.5 py-1.5 shrink-0" style="background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle);">
+                <div class="min-w-0 flex-1">
+                  <span class="text-[11px] font-bold text-red-300 block truncate">Code Projekt Ordner</span>
+                  <div class="flex items-center gap-1 mt-0.5 min-w-0">
+                    <span class="text-xs shrink-0" aria-hidden="true">📂</span>
+                    <button id="btn-root-folder-label" type="button" title="Klicken, um Hauptordner (Arbeitsverzeichnis) umzubenennen" class="mono-font text-xs font-bold text-left truncate px-1 py-0.5 rounded hover:bg-red-500/15 cursor-pointer" style="color: var(--text-primary);">Offline_AI</button>
+                    <input id="input-root-folder-name" type="text" aria-label="Hauptordner umbenennen" class="hidden mono-font text-xs font-bold px-1.5 py-0.5 rounded w-full min-w-0" style="background: var(--bg-elevated); border: 1px solid rgba(239, 68, 68, 0.75); color: var(--text-primary);" />
+                  </div>
+                  <span id="workspace-root-path" class="mono-font text-[10px] block truncate mt-0.5" style="color: var(--text-secondary);">/workspace/Offline_AI</span>
                 </div>
-                <div class="flex gap-1">
-                  <button id="btn-download-file" type="button" title="Datei herunterladen" class="rounded-md px-2 py-0.5 text-xs font-bold cursor-pointer bg-red-600 text-white">⬇</button>
-                  <button id="btn-close-vscode-session" type="button" title="VS-Code-Session schließen (✕)" aria-label="VS-Code-Session schließen" class="rounded-md px-1.5 py-0.5 text-xs font-bold cursor-pointer hover:bg-red-500/25">✕</button>
+
+                <div class="flex items-center flex-wrap justify-end gap-1 shrink-0 pt-0.5">
+                  <button id="btn-explorer-new-file" type="button" title="Neue Datei erstellen" aria-label="Neue Datei erstellen" class="explorer-tool-btn">
+                    <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 fill-none stroke-current" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M9.5 1.5H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V5L9.5 1.5z"></path>
+                      <path d="M9.5 1.5V5H13"></path>
+                      <path d="M8 7.5v4M6 9.5h4"></path>
+                    </svg>
+                  </button>
+                  <button id="btn-explorer-new-folder" type="button" title="Neuer Ordner erstellen" aria-label="Neuer Ordner erstellen" class="explorer-tool-btn">
+                    <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 fill-none stroke-current" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M1.5 3.5a1 1 0 0 1 1-1h3.3l1.4 1.5h6.3a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-8.5z"></path>
+                      <path d="M8 7v4M6 9h4"></path>
+                    </svg>
+                  </button>
+                  <button id="btn-explorer-refresh" type="button" title="Explorer aktualisieren" aria-label="Explorer aktualisieren" class="explorer-tool-btn">
+                    <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 fill-none stroke-current" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9L13.5 5.5"></path>
+                      <path d="M13.5 2v3.5H10"></path>
+                    </svg>
+                  </button>
+                  <button id="btn-explorer-collapse-all" type="button" title="Ordner im Explorer zuklappen" aria-label="Alle Ordner im Explorer zuklappen" class="explorer-tool-btn">
+                    <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 fill-none stroke-current" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="2.5" y="2.5" width="11" height="11" rx="1.8"></rect>
+                      <path d="M5.2 8h5.6"></path>
+                    </svg>
+                  </button>
+                  <button id="btn-download-file" type="button" title="Datei herunterladen" aria-label="Aktive Datei herunterladen" class="rounded-md px-2 py-0.5 text-xs font-bold cursor-pointer bg-red-600 text-white">⬇</button>
+                  <button id="btn-close-vscode-session" type="button" title="Code Projekt Ordner schließen (✕)" aria-label="Code Projekt Ordner schließen" class="rounded-md px-1.5 py-0.5 text-xs font-bold cursor-pointer hover:bg-red-500/25">✕</button>
                 </div>
               </div>
-              <div class="flex-1 min-h-0 grid" style="grid-template-columns: 34% 66%;">
-                <div id="project-file-list" class="custom-scroll p-1.5 flex flex-col gap-1" style="border-right: 1px solid var(--border-subtle); background: var(--bg-surface);"></div>
+
+              <div id="explorer-inline-bar" class="hidden flex items-center gap-1.5 px-2 py-1.5 shrink-0" style="background: var(--bg-elevated); border-bottom: 1px solid rgba(239, 68, 68, 0.45);">
+                <span id="explorer-inline-badge" class="mono-font text-[10px] font-bold text-red-300 shrink-0">NEU</span>
+                <input id="explorer-inline-input" type="text" placeholder="Name eingeben (z.B. script.py oder src)..." class="mono-font flex-1 min-w-0 rounded px-2 py-0.5 text-xs" style="background: var(--bg-surface); border: 1px solid var(--border-strong); color: var(--text-primary);" />
+                <select id="explorer-inline-select" class="hidden mono-font flex-1 min-w-0 rounded px-2 py-0.5 text-xs" style="background: var(--bg-surface); border: 1px solid var(--border-strong); color: var(--text-primary);"></select>
+                <button id="btn-explorer-inline-ok" type="button" class="rounded px-2 py-0.5 text-[11px] font-bold bg-red-600 text-white cursor-pointer shrink-0">OK</button>
+                <button id="btn-explorer-inline-cancel" type="button" class="rounded px-1.5 py-0.5 text-[11px] font-bold cursor-pointer shrink-0" style="color: var(--text-secondary);">✕</button>
+              </div>
+
+              <div id="explorer-split-grid" class="flex-1 min-h-0">
+                <div id="project-file-list" class="custom-scroll p-1.5 flex flex-col gap-0.5" style="background: var(--bg-surface);"></div>
+
+                <div id="explorer-tree-resizer" class="explorer-inner-resizer" role="separator" aria-orientation="vertical" aria-label="Verzeichnisbaum-Breite anpassen" title="Ziehen, um Verzeichnisbaum- und Datei-Container-Breite anzupassen"></div>
+
                 <div class="p-2 flex flex-col min-h-0" style="background: var(--bg-input);">
-                  <div class="flex justify-between text-[10px] text-slate-400 pb-1 mb-1" style="border-bottom: 1px solid #1e293b;">
-                    <span id="active-file-name" class="mono-font font-semibold text-slate-200">analysis.ipynb</span>
-                    <span id="active-file-size" class="mono-font">1.4 KB</span>
+                  <!-- Kompakte Umschaltleiste zwischen TXT und Format-Ansicht über dem Dateinamen -->
+                  <div id="file-view-switch-bar" class="flex items-center justify-between gap-1.5 pb-1 mb-1 shrink-0" style="border-bottom: 1px solid rgba(30, 41, 59, 0.9);">
+                    <div class="flex items-center gap-1" role="tablist" aria-label="Ansichtsmodus für Datei wählen">
+                      <button id="btn-tab-txt-code" type="button" role="tab" aria-selected="true" class="view-mode-tab-btn is-active">
+                        <span>TXT</span>
+                      </button>
+                      <button id="btn-tab-notebook-preview" type="button" role="tab" aria-selected="false" class="view-mode-tab-btn">
+                        <span id="btn-tab-format-label">IPYNB</span>
+                      </button>
+                    </div>
+                    <span id="file-view-mode-hint" class="mono-font text-[9px] truncate" style="color: var(--text-muted);">Direkt-Editor</span>
                   </div>
-                  <pre id="file-preview-content" class="mono-font custom-scroll text-[11px] text-slate-200 whitespace-pre-wrap break-words flex-1"></pre>
+
+                  <!-- Formatspezifische Werkzeugleiste direkt unter den [TXT] [Format]-Tabs -->
+                  <div id="format-toolbar-bar" class="flex items-center flex-wrap gap-1 pb-1.5 mb-1 shrink-0" style="border-bottom: 1px solid rgba(30, 41, 59, 0.9);" aria-label="Formatspezifische Werkzeuge"></div>
+
+                  <div class="flex justify-between items-center gap-1 text-[10px] text-slate-400 pb-1 mb-1 shrink-0" style="border-bottom: 1px solid #1e293b;">
+                    <span id="active-file-name" class="mono-font font-semibold text-slate-200 truncate">analysis.ipynb</span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <span id="active-file-badge" class="mono-font text-[9px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300">CODE</span>
+                      <span id="active-file-size" class="mono-font shrink-0">1.4 KB</span>
+                    </div>
+                  </div>
+                  <!-- Gekapselter Safe-Container für alle Dateitypen & direkte Bearbeitung im Format-Modus -->
+                  <div id="file-safe-structure-box" class="hidden custom-scroll flex-1 min-h-0 rounded-lg p-2 flex flex-col gap-1.5" style="background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(56, 189, 248, 0.35);"></div>
+                  <textarea id="file-editor-textarea" spellcheck="false" aria-label="Datei-Inhalt bearbeiten" class="mono-font custom-scroll w-full flex-1 min-h-0 bg-transparent border-0 text-[11px] text-slate-200 leading-relaxed resize-none focus:outline-none"></textarea>
                 </div>
               </div>
             </div>
@@ -727,7 +1183,7 @@
               <div id="terminal-output" class="mono-font custom-scroll flex-1 p-2.5 text-xs text-slate-300 whitespace-pre-wrap"></div>
               <form id="terminal-form" class="flex gap-1.5 px-2.5 py-1.5" style="border-top: 1px solid #1e293b;">
                 <span class="mono-font text-xs text-emerald-400 self-center">&gt;</span>
-                <input id="terminal-input" type="text" placeholder="Befehl (help, status, scan <kw>, discover, preview, clear)..." class="mono-font flex-1 min-w-0 bg-transparent border-0 text-xs text-slate-100 focus:outline-none" />
+                <input id="terminal-input" type="text" placeholder="Befehl (help, status, scan <kw>, preview, clear)..." class="mono-font flex-1 min-w-0 bg-transparent border-0 text-xs text-slate-100 focus:outline-none" />
                 <button type="submit" class="rounded px-2 py-0.5 text-[11px] bg-slate-800 text-emerald-300 cursor-pointer">Run</button>
               </form>
             </div>
@@ -784,14 +1240,10 @@
       'use strict';
 
       /* =======================================================================
-         0. GLOBAL SETDEFAULT CONFIGURATION & NOTEBOOK AUTO-DISCOVERY
+         0. GLOBAL SETDEFAULT CONFIGURATION
          ======================================================================= */
       const _cfg = Object.create(null);
 
-      /**
-       * Gibt den vorhandenen Wert zurück, falls der Schlüssel existiert und nicht undefined ist;
-       * andernfalls wird der Standardwert gesetzt und zurückgegeben.
-       */
       function setDefault(key, defaultValue) {
         if (Object.prototype.hasOwnProperty.call(_cfg, key) && _cfg[key] !== undefined) {
           return _cfg[key];
@@ -800,7 +1252,6 @@
         return _cfg[key];
       }
 
-      // Netzwerk-, Socket- & Projekt-Defaults
       setDefault('SOCKET_TIMEOUT', 10.0);
       setDefault('API_TIMEOUT', 30.0);
       setDefault('MAX_START_RETRIES', 5);
@@ -808,7 +1259,6 @@
       setDefault('PORT_DEFAULT', 11434);
       setDefault('PROJECT_MODELS_DIR', './data/models');
 
-      // Ollama-Modellkonfiguration
       setDefault('OLLAMA_MODEL_CODE_LOW', 'qwen2.5-coder:7b');
       setDefault('OLLAMA_MODEL_CODE_HIGH', 'qwen2.5-coder:14b');
       setDefault('OLLAMA_MODEL_LOGIC_LOW', 'mistral:7b');
@@ -818,7 +1268,6 @@
       setDefault('OLLAMA_MODEL_TEXT_HIGH', 'llama3.1:70b');
       setDefault('OLLAMA_MODEL_FUSION', 'gemma3:4b');
 
-      // Runner-Agent-Konfiguration & Schutzgrenzen (inkl. MAX_PLAN_STEPS = 5)
       setDefault('MAX_PLAN_STEPS', 5);
       setDefault('MAX_RETRIES', 3);
       setDefault('MAX_ESCALATIONS', 2);
@@ -835,20 +1284,14 @@
       setDefault('ALLOW_ONLINE_NLI_DOWNLOAD', false);
       setDefault('BENCHMARK_LATENCY_BUDGET_S', 60.0);
 
-      // Runner-Pfade & Zustandsdateien
       setDefault('RUNNER_SANDBOX_ROOT', './runner_sandbox');
       setDefault('RUNNER_STATE_FILE', './runner_sandbox/runner_session_state.json');
       setDefault('RUNNER_KNOWLEDGE_DB', './runner_sandbox/runner_knowledge.db');
 
-      // Ziel-Notebook & Aktions-Trigger (on / off / status / start / stop)
-      setDefault('TARGET_NOTEBOOK_NAME', 'AI Agent Blueprint Runner Manager LLM System.ipynb');
       setDefault('TRIGGER_STOCHASTIC_SCAN', 'status');
       setDefault('TRIGGER_WEB_SEARCH', 'off');
       setDefault('TRIGGER_RUNNER_STATE', 'stop');
-      setDefault('DISCOVERED_NOTEBOOK_PATH', null);
-      setDefault('NOTEBOOK_DISCOVERY_MODE', 'fallback_simulated');
 
-      // Globale Konfigurationsschnittstelle
       window.AgentConfig = {
         getAll: () => ({ ..._cfg }),
         get: (key, fallback = undefined) => (Object.prototype.hasOwnProperty.call(_cfg, key) ? _cfg[key] : fallback),
@@ -859,7 +1302,47 @@
         }
       };
 
-      const STORAGE_KEY = 'ki_agent_workbench_state_v4';
+      const STORAGE_KEY = 'ki_agent_workbench_preview_state_v1';
+
+      const defaultTreeNodes = [
+        { id: 'dir-src', type: 'folder', name: 'src', parentId: null, expanded: true },
+        { id: 'dir-docker', type: 'folder', name: 'docker', parentId: null, expanded: false },
+        {
+          id: 'file-analysis',
+          type: 'file',
+          name: 'analysis.ipynb',
+          parentId: null,
+          content: '{\n  "cells": [\n    {\n      "cell_type": "code",\n      "source": ["import pandas as pd\\n# Stochastische Werkzeugbindung aktiv"]\n    }\n  ]\n}'
+        },
+        {
+          id: 'file-preview',
+          type: 'file',
+          name: 'preview.html',
+          parentId: null,
+          content: '<div style="font-family:sans-serif;padding:12px;border-radius:8px;background:#ecfccb;color:#1a2e05;">\n  <h3 style="margin:0 0 6px 0;">Ergebnis-Viewer</h3>\n  <p style="margin:0;">Vollflächige Ansicht im rechten Panel.</p>\n</div>'
+        },
+        {
+          id: 'file-readme',
+          type: 'file',
+          name: 'readme.md',
+          parentId: null,
+          content: '# Code Projekt Ordner\n\nHierarchischer Explorer mit umbenennbarem Hauptordner, Ordner-Struktur und Editor.'
+        },
+        {
+          id: 'file-agent-py',
+          type: 'file',
+          name: 'agent_runner.py',
+          parentId: 'dir-src',
+          content: '# Hauptmodul des KI-Agenten\ndef run_agent(task: str) -> dict:\n    return {"status": "ok", "task": task}\n'
+        },
+        {
+          id: 'file-dockerfile',
+          type: 'file',
+          name: 'Dockerfile',
+          parentId: 'dir-docker',
+          content: 'FROM python:3.11-slim\nWORKDIR /workspace/Offline_AI\nCOPY . .\nCMD ["python", "src/agent_runner.py"]\n'
+        }
+      ];
 
       const defaultState = {
         theme: 'dark',
@@ -867,18 +1350,29 @@
         keywordsInput: 'Jupyter Notebook, Code Execution, Web Search',
         leftCollapsed: false,
         rightCollapsed: false,
-        leftPanePct: 28,
-        rightPanePct: 32,
+        leftPanePct: 18,
+        rightPanePct: 50,
+        explorerTreePct: 36,
+        leftSectionMinimized: {
+          keywords: false,
+          grid: false,
+          toolConfig: false,
+          yellow: false,
+          green: false
+        },
         activeConfigToolId: null,
         yellowVisible: true,
         greenVisible: true,
         activeRightView: 'vscode',
+        fileEditorTabMode: 'preview', // 'code' = TXT | 'preview' = Format-Container (z.B. IPYNB)
         viewerFullscreen: false,
-        /* Think ist standardmäßig eingeklappt (false). Wenn der Nutzer es öffnet,
-           wird thinkStickyOpen auf true gesetzt, sodass der aktuelle Turn aufgeklappt bleibt
-           und ältere Analysen automatisch zuklappen. */
         thinkStickyOpen: false,
         isThinking: false,
+        autoSendAfterThink: false,
+        projectRootName: 'Offline_AI',
+        projectNodes: defaultTreeNodes,
+        selectedNodeId: 'file-analysis',
+        activeTargetFolderId: null,
         tools: [
           { id: 'web_search', name: 'Web Search', icon: '🌐', triggerKey: 'TRIGGER_WEB_SEARCH', keywords: ['web', 'search', 'suche', 'internet', 'wlan'], enabled: false, usage: 24, description: 'Web-Suche und Abruf externer Quellen.', options: [{ id: 'net_search', label: 'Internet-Suche', enabled: true }, { id: 'url_fetch', label: 'URL-Abruf', enabled: true }] },
           { id: 'filesystem', name: 'Dateisystem', icon: '🗂️', triggerKey: 'TRIGGER_RUNNER_STATE', keywords: ['datei', 'ordner', 'projekt', 'file'], enabled: false, usage: 20, description: 'Zugriff auf Projektordner und Dateien.', options: [{ id: 'fs_read', label: 'Ordner lesen', enabled: true }, { id: 'fs_write', label: 'Dateien schreiben', enabled: true }] },
@@ -897,21 +1391,6 @@
           { id: 'regex_tool', name: 'Muster & Regex', icon: '🧩', keywords: ['regex', 'muster'], enabled: false, usage: 1, description: 'Reguläre Ausdrücke.', options: [{ id: 'regex_ci', label: 'Groß/Klein ignorieren', enabled: false }] },
           { id: 'sync_cloud', name: 'Sync', icon: '🔄', keywords: ['sync', 'cloud'], enabled: false, usage: 1, description: 'Zustandssynchronisation.', options: [{ id: 'auto_sync', label: 'Auto-Sync', enabled: true }] }
         ],
-        projectFiles: {
-          'analysis.ipynb': {
-            size: '1.4 KB',
-            content: '{\n  "cells": [\n    {\n      "cell_type": "code",\n      "source": ["import pandas as pd\\n# Stochastische Werkzeugbindung aktiv"]\n    }\n  ]\n}'
-          },
-          'preview.html': {
-            size: '0.9 KB',
-            content: '<div style="font-family:sans-serif;padding:12px;border-radius:8px;background:#ecfccb;color:#1a2e05;">\n  <h3 style="margin:0 0 6px 0;">Ergebnis-Viewer</h3>\n  <p style="margin:0;">Vollflächige Ansicht im rechten Panel.</p>\n</div>'
-          },
-          'readme.md': {
-            size: '0.6 KB',
-            content: '# Projektordner\n\nVS-Code-Ansicht mit Dateibaum, Vorschau und Download.'
-          }
-        },
-        selectedFile: 'analysis.ipynb',
         turns: [
           {
             id: 'turn-init-1',
@@ -926,14 +1405,314 @@
           }
         ],
         terminalLines: [
-          'Terminal bereit. Befehle: help | status | scan <kw> | discover | preview | clear'
+          'Terminal bereit. Befehle: help | status | scan <kw> | preview | clear'
         ],
         auditLogs: [
-          'Workbench initialisiert.'
+          'Workbench Vorschau initialisiert.'
         ]
       };
 
       let state = loadState();
+      state.isThinking = false;
+      if (isMobilePortrait()) {
+        state.leftCollapsed = true;
+        state.rightCollapsed = true;
+      }
+
+      let autoSendDelayTimer = null;
+      let onThinkingFinishedCallback = null;
+      let explorerInlineState = null;
+      let draggedNodeId = null;
+
+      /* =======================================================================
+         PLUS-UPLOAD-PROFILE & ZENTRALE ORDNER-LOGIK
+         ======================================================================= */
+      const UPLOAD_TYPE_PROFILES = [
+        { key: 'Python', label: 'Python {}', icon: '🐍', folder: 'src', hint: 'Quellcode & Agenten -> src/' },
+        { key: 'Notebook', label: 'Notebook {}', icon: '📓', folder: 'notebooks', hint: 'Jupyter Notebooks -> notebooks/' },
+        { key: 'Colab', label: 'Colab {}', icon: '📒', folder: 'colab', hint: 'Google Colab -> colab/' },
+        { key: 'Image', label: 'Image {}', icon: '🖼️', folder: 'images', hint: 'Bilder & Grafiken -> images/' },
+        { key: 'Picture', label: 'Picture {}', icon: '🖼️', folder: 'pictures', hint: 'Bilder & Screenshots -> pictures/' },
+        { key: 'Audio', label: 'Audio {}', icon: '🎙️', folder: 'audio', hint: 'Sprache & Audio -> audio/' },
+        { key: 'Data', label: 'Data {}', icon: '🗄️', folder: 'data', hint: 'Daten & Tabellen -> data/' },
+        { key: 'SQL', label: 'SQL {}', icon: '🛢️', folder: 'db', hint: 'SQL & Datenbanken -> db/' },
+        { key: 'Models', label: 'Models {}', icon: '🧠', folder: 'models', hint: 'Modelle & Gewichte -> models/' },
+        { key: 'Prompts', label: 'Prompts {}', icon: '💬', folder: 'prompts', hint: 'System-Prompts -> prompts/' },
+        { key: 'Config', label: 'Config {}', icon: '⚙️', folder: 'config', hint: 'Konfiguration -> config/' },
+        { key: 'Docker', label: 'Docker {}', icon: '🐳', folder: 'docker', hint: 'Container & Compose -> docker/' },
+        { key: 'Scripts', label: 'Scripts {}', icon: '💻', folder: 'scripts', hint: 'Skripte & Runner -> scripts/' },
+        { key: 'Tests', label: 'Tests {}', icon: '🧪', folder: 'tests', hint: 'Tests & Fixtures -> tests/' },
+        { key: 'Docs', label: 'Docs {}', icon: '📄', folder: 'docs', hint: 'Dokumente & PDFs -> docs/' },
+        { key: 'Outputs', label: 'Outputs {}', icon: '🌿', folder: 'outputs', hint: 'Ergebnisse & Exporte -> outputs/' },
+        { key: 'Logs', label: 'Logs {}', icon: '📋', folder: 'logs', hint: 'Protokolle & Logs -> logs/' }
+      ];
+
+      let activeUploadProfileKey = 'Python';
+      let plusMenuOpen = false;
+      // 'type' = Weg A (Best-Practice-Typ-Ablage, löscht/überschreibt Weg-B-Fixierung)
+      // 'pinned-folder' = Weg B (mechanische Fixierung auf gewählten Ordner/Unterordner)
+      let uploadRoutingMode = 'type';
+      let pinnedFolderId = null;
+      // Merkt sich explizit gewählte Tab-Modi pro Datei-ID ('format' | 'txt')
+      const explicitFileTabChoiceById = Object.create(null);
+
+      function getFolderRelPath(folderId) {
+        const parts = [];
+        let cur = folderId;
+        const guard = new Set();
+        while (cur) {
+          if (guard.has(cur)) break;
+          guard.add(cur);
+          const node = state.projectNodes.find((n) => n.id === cur && n.type === 'folder');
+          if (!node) break;
+          parts.unshift(node.name);
+          cur = node.parentId || null;
+        }
+        return parts.join('/');
+      }
+
+      function ensureFolderChainByRelPath(relPath) {
+        const cleanSegments = String(relPath || '')
+          .split(/[\\/]+/)
+          .map((s) => sanitizeSegmentName(s))
+          .filter(Boolean);
+
+        let parentId = null;
+        cleanSegments.forEach((seg) => {
+          let existing = state.projectNodes.find(
+            (n) => n.type === 'folder' && (n.parentId || null) === parentId && n.name.toLowerCase() === seg.toLowerCase()
+          );
+          if (!existing) {
+            existing = {
+              id: 'dir-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+              type: 'folder',
+              name: seg,
+              parentId,
+              expanded: true
+            };
+            state.projectNodes.push(existing);
+          } else {
+            existing.expanded = true;
+          }
+          parentId = existing.id;
+        });
+
+        return parentId;
+      }
+
+      function getKnownProfileFolderNames() {
+        const names = new Set();
+        UPLOAD_TYPE_PROFILES.forEach((p) => {
+          if (p.folder) names.add(p.folder.toLowerCase());
+        });
+        return names;
+      }
+
+      function getAllProjectFoldersSorted() {
+        return state.projectNodes
+          .filter((n) => n.type === 'folder')
+          .map((folder) => {
+            const relPath = getFolderRelPath(folder.id);
+            const topFolder = relPath.split('/')[0].toLowerCase();
+            const isCustom = !getKnownProfileFolderNames().has(topFolder);
+            return {
+              id: folder.id,
+              name: folder.name,
+              parentId: folder.parentId || null,
+              relPath,
+              isCustom
+            };
+          })
+          .sort((a, b) => a.relPath.localeCompare(b.relPath, 'de', { sensitivity: 'base' }));
+      }
+
+      function getProfileForKey(key) {
+        return UPLOAD_TYPE_PROFILES.find((p) => p.key === key) || UPLOAD_TYPE_PROFILES[0];
+      }
+
+      function selectUploadTypeModeA(profileKey) {
+        activeUploadProfileKey = profileKey;
+        uploadRoutingMode = 'type';
+        pinnedFolderId = null;
+        state.activeTargetFolderId = null;
+        saveState();
+        renderPlusUploadMenu();
+      }
+
+      function selectPinnedFolderModeB(folderId) {
+        uploadRoutingMode = 'pinned-folder';
+        pinnedFolderId = folderId;
+        state.activeTargetFolderId = folderId;
+        saveState();
+        renderPlusUploadMenu();
+      }
+
+      function resolveTargetFolderForUpload() {
+        if (uploadRoutingMode === 'pinned-folder' && pinnedFolderId) {
+          const pinnedNode = state.projectNodes.find((n) => n.id === pinnedFolderId && n.type === 'folder');
+          if (pinnedNode) {
+            pinnedNode.expanded = true;
+            return {
+              folderId: pinnedNode.id,
+              relPath: getFolderRelPath(pinnedNode.id),
+              mode: 'pinned-folder'
+            };
+          }
+          uploadRoutingMode = 'type';
+          pinnedFolderId = null;
+        }
+
+        const profile = getProfileForKey(activeUploadProfileKey);
+        const targetFolderName = profile.folder;
+        const folderId = ensureFolderChainByRelPath(targetFolderName);
+        return {
+          folderId,
+          relPath: targetFolderName,
+          mode: 'type'
+        };
+      }
+
+      function renderPlusUploadMenu() {
+        const menu = document.getElementById('plus-upload-menu');
+        const plusBtn = document.getElementById('btn-plus-context');
+        if (!menu || !plusBtn) return;
+
+        menu.classList.toggle('hidden', !plusMenuOpen);
+        plusBtn.setAttribute('aria-expanded', String(plusMenuOpen));
+        if (!plusMenuOpen) return;
+
+        const profile = getProfileForKey(activeUploadProfileKey);
+        const allFolders = getAllProjectFoldersSorted();
+        const customFolders = allFolders.filter((f) => f.isCustom);
+
+        const chipsBox = document.getElementById('plus-type-chips');
+        if (chipsBox) {
+          chipsBox.innerHTML = '';
+          UPLOAD_TYPE_PROFILES.forEach((p) => {
+            const isSelected = uploadRoutingMode === 'type' && p.key === profile.key;
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'mono-font text-[10px] px-2 py-0.5 rounded-lg cursor-pointer transition';
+            chip.style.background = isSelected ? 'rgba(56, 189, 248, 0.25)' : 'var(--bg-surface)';
+            chip.style.border = isSelected ? '1px solid rgba(56, 189, 248, 0.85)' : '1px solid var(--border-subtle)';
+            chip.style.color = isSelected ? '#e0f2fe' : 'var(--text-secondary)';
+            chip.textContent = `${p.icon} ${p.label}`;
+            chip.title = `Weg A (Typ-Ablage): ${p.hint} — löscht Weg-B-Fixierung`;
+            chip.addEventListener('click', (e) => {
+              e.stopPropagation();
+              selectUploadTypeModeA(p.key);
+            });
+            chipsBox.appendChild(chip);
+          });
+        }
+
+        const pinnedFolderObj =
+          uploadRoutingMode === 'pinned-folder' && pinnedFolderId
+            ? allFolders.find((f) => f.id === pinnedFolderId) || null
+            : null;
+
+        const previewRelPath = pinnedFolderObj ? pinnedFolderObj.relPath : profile.folder;
+
+        const pathPreviewEl = document.getElementById('plus-target-path-preview');
+        const hintEl = document.getElementById('plus-target-hint');
+        const createBtn = document.getElementById('btn-plus-create-target-folder');
+        const customNoteEl = document.getElementById('plus-custom-folders-note');
+
+        if (pathPreviewEl) {
+          pathPreviewEl.textContent = `/workspace/${state.projectRootName}/${previewRelPath}`;
+        }
+
+        const existsInTree = Boolean(
+          pinnedFolderObj ||
+          state.projectNodes.some((n) => n.type === 'folder' && n.name.toLowerCase() === profile.folder.toLowerCase())
+        );
+
+        if (hintEl) {
+          if (pinnedFolderObj) {
+            hintEl.textContent = `Weg B (Fixiert): bleibt auf ${pinnedFolderObj.relPath}/ bis neuer Ordner oder Weg A gewählt wird`;
+          } else {
+            hintEl.textContent = existsInTree
+              ? `Weg A (Typ ${profile.label}): Best-Practice-Ordner ${profile.folder}/ bereit`
+              : `Weg A (Typ ${profile.label}): legt bei Upload/Anlage ${profile.folder}/ an`;
+          }
+        }
+
+        if (createBtn) {
+          createBtn.textContent = existsInTree ? '✓ Zielordner da' : `+ „${profile.folder}“ anlegen`;
+          createBtn.onclick = (e) => {
+            e.stopPropagation();
+            const createdId = ensureFolderChainByRelPath(previewRelPath);
+            if (uploadRoutingMode === 'pinned-folder') {
+              pinnedFolderId = createdId;
+              state.activeTargetFolderId = createdId;
+            }
+            renderProjectFiles();
+            renderPlusUploadMenu();
+            saveState();
+            setFeedback(`Ordner bereit: /workspace/${state.projectRootName}/${previewRelPath}`);
+          };
+        }
+
+        if (customNoteEl) {
+          customNoteEl.textContent = customFolders.length
+            ? `Eigene Ordner: ${customFolders.map((f) => f.relPath).join(', ')}`
+            : 'Wähle einen Ordner für Weg B (Fixierung) oder oben einen Typ für Weg A';
+        }
+
+        const listBox = document.getElementById('plus-folder-tree-options');
+        if (listBox) {
+          listBox.innerHTML = '';
+
+          const modeBanner = document.createElement('div');
+          modeBanner.className = 'mono-font text-[9px] px-1.5 py-0.5 rounded';
+          modeBanner.style.background = uploadRoutingMode === 'pinned-folder'
+            ? 'rgba(251, 191, 36, 0.14)'
+            : 'rgba(56, 189, 248, 0.12)';
+          modeBanner.style.color = uploadRoutingMode === 'pinned-folder' ? '#fde68a' : '#bae6fd';
+          modeBanner.textContent = uploadRoutingMode === 'pinned-folder'
+            ? 'WEG B AKTIV: Nächste Uploads landen fest in diesem Ordner'
+            : 'WEG A AKTIV: Best-Practice-Ablage nach Typ-Modell (überspringt/löscht Weg B)';
+          listBox.appendChild(modeBanner);
+
+          if (uploadRoutingMode === 'type' && !existsInTree) {
+            const suggestedBtn = document.createElement('button');
+            suggestedBtn.type = 'button';
+            suggestedBtn.className = 'mono-font text-[10px] flex items-center justify-between px-2 py-1 rounded-lg text-left cursor-pointer';
+            suggestedBtn.style.background = 'rgba(234, 179, 8, 0.14)';
+            suggestedBtn.style.border = '1px dashed rgba(234, 179, 8, 0.55)';
+            suggestedBtn.style.color = '#fde047';
+            suggestedBtn.innerHTML = `<span>${profile.icon} ${escapeHtml(profile.folder)}/</span><span>[Weg A · Neu]</span>`;
+            suggestedBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              ensureFolderChainByRelPath(profile.folder);
+              renderProjectFiles();
+              renderPlusUploadMenu();
+              saveState();
+            });
+            listBox.appendChild(suggestedBtn);
+          }
+
+          allFolders.forEach((f) => {
+            const isPinned = uploadRoutingMode === 'pinned-folder' && pinnedFolderId === f.id;
+            const rowBtn = document.createElement('button');
+            rowBtn.type = 'button';
+            const depth = f.relPath.split('/').length - 1;
+            rowBtn.className = 'mono-font text-[10px] flex items-center justify-between gap-2 px-2 py-1 rounded-lg text-left cursor-pointer';
+            rowBtn.style.paddingLeft = `${8 + depth * 10}px`;
+            rowBtn.style.background = isPinned ? 'rgba(251, 191, 36, 0.22)' : 'var(--bg-surface)';
+            rowBtn.style.border = isPinned ? '1px solid rgba(251, 191, 36, 0.8)' : '1px solid var(--border-subtle)';
+            rowBtn.style.color = 'var(--text-primary)';
+            const statusLabel = isPinned ? 'FIXIERT (B)' : (f.isCustom ? 'INDIVIDUELL' : 'ORDNER');
+            rowBtn.innerHTML = `<span class="truncate">📁 ${escapeHtml(f.relPath)}</span><span class="text-[9px] shrink-0" style="color:${isPinned ? '#fde047' : (f.isCustom ? '#fbbf24' : 'var(--text-muted)')}">${statusLabel}</span>`;
+            rowBtn.title = `Weg B: Fest auf ${f.relPath}/ fixieren`;
+            rowBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              selectPinnedFolderModeB(f.id);
+            });
+            listBox.appendChild(rowBtn);
+          });
+        }
+      }
 
       function cloneDefault() {
         return JSON.parse(JSON.stringify(defaultState));
@@ -943,7 +1722,28 @@
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return cloneDefault();
-          return { ...cloneDefault(), ...JSON.parse(raw) };
+          const parsed = JSON.parse(raw);
+          const merged = { ...cloneDefault(), ...parsed };
+          if (!Number.isFinite(Number(parsed.leftPanePct))) {
+            merged.leftPanePct = defaultState.leftPanePct;
+          }
+          if (!Number.isFinite(Number(parsed.rightPanePct))) {
+            merged.rightPanePct = defaultState.rightPanePct;
+          }
+          if (!Number.isFinite(Number(parsed.explorerTreePct))) {
+            merged.explorerTreePct = defaultState.explorerTreePct;
+          }
+          merged.leftSectionMinimized = {
+            ...defaultState.leftSectionMinimized,
+            ...(parsed.leftSectionMinimized || {})
+          };
+          if (!Array.isArray(merged.projectNodes) || !merged.projectNodes.length) {
+            merged.projectNodes = JSON.parse(JSON.stringify(defaultTreeNodes));
+          }
+          if (!merged.projectRootName || !String(merged.projectRootName).trim()) {
+            merged.projectRootName = 'Offline_AI';
+          }
+          return merged;
         } catch (err) {
           return cloneDefault();
         }
@@ -980,47 +1780,20 @@
         return window.innerWidth <= 768 && window.matchMedia('(orientation: portrait)').matches;
       }
 
-      /* =======================================================================
-         AUTOMATISCHE SUCHE NACH "AI Agent Blueprint Runner Manager LLM System.ipynb"
-         ======================================================================= */
-      async function discoverTargetNotebook() {
-        const targetName = setDefault('TARGET_NOTEBOOK_NAME', 'AI Agent Blueprint Runner Manager LLM System.ipynb');
-        const encodedName = encodeURIComponent(targetName);
-        const candidatePaths = [
-          `./${encodedName}`,
-          `./notebooks/${encodedName}`,
-          `./src/${encodedName}`,
-          `./agents/${encodedName}`,
-          `./blueprints/${encodedName}`,
-          `./ai_agent_blueprint_runner_manager_llm_system.ipynb`,
-          `./notebooks/ai_agent_blueprint_runner_manager_llm_system.ipynb`,
-          `../${encodedName}`,
-          `../notebooks/${encodedName}`
-        ];
-
-        const badge = document.getElementById('notebook-discovery-badge');
-
-        for (const path of candidatePaths) {
-          try {
-            const resp = await fetch(path, { method: 'HEAD' });
-            if (resp && resp.ok) {
-              _cfg.DISCOVERED_NOTEBOOK_PATH = decodeURIComponent(path);
-              _cfg.NOTEBOOK_DISCOVERY_MODE = 'discovered';
-              if (badge) badge.textContent = 'NB: gefunden';
-              logAudit(`Notebook gefunden: ${_cfg.DISCOVERED_NOTEBOOK_PATH}`);
-              return _cfg.DISCOVERED_NOTEBOOK_PATH;
-            }
-          } catch (_) {
-            // Im Sandbox- oder statischen Kontext fortsetzen
-          }
+      function clearAutoSendTimer() {
+        if (autoSendDelayTimer !== null) {
+          clearTimeout(autoSendDelayTimer);
+          autoSendDelayTimer = null;
         }
+      }
 
-        const fallbackPath = `./notebooks/${targetName}`;
-        _cfg.DISCOVERED_NOTEBOOK_PATH = fallbackPath;
-        _cfg.NOTEBOOK_DISCOVERY_MODE = 'fallback_simulated';
-        if (badge) badge.textContent = 'NB: fallback';
-        logAudit(`Notebook-Suche nutzt Fallback (${targetName}) mit MAX_PLAN_STEPS=${_cfg.MAX_PLAN_STEPS}.`);
-        return fallbackPath;
+      function setThinkingState(nextThinking) {
+        const prevThinking = Boolean(state.isThinking);
+        state.isThinking = Boolean(nextThinking);
+        updateStatusBanner();
+        if (prevThinking && !state.isThinking && typeof onThinkingFinishedCallback === 'function') {
+          onThinkingFinishedCallback();
+        }
       }
 
       /* =======================================================================
@@ -1053,10 +1826,10 @@
         const maxSteps = Math.max(1, Number(_cfg.MAX_PLAN_STEPS) || 5);
         const rawSteps = [
           `1. Prüfe Schlüssel & Defaults (MAX_PLAN_STEPS=${maxSteps}, Modell=${_cfg.OLLAMA_MODEL_CODE_LOW}).`,
-          `2. Notebook-Ziel: ${_cfg.DISCOVERED_NOTEBOOK_PATH || _cfg.TARGET_NOTEBOOK_NAME} (${_cfg.NOTEBOOK_DISCOVERY_MODE}).`,
-          `3. Trigger-Status: STOCHASTIC_SCAN=${_cfg.TRIGGER_STOCHASTIC_SCAN}, WEB_SEARCH=${_cfg.TRIGGER_WEB_SEARCH}, RUNNER=${_cfg.TRIGGER_RUNNER_STATE}.`,
-          `4. Analysiere Anfrage: "${promptText}".`,
-          `5. Bereite Antwort & Arbeitsflächen-Status vor.`
+          `2. Arbeitsordner: /workspace/${state.projectRootName} · Trigger: STOCHASTIC_SCAN=${_cfg.TRIGGER_STOCHASTIC_SCAN}.`,
+          `3. Analysiere Anfrage: "${promptText}".`,
+          `4. Bereite Antwort & Arbeitsflächen-Status vor.`,
+          `5. Schließe Denkschritte ab.`
         ];
         return rawSteps.slice(0, maxSteps);
       }
@@ -1064,6 +1837,8 @@
       function submitUserPrompt(rawText, options = {}) {
         const promptText = String(rawText || '').trim();
         if (!promptText) return;
+
+        clearAutoSendTimer();
 
         const reuseTurnId = options.reuseTurnId || null;
         const shouldOpenThink = Boolean(state.thinkStickyOpen);
@@ -1088,18 +1863,16 @@
           state.turns.push(turn);
         }
 
-        state.isThinking = true;
-        updateStatusBanner();
+        setThinkingState(true);
         renderChatStream();
         saveState();
 
         setTimeout(() => {
-          state.isThinking = false;
           _cfg.TRIGGER_RUNNER_STATE = 'stop';
-          updateStatusBanner();
           logAudit(`Anfrage bearbeitet: "${promptText.slice(0, 36)}"`);
           renderChatStream();
           saveState();
+          setThinkingState(false);
         }, 550);
       }
 
@@ -1213,8 +1986,17 @@
       }
 
       /* =======================================================================
-         LINKES PANEL (GELB: 4x4 GRID, EXKLUSIVES TOGGLE & STOCHASTIK-BINDING)
+         LINKES PANEL (GELB) MIT EINZELNER SEKTIONS-MINIMIERUNG (− / +)
          ======================================================================= */
+      function toggleLeftSectionMinimize(sectionKey) {
+        if (!state.leftSectionMinimized) {
+          state.leftSectionMinimized = { ...defaultState.leftSectionMinimized };
+        }
+        state.leftSectionMinimized[sectionKey] = !state.leftSectionMinimized[sectionKey];
+        renderLeftPanel();
+        saveState();
+      }
+
       function getSortedTools() {
         return [...state.tools].sort((a, b) => b.usage - a.usage || a.name.localeCompare(b.name));
       }
@@ -1252,7 +2034,7 @@
         });
 
         _cfg.TRIGGER_STOCHASTIC_SCAN = 'status';
-        logAudit(`Stochastik-Scan für "${state.keywordsInput}" (Notebook: ${_cfg.TARGET_NOTEBOOK_NAME}).`);
+        logAudit(`Stochastik-Scan für "${state.keywordsInput}".`);
         renderLeftPanel();
         saveState();
       }
@@ -1276,6 +2058,7 @@
           tool.enabled = true;
           tool.usage += 1;
           state.activeConfigToolId = tool.id;
+          state.leftSectionMinimized.toolConfig = false;
           syncToolTrigger(tool);
         }
 
@@ -1294,6 +2077,7 @@
           });
         }
         state.activeConfigToolId = null;
+        state.leftSectionMinimized.toolConfig = false;
         renderLeftPanel();
         saveState();
       }
@@ -1302,6 +2086,7 @@
         const grid = document.getElementById('left-tools-grid');
         const rail = document.getElementById('left-collapsed-rail');
         const sorted = getSortedTools();
+        const minMap = state.leftSectionMinimized || {};
 
         if (rail) {
           rail.innerHTML = '';
@@ -1327,6 +2112,32 @@
             });
             rail.appendChild(b);
           });
+        }
+
+        const kwMin = Boolean(minMap.keywords);
+        const kwBody = document.getElementById('sec-keywords-body');
+        const kwPreview = document.getElementById('keywords-collapsed-preview');
+        const kwBtn = document.getElementById('btn-min-keywords');
+        if (kwBody) kwBody.classList.toggle('hidden', kwMin);
+        if (kwPreview) {
+          kwPreview.classList.toggle('hidden', !kwMin);
+          kwPreview.textContent = state.keywordsInput ? `· ${state.keywordsInput}` : '';
+        }
+        if (kwBtn) {
+          kwBtn.textContent = kwMin ? '+' : '−';
+          kwBtn.title = kwMin ? 'Schlüsselwörter ausklappen' : 'Schlüsselwörter auf eine Zeile zuklappen';
+        }
+
+        const gridMin = Boolean(minMap.grid);
+        const gridBody = document.getElementById('sec-grid-body');
+        const gridBtn = document.getElementById('btn-min-grid');
+        const gridSummary = document.getElementById('grid-active-summary');
+        const enabledTools = state.tools.filter((t) => t.enabled);
+        if (gridSummary) gridSummary.textContent = `${enabledTools.length}/16 aktiv`;
+        if (gridBody) gridBody.classList.toggle('hidden', gridMin);
+        if (gridBtn) {
+          gridBtn.textContent = gridMin ? '+' : '−';
+          gridBtn.title = gridMin ? 'Werkzeug-Raster ausklappen' : 'Werkzeug-Raster auf eine Zeile zuklappen';
         }
 
         if (grid) {
@@ -1356,8 +2167,24 @@
             cfgModal.classList.add('hidden');
           } else {
             cfgModal.classList.remove('hidden');
+            const cfgMin = Boolean(minMap.toolConfig);
+            const cfgBody = document.getElementById('tool-config-body');
+            const cfgMinBtn = document.getElementById('btn-min-tool-cfg');
+            const cfgBadge = document.getElementById('cfg-tool-collapsed-badge');
+
             document.getElementById('cfg-tool-icon').textContent = activeTool.icon;
             document.getElementById('cfg-tool-title').textContent = activeTool.name;
+            if (cfgBody) cfgBody.classList.toggle('hidden', cfgMin);
+            if (cfgBadge) {
+              const activeSubCount = (activeTool.options || []).filter((o) => o.enabled).length;
+              cfgBadge.textContent = `${activeSubCount}/${(activeTool.options || []).length} ON`;
+              cfgBadge.classList.toggle('hidden', !cfgMin);
+            }
+            if (cfgMinBtn) {
+              cfgMinBtn.textContent = cfgMin ? '+' : '−';
+              cfgMinBtn.title = cfgMin ? 'Karte ausklappen' : 'Auf eine Zeile zuklappen (bleibt aktiv)';
+            }
+
             document.getElementById('cfg-tool-desc').textContent = activeTool.description;
             const swBox = document.getElementById('cfg-tool-switches');
             swBox.innerHTML = '';
@@ -1379,17 +2206,33 @@
         }
 
         const yellowBox = document.getElementById('yellow-stochastic-field');
-        const greenBox = document.getElementById('green-stochastic-field');
+        const yellowBody = document.getElementById('yellow-stochastic-body');
+        const yellowMinBtn = document.getElementById('btn-min-yellow');
         if (yellowBox) yellowBox.classList.toggle('hidden', !state.yellowVisible);
-        if (greenBox) greenBox.classList.toggle('hidden', !state.greenVisible);
+        const yellowMin = Boolean(minMap.yellow);
+        if (yellowBody) yellowBody.classList.toggle('hidden', yellowMin);
+        if (yellowMinBtn) {
+          yellowMinBtn.textContent = yellowMin ? '+' : '−';
+          yellowMinBtn.title = yellowMin ? 'Ausklappen' : 'Auf eine Zeile zuklappen';
+        }
 
-        const enabledTools = state.tools.filter((t) => t.enabled);
         const prob = Math.min(0.99, Number((0.7 + Math.min(0.29, enabledTools.length * 0.045)).toFixed(2)));
         document.getElementById('yellow-match-score').textContent = `P = ${prob}`;
         document.getElementById('yellow-field-summary').textContent = `${enabledTools.length} aktive Werkzeuge für "${state.keywordsInput}".`;
         document.getElementById('yellow-field-tags').innerHTML = enabledTools
           .map((t) => `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-200 border border-amber-400/40">${t.icon} ${escapeHtml(t.name)}</span>`)
           .join('');
+
+        const greenBox = document.getElementById('green-stochastic-field');
+        const greenBody = document.getElementById('green-body-content');
+        const greenMinBtn = document.getElementById('btn-min-green');
+        if (greenBox) greenBox.classList.toggle('hidden', !state.greenVisible);
+        const greenMin = Boolean(minMap.green);
+        if (greenBody) greenBody.classList.toggle('hidden', greenMin);
+        if (greenMinBtn) {
+          greenMinBtn.textContent = greenMin ? '+' : '−';
+          greenMinBtn.title = greenMin ? 'Ausklappen' : 'Auf eine Zeile zuklappen';
+        }
 
         const activeOpts = [];
         enabledTools.forEach((t) => {
@@ -1404,8 +2247,1252 @@
       }
 
       /* =======================================================================
-         RECHTES PANEL (ROT: 4x2 MODUS-FELD & VIEWER)
+         RECHTES PANEL (ROT) & HIERARCHISCHER CODE PROJEKT ORDNER
          ======================================================================= */
+      function getFileIconForName(filename) {
+        const lower = String(filename || '').toLowerCase();
+        if (lower === 'dockerfile' || lower.endsWith('.dockerfile')) return '🐳';
+        const dotIdx = lower.lastIndexOf('.');
+        const ext = dotIdx >= 0 ? lower.slice(dotIdx) : '';
+        const iconMap = {
+          '.py': '🐍',
+          '.ipynb': '📓',
+          '.html': '🌐',
+          '.htm': '🌐',
+          '.css': '🎨',
+          '.js': '🟨',
+          '.ts': '🔷',
+          '.json': '📋',
+          '.md': '📝',
+          '.txt': '📄',
+          '.yaml': '⚙️',
+          '.yml': '⚙️',
+          '.sh': '💻',
+          '.sql': '🗄️',
+          '.csv': '📊'
+        };
+        return iconMap[ext] || '📄';
+      }
+
+      function getDefaultContentForFile(filename) {
+        const lower = String(filename || '').toLowerCase();
+        if (lower.endsWith('.py')) {
+          return `# ${filename}\n\ndef main():\n    print("Bereit im Projektordner ${state.projectRootName}")\n\nif __name__ == "__main__":\n    main()\n`;
+        }
+        if (lower.endsWith('.ipynb')) {
+          return '{\n  "cells": [\n    {\n      "cell_type": "code",\n      "source": ["# Neues Notebook\\n"]\n    }\n  ]\n}';
+        }
+        if (lower.endsWith('.html')) {
+          return `<!DOCTYPE html>\n<html lang="de">\n<head><meta charset="UTF-8"><title>${filename}</title></head>\n<body>\n  <h1>${filename}</h1>\n</body>\n</html>\n`;
+        }
+        if (lower.endsWith('.json')) {
+          return '{\n  "project": "' + state.projectRootName + '"\n}\n';
+        }
+        if (lower.endsWith('.md')) {
+          return `# ${filename}\n\nDokumentation im Projektordner \`${state.projectRootName}\`.\n`;
+        }
+        return `// ${filename}\n`;
+      }
+
+      function formatByteSize(text) {
+        const bytes = new Blob([String(text || '')]).size;
+        if (bytes < 1024) return `${bytes} B`;
+        return `${(bytes / 1024).toFixed(1)} KB`;
+      }
+
+      /* =======================================================================
+         BEST PRACTICE: ISOLIERUNG VON """ / ''' & STRUKTUR-VISUALISIERUNG
+         Dreifache Anführungszeichen (" " " / ' ' ') in Docstrings, Strings
+         oder Notebooks werden über reine DOM-Knoten + textContent gekapselt,
+         sodass String-Delimeter oder Markup-Zeichen niemals das Layout brechen.
+         ======================================================================= */
+      function neutralizeTripleQuotesForSafeBox(rawText) {
+        return String(rawText || '')
+          .replace(/"""/g, '\u2033\u2033\u2033')
+          .replace(/'''/g, '\u2032\u2032\u2032');
+      }
+
+      function restoreTripleQuotesFromSafeBox(safeText) {
+        return String(safeText || '')
+          .replace(/\u2033\u2033\u2033/g, '"""')
+          .replace(/\u2032\u2032\u2032/g, "'''");
+      }
+
+      function syncFileContentAndMeta(fileNode, nextContent, options = {}) {
+        if (!fileNode) return;
+        const normalized = String(nextContent ?? '');
+        fileNode.content = normalized;
+        const sizeEl = document.getElementById('active-file-size');
+        if (sizeEl) sizeEl.textContent = formatByteSize(fileNode.content);
+
+        if (options.syncMainTextarea !== false) {
+          const mainEditor = document.getElementById('file-editor-textarea');
+          if (mainEditor && mainEditor.value !== normalized && document.activeElement !== mainEditor) {
+            mainEditor.value = normalized;
+          }
+        }
+        saveState();
+      }
+
+      function getFileFormatCode(filename) {
+        const cleanName = String(filename || '').trim();
+        if (!cleanName) return 'TXT';
+        const lower = cleanName.toLowerCase();
+        if (lower === 'dockerfile' || lower.endsWith('.dockerfile')) return 'DOCKERFILE';
+        const dotIdx = cleanName.lastIndexOf('.');
+        if (dotIdx > 0 && dotIdx < cleanName.length - 1) {
+          return cleanName.slice(dotIdx + 1).toUpperCase();
+        }
+        return 'TXT';
+      }
+
+      function getImageMimeType(filename, content = '') {
+        const clean = String(content || '').trim();
+        if (clean.startsWith('data:image/')) {
+          const semi = clean.indexOf(';');
+          if (semi > 5) return clean.slice(5, semi).toLowerCase();
+        }
+        const lower = String(filename || '').toLowerCase();
+        if (lower.endsWith('.png')) return 'image/png';
+        if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
+        if (lower.endsWith('.webp')) return 'image/webp';
+        if (lower.endsWith('.gif')) return 'image/gif';
+        if (lower.endsWith('.svg')) return 'image/svg+xml';
+        if (lower.endsWith('.bmp')) return 'image/bmp';
+        if (lower.endsWith('.ico')) return 'image/x-icon';
+        if (lower.endsWith('.avif')) return 'image/avif';
+        return null;
+      }
+
+      function isImageFileNode(fileNode) {
+        if (!fileNode || fileNode.type !== 'file') return false;
+        if (getImageMimeType(fileNode.name, fileNode.content)) return true;
+        const raw = String(fileNode.content || '').trim();
+        return raw.startsWith('data:image/') || (raw.startsWith('<svg') && raw.includes('</svg>'));
+      }
+
+      function resolveImageSrc(fileNode) {
+        const raw = String(fileNode?.content || '').trim();
+        const mime = getImageMimeType(fileNode?.name || '', raw);
+        if (!raw) return '';
+        if (raw.startsWith('data:image/') || raw.startsWith('blob:') || /^https?:\/\//i.test(raw)) {
+          return raw;
+        }
+        if (mime === 'image/svg+xml' && raw.includes('<svg')) {
+          return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(raw)}`;
+        }
+        if (mime && /^[A-Za-z0-9+/=\s]+$/.test(raw) && raw.length > 16) {
+          return `data:${mime};base64,${raw.replace(/\s+/g, '')}`;
+        }
+        return '';
+      }
+
+      function isFormatDirectlyReadable(fileNode) {
+        if (!fileNode || fileNode.type !== 'file') return false;
+        const nameLower = String(fileNode.name || '').toLowerCase();
+        const raw = String(fileNode.content || '');
+
+        if (isImageFileNode(fileNode)) {
+          return Boolean(resolveImageSrc(fileNode));
+        }
+        if (nameLower.endsWith('.ipynb')) {
+          return Boolean(parseNotebookSafely(raw));
+        }
+        if (nameLower.endsWith('.json')) {
+          try {
+            JSON.parse(raw);
+            return true;
+          } catch (_) {
+            return false;
+          }
+        }
+        if (nameLower.endsWith('.html') || nameLower.endsWith('.htm')) {
+          return raw.trim().length > 0;
+        }
+        if (nameLower.endsWith('.md')) {
+          return raw.trim().length > 0;
+        }
+        if (
+          nameLower.endsWith('.py') ||
+          nameLower.endsWith('.js') ||
+          nameLower.endsWith('.ts') ||
+          nameLower.endsWith('.css') ||
+          nameLower.endsWith('.sql') ||
+          nameLower.endsWith('.csv') ||
+          nameLower === 'dockerfile' ||
+          nameLower.endsWith('.dockerfile')
+        ) {
+          return raw.trim().length > 0;
+        }
+        return false;
+      }
+
+      function getEffectiveViewModeForFile(fileNode) {
+        if (!fileNode) return 'code';
+        const explicitChoice = explicitFileTabChoiceById[fileNode.id];
+        if (explicitChoice === 'txt') {
+          return 'code';
+        }
+        if (explicitChoice === 'format') {
+          return isFormatDirectlyReadable(fileNode) ? 'preview' : 'code';
+        }
+        // Standardmäßig priorisiert: lesbares Format zuerst, sonst sekundär TXT
+        return isFormatDirectlyReadable(fileNode) ? 'preview' : 'code';
+      }
+
+      function syncFileTabButtonsUi(fileNode = null) {
+        const activeFile = fileNode || state.projectNodes.find((n) => n.id === state.selectedNodeId && n.type === 'file') || null;
+        const formatCode = getFileFormatCode(activeFile ? activeFile.name : 'analysis.ipynb');
+        const readable = isFormatDirectlyReadable(activeFile);
+
+        const effectiveMode = getEffectiveViewModeForFile(activeFile);
+        state.fileEditorTabMode = effectiveMode;
+
+        const txtBtn = document.getElementById('btn-tab-txt-code');
+        const nbBtn = document.getElementById('btn-tab-notebook-preview');
+        const formatLabelEl = document.getElementById('btn-tab-format-label');
+        const hintEl = document.getElementById('file-view-mode-hint');
+        const boxEl = document.getElementById('file-safe-structure-box');
+        const editorEl = document.getElementById('file-editor-textarea');
+
+        const isPreview = effectiveMode === 'preview';
+        if (txtBtn) {
+          txtBtn.classList.toggle('is-active', !isPreview);
+          txtBtn.setAttribute('aria-selected', String(!isPreview));
+          txtBtn.textContent = 'TXT';
+          txtBtn.title = 'Sekundäre Text-Ansicht (TXT)';
+        }
+        if (nbBtn) {
+          nbBtn.classList.toggle('is-active', isPreview);
+          nbBtn.setAttribute('aria-selected', String(isPreview));
+          nbBtn.title = readable
+            ? `Primäre Format-Ansicht (${formatCode})`
+            : `${formatCode} (Fallback auf TXT, da Format nicht direkt lesbar)`;
+        }
+        if (formatLabelEl) {
+          formatLabelEl.textContent = formatCode;
+        }
+        if (hintEl) {
+          if (isPreview) {
+            hintEl.textContent = isImageFileNode(activeFile)
+              ? `${formatCode} · Bild-Vorschau`
+              : `${formatCode} · Primär-Ansicht`;
+          } else {
+            hintEl.textContent = readable
+              ? `TXT · Sekundär`
+              : `TXT · ${formatCode} nicht lesbar`;
+          }
+        }
+        if (boxEl) {
+          boxEl.classList.toggle('hidden', !isPreview);
+        }
+        if (editorEl) {
+          editorEl.classList.toggle('hidden', isPreview);
+        }
+      }
+
+      function setFileEditorTabMode(nextMode) {
+        const selectedFileNode = state.projectNodes.find((n) => n.id === state.selectedNodeId && n.type === 'file') || null;
+        if (selectedFileNode) {
+          if (nextMode === 'code') {
+            explicitFileTabChoiceById[selectedFileNode.id] = 'txt';
+          } else {
+            explicitFileTabChoiceById[selectedFileNode.id] = 'format';
+          }
+        }
+
+        const effectiveMode = getEffectiveViewModeForFile(selectedFileNode);
+        state.fileEditorTabMode = effectiveMode;
+        syncFileTabButtonsUi(selectedFileNode);
+        renderSafeFileStructure(selectedFileNode);
+
+        const editorEl = document.getElementById('file-editor-textarea');
+        if (editorEl && effectiveMode === 'code' && selectedFileNode) {
+          editorEl.value = selectedFileNode.content || '';
+          editorEl.focus();
+        }
+
+        saveState();
+      }
+
+      /* =======================================================================
+         FORMATSPEZIFISCHE IDE-WERKZEUGLEISTE & JUPYTER-ZELLEN-LOGIK
+         ======================================================================= */
+      let pendingFocusNotebookCellIndex = null;
+      let markdownPreviewSet = new Set();
+
+      function parseNotebookSafely(rawContent) {
+        try {
+          const parsed = JSON.parse(String(rawContent || ''));
+          if (parsed && typeof parsed === 'object' && Array.isArray(parsed.cells)) {
+            return parsed;
+          }
+        } catch (_) {
+          // Kein gültiges Notebook-JSON
+        }
+        return null;
+      }
+
+      function normalizeNotebookCells(doc) {
+        if (!doc || !Array.isArray(doc.cells)) return [];
+        return doc.cells.map((cell) => {
+          const safe = cell && typeof cell === 'object' ? { ...cell } : { cell_type: 'code', source: [] };
+          safe.cell_type = safe.cell_type === 'markdown' ? 'markdown' : 'code';
+          if (Array.isArray(safe.source)) {
+            safe.source = safe.source.map((s) => String(s));
+          } else {
+            const text = String(safe.source || '');
+            safe.source = text
+              ? text.split('\n').map((line, idx, arr) => (idx < arr.length - 1 ? `${line}\n` : line))
+              : [];
+          }
+          if (safe.cell_type === 'code' && !Array.isArray(safe.outputs)) {
+            safe.outputs = [];
+          }
+          return safe;
+        });
+      }
+
+      function insertNotebookCellAt(fileNode, insertIndex, cellType = 'code') {
+        if (!fileNode) return;
+        let doc = parseNotebookSafely(fileNode.content);
+        if (!doc) {
+          doc = {
+            nbformat: 4,
+            nbformat_minor: 5,
+            metadata: {},
+            cells: []
+          };
+        }
+        doc.cells = normalizeNotebookCells(doc);
+
+        const isMd = cellType === 'markdown';
+        const newCell = isMd
+          ? {
+              cell_type: 'markdown',
+              metadata: {},
+              source: ['### Neuer Abschnitt\n', 'Beschreibung hier eingeben...']
+            }
+          : {
+              cell_type: 'code',
+              execution_count: null,
+              metadata: {},
+              outputs: [],
+              source: ['# Neue Code-Zelle\n']
+            };
+
+        const boundedIndex = Math.max(0, Math.min(doc.cells.length, Number(insertIndex) || 0));
+        doc.cells.splice(boundedIndex, 0, newCell);
+
+        pendingFocusNotebookCellIndex = boundedIndex;
+        state.fileEditorTabMode = 'preview';
+        syncFileContentAndMeta(fileNode, JSON.stringify(doc, null, 2));
+        syncFileTabButtonsUi(fileNode);
+        renderSafeFileStructure(fileNode);
+        setFeedback(`Neue ${isMd ? 'Markdown' : 'Code'}-Zelle als Zelle ${boundedIndex + 1} eingefügt.`);
+      }
+
+      function moveNotebookCell(fileNode, fromIndex, delta) {
+        const doc = parseNotebookSafely(fileNode?.content);
+        if (!doc) return;
+        doc.cells = normalizeNotebookCells(doc);
+        const toIndex = fromIndex + delta;
+        if (toIndex < 0 || toIndex >= doc.cells.length) return;
+
+        const [moved] = doc.cells.splice(fromIndex, 1);
+        doc.cells.splice(toIndex, 0, moved);
+        pendingFocusNotebookCellIndex = toIndex;
+        syncFileContentAndMeta(fileNode, JSON.stringify(doc, null, 2));
+        renderSafeFileStructure(fileNode);
+      }
+
+      function toggleNotebookCellType(fileNode, cellIndex) {
+        const doc = parseNotebookSafely(fileNode?.content);
+        if (!doc) return;
+        doc.cells = normalizeNotebookCells(doc);
+        const cell = doc.cells[cellIndex];
+        if (!cell) return;
+
+        cell.cell_type = cell.cell_type === 'code' ? 'markdown' : 'code';
+        if (cell.cell_type === 'code' && !Array.isArray(cell.outputs)) {
+          cell.outputs = [];
+        }
+        pendingFocusNotebookCellIndex = cellIndex;
+        syncFileContentAndMeta(fileNode, JSON.stringify(doc, null, 2));
+        renderSafeFileStructure(fileNode);
+      }
+
+      function deleteNotebookCell(fileNode, cellIndex) {
+        const doc = parseNotebookSafely(fileNode?.content);
+        if (!doc) return;
+        doc.cells = normalizeNotebookCells(doc);
+        if (cellIndex < 0 || cellIndex >= doc.cells.length) return;
+
+        doc.cells.splice(cellIndex, 1);
+        syncFileContentAndMeta(fileNode, JSON.stringify(doc, null, 2));
+        renderSafeFileStructure(fileNode);
+        setFeedback(`Zelle ${cellIndex + 1} entfernt.`);
+      }
+
+      function executeNotebookCells(fileNode, singleIndex = null) {
+        const doc = parseNotebookSafely(fileNode?.content);
+        if (!doc) return;
+        doc.cells = normalizeNotebookCells(doc);
+
+        let execCounter = 1;
+        doc.cells.forEach((cell, idx) => {
+          if (cell.cell_type !== 'code') return;
+          if (singleIndex !== null && singleIndex !== idx) return;
+
+          const codeText = (cell.source || []).join('').trim();
+          const lines = codeText.split(/\r?\n/).filter((l) => l.trim() && !l.trim().startsWith('#'));
+          const lastLine = lines.length ? lines[lines.length - 1] : 'OK';
+          cell.execution_count = execCounter;
+          cell.outputs = [
+            {
+              output_type: 'stream',
+              name: 'stdout',
+              text: [`Out [${execCounter}]: Ausgeführt (${lines.length} Zeile(n)) -> ${lastLine.slice(0, 72)}`]
+            }
+          ];
+          execCounter += 1;
+        });
+
+        syncFileContentAndMeta(fileNode, JSON.stringify(doc, null, 2));
+        renderSafeFileStructure(fileNode);
+        setFeedback(singleIndex !== null ? `Zelle ${singleIndex + 1} ausgeführt.` : 'Alle Code-Zellen ausgeführt.');
+      }
+
+      function clearNotebookOutputs(fileNode) {
+        const doc = parseNotebookSafely(fileNode?.content);
+        if (!doc) return;
+        doc.cells = normalizeNotebookCells(doc);
+        doc.cells.forEach((cell) => {
+          if (cell.cell_type === 'code') {
+            cell.outputs = [];
+            cell.execution_count = null;
+          }
+        });
+        syncFileContentAndMeta(fileNode, JSON.stringify(doc, null, 2));
+        renderSafeFileStructure(fileNode);
+        setFeedback('Alle Notebook-Ausgaben geleert.');
+      }
+
+      function insertSnippetIntoFile(fileNode, snippet) {
+        if (!fileNode) return;
+        const mainEditor = document.getElementById('file-editor-textarea');
+        const current = String(fileNode.content || '');
+
+        if (state.fileEditorTabMode === 'code' && mainEditor && !mainEditor.classList.contains('hidden')) {
+          const start = typeof mainEditor.selectionStart === 'number' ? mainEditor.selectionStart : current.length;
+          const end = typeof mainEditor.selectionEnd === 'number' ? mainEditor.selectionEnd : current.length;
+          const next = current.slice(0, start) + snippet + current.slice(end);
+          mainEditor.value = next;
+          const pos = start + snippet.length;
+          mainEditor.setSelectionRange(pos, pos);
+          mainEditor.focus();
+          syncFileContentAndMeta(fileNode, next, { syncMainTextarea: false });
+          return;
+        }
+
+        const sep = current && !current.endsWith('\n') ? '\n' : '';
+        const next = `${current}${sep}${snippet}`;
+        syncFileContentAndMeta(fileNode, next);
+        renderSafeFileStructure(fileNode);
+      }
+
+      function getFormatToolsForFile(fileNode) {
+        if (!fileNode) return [];
+        const nameLower = String(fileNode.name || '').toLowerCase();
+
+        if (isImageFileNode(fileNode)) {
+          return [
+            {
+              label: `🖼 ${getFileFormatCode(fileNode.name)} Ansicht`,
+              primary: true,
+              title: 'Bildformat-Vorschau anzeigen',
+              action: () => setFileEditorTabMode('preview')
+            },
+            {
+              label: '👁 Im Viewer',
+              primary: true,
+              title: 'Bild im Ergebnis-Viewer öffnen',
+              action: () => {
+                const src = resolveImageSrc(fileNode);
+                const stage = document.getElementById('result-viewer-stage');
+                if (stage && src) {
+                  stage.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px;"><div style="font-size:11px;opacity:0.8;">${escapeHtml(fileNode.name)}</div><img src="${src.replace(/"/g, '&quot;')}" alt="${escapeHtml(fileNode.name)}" style="max-width:100%;max-height:65vh;border-radius:8px;object-fit:contain;" /></div>`;
+                }
+                state.activeRightView = 'viewer';
+                renderRightPanel();
+                saveState();
+              }
+            },
+            {
+              label: 'TXT Quelle',
+              title: 'Sekundäre Text-/URI-Ansicht öffnen',
+              action: () => setFileEditorTabMode('code')
+            }
+          ];
+        }
+
+        if (nameLower.endsWith('.ipynb')) {
+          return [
+            {
+              label: '+ Code',
+              primary: true,
+              title: 'Neue Code-Zelle am Ende hinzufügen',
+              action: () => {
+                const doc = parseNotebookSafely(fileNode.content);
+                const len = doc && Array.isArray(doc.cells) ? doc.cells.length : 0;
+                insertNotebookCellAt(fileNode, len, 'code');
+              }
+            },
+            {
+              label: '+ Markdown',
+              primary: true,
+              title: 'Neue Markdown-Zelle am Ende hinzufügen',
+              action: () => {
+                const doc = parseNotebookSafely(fileNode.content);
+                const len = doc && Array.isArray(doc.cells) ? doc.cells.length : 0;
+                insertNotebookCellAt(fileNode, len, 'markdown');
+              }
+            },
+            {
+              label: '▶ Alle',
+              title: 'Alle Code-Zellen ausführen',
+              action: () => executeNotebookCells(fileNode, null)
+            },
+            {
+              label: '🧹 Outputs',
+              title: 'Alle Ausgaben zurücksetzen',
+              action: () => clearNotebookOutputs(fileNode)
+            }
+          ];
+        }
+
+        if (nameLower.endsWith('.py')) {
+          return [
+            { label: '+ Import', primary: true, action: () => insertSnippetIntoFile(fileNode, 'import os\n') },
+            { label: '+ def Funktion', primary: true, action: () => insertSnippetIntoFile(fileNode, '\ndef neue_funktion(param: str) -> str:\n    """Beschreibung."""\n    return param\n') },
+            { label: '+ class Klasse', action: () => insertSnippetIntoFile(fileNode, '\nclass NeueKlasse:\n    def __init__(self) -> None:\n        pass\n') },
+            { label: '+ Main', action: () => insertSnippetIntoFile(fileNode, '\nif __name__ == "__main__":\n    main()\n') }
+          ];
+        }
+
+        if (nameLower.endsWith('.md') || nameLower.endsWith('.txt')) {
+          return [
+            { label: 'H1', primary: true, action: () => insertSnippetIntoFile(fileNode, '\n# Überschrift 1\n') },
+            { label: 'H2', primary: true, action: () => insertSnippetIntoFile(fileNode, '\n## Abschnitt\n') },
+            { label: '☑ Checkliste', action: () => insertSnippetIntoFile(fileNode, '\n- [ ] Aufgabe 1\n- [ ] Aufgabe 2\n') },
+            { label: '</> Code', action: () => insertSnippetIntoFile(fileNode, '\n```python\nprint("Hallo")\n```\n') }
+          ];
+        }
+
+        if (nameLower.endsWith('.html') || nameLower.endsWith('.htm')) {
+          return [
+            { label: '+ Sektion', primary: true, action: () => insertSnippetIntoFile(fileNode, '\n<section style="padding:12px;">\n  <h2>Neue Sektion</h2>\n  <p>Inhalt</p>\n</section>\n') },
+            { label: '+ Button', action: () => insertSnippetIntoFile(fileNode, '\n<button type="button">Aktion</button>\n') },
+            {
+              label: '👁 Live-Viewer',
+              primary: true,
+              action: () => {
+                const stage = document.getElementById('result-viewer-stage');
+                if (stage) stage.innerHTML = fileNode.content || '';
+                state.activeRightView = 'viewer';
+                renderRightPanel();
+                saveState();
+              }
+            }
+          ];
+        }
+
+        if (nameLower.endsWith('.json')) {
+          return [
+            { label: '+ Key/Value', primary: true, action: () => insertSnippetIntoFile(fileNode, ',\n  "neuer_schluessel": "wert"') },
+            {
+              label: '{ } Formatieren',
+              primary: true,
+              action: () => {
+                try {
+                  const formatted = JSON.stringify(JSON.parse(fileNode.content || '{}'), null, 2);
+                  syncFileContentAndMeta(fileNode, formatted);
+                  renderSafeFileStructure(fileNode);
+                  setFeedback('JSON sauber formatiert.');
+                } catch (_) {
+                  setFeedback('JSON enthält noch Syntaxfehler.');
+                }
+              }
+            },
+            {
+              label: '✓ Prüfen',
+              action: () => {
+                try {
+                  JSON.parse(fileNode.content || '{}');
+                  setFeedback('JSON ist gültig.');
+                } catch (err) {
+                  setFeedback(`JSON-Fehler: ${err.message}`);
+                }
+              }
+            }
+          ];
+        }
+
+        if (nameLower === 'dockerfile' || nameLower.endsWith('.dockerfile')) {
+          return [
+            { label: '+ RUN', primary: true, action: () => insertSnippetIntoFile(fileNode, '\nRUN apt-get update && apt-get install -y curl\n') },
+            { label: '+ COPY', action: () => insertSnippetIntoFile(fileNode, '\nCOPY . /app\n') },
+            { label: '+ ENV', action: () => insertSnippetIntoFile(fileNode, '\nENV APP_ENV=production\n') }
+          ];
+        }
+
+        if (nameLower.endsWith('.sql')) {
+          return [
+            { label: '+ SELECT', primary: true, action: () => insertSnippetIntoFile(fileNode, '\nSELECT * FROM tabelle WHERE aktiv = 1;\n') },
+            { label: '+ CREATE TABLE', action: () => insertSnippetIntoFile(fileNode, '\nCREATE TABLE eintraege (\n  id INTEGER PRIMARY KEY,\n  titel TEXT NOT NULL\n);\n') }
+          ];
+        }
+
+        return [
+          { label: '+ Zeile', primary: true, action: () => insertSnippetIntoFile(fileNode, '\n') },
+          { label: '+ Kommentar', action: () => insertSnippetIntoFile(fileNode, '\n# Kommentar\n') }
+        ];
+      }
+
+      function renderFormatToolbar(fileNode) {
+        const bar = document.getElementById('format-toolbar-bar');
+        if (!bar) return;
+
+        bar.innerHTML = '';
+        if (!fileNode) {
+          bar.classList.add('hidden');
+          return;
+        }
+
+        const tools = getFormatToolsForFile(fileNode);
+        if (!tools.length) {
+          bar.classList.add('hidden');
+          return;
+        }
+
+        bar.classList.remove('hidden');
+        tools.forEach((tool) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `format-tool-btn mono-font ${tool.primary ? 'is-primary' : ''}`;
+          btn.textContent = tool.label;
+          if (tool.title) btn.title = tool.title;
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            tool.action();
+          });
+          bar.appendChild(btn);
+        });
+      }
+
+      function createCellInsertDivider(fileNode, insertIndex) {
+        const divider = document.createElement('div');
+        divider.className = 'cell-insert-divider shrink-0';
+
+        const addCodeBtn = document.createElement('button');
+        addCodeBtn.type = 'button';
+        addCodeBtn.className = 'cell-insert-btn mono-font';
+        addCodeBtn.textContent = '+ Code';
+        addCodeBtn.title = `Code-Zelle an Position ${insertIndex + 1} einfügen`;
+        addCodeBtn.addEventListener('click', () => insertNotebookCellAt(fileNode, insertIndex, 'code'));
+
+        const addMdBtn = document.createElement('button');
+        addMdBtn.type = 'button';
+        addMdBtn.className = 'cell-insert-btn mono-font';
+        addMdBtn.textContent = '+ Markdown';
+        addMdBtn.title = `Markdown-Zelle an Position ${insertIndex + 1} einfügen`;
+        addMdBtn.addEventListener('click', () => insertNotebookCellAt(fileNode, insertIndex, 'markdown'));
+
+        divider.appendChild(addCodeBtn);
+        divider.appendChild(addMdBtn);
+        return divider;
+      }
+
+      function renderSafeFileStructure(fileNode) {
+        const boxEl = document.getElementById('file-safe-structure-box');
+        const badgeEl = document.getElementById('active-file-badge');
+        if (!boxEl || !badgeEl) return;
+
+        const isPreviewTab = state.fileEditorTabMode === 'preview';
+        boxEl.innerHTML = '';
+
+        if (!fileNode) {
+          badgeEl.textContent = 'LEER';
+          if (isPreviewTab) {
+            const emptyMsg = document.createElement('div');
+            emptyMsg.className = 'mono-font text-[10px] text-slate-400';
+            emptyMsg.textContent = 'Keine Datei ausgewählt.';
+            boxEl.appendChild(emptyMsg);
+          }
+          return;
+        }
+
+        const formatCode = getFileFormatCode(fileNode.name);
+        const nameLower = String(fileNode.name || '').toLowerCase();
+        const rawContent = String(fileNode.content || '');
+        const hasTripleQuotes = rawContent.includes('"""') || rawContent.includes("'''");
+        const isNotebook = nameLower.endsWith('.ipynb');
+        const isImage = isImageFileNode(fileNode);
+
+        if (isImage) {
+          badgeEl.textContent = formatCode;
+        } else if (isNotebook) {
+          badgeEl.textContent = 'IPYNB';
+        } else if (hasTripleQuotes) {
+          badgeEl.textContent = `${formatCode} · SAFE`;
+        } else {
+          badgeEl.textContent = formatCode;
+        }
+
+        if (!isPreviewTab) {
+          return;
+        }
+
+        if (isImage) {
+          const imgSrc = resolveImageSrc(fileNode);
+          const header = document.createElement('div');
+          header.className = 'mono-font text-[10px] font-semibold text-sky-300 shrink-0 flex items-center justify-between gap-2';
+          header.innerHTML = `<span>${formatCode} · Bildformat</span><span class="text-[9px] text-slate-400 truncate">${escapeHtml(fileNode.name)}</span>`;
+          boxEl.appendChild(header);
+
+          const frame = document.createElement('div');
+          frame.className = 'flex-1 min-h-[120px] rounded-lg p-2 flex flex-col items-center justify-center gap-2 overflow-auto';
+          frame.style.background = 'rgba(2, 6, 23, 0.78)';
+          frame.style.border = '1px solid rgba(56, 189, 248, 0.35)';
+
+          if (imgSrc) {
+            const imgEl = document.createElement('img');
+            imgEl.src = imgSrc;
+            imgEl.alt = fileNode.name;
+            imgEl.style.maxWidth = '100%';
+            imgEl.style.maxHeight = '100%';
+            imgEl.style.objectFit = 'contain';
+            imgEl.style.borderRadius = '0.5rem';
+
+            const metaCaption = document.createElement('div');
+            metaCaption.className = 'mono-font text-[9px] text-slate-400';
+            metaCaption.textContent = `${formatCode} · ${formatByteSize(rawContent)}`;
+
+            imgEl.addEventListener('error', () => {
+              explicitFileTabChoiceById[fileNode.id] = 'txt';
+              syncFileTabButtonsUi(fileNode);
+              renderSafeFileStructure(fileNode);
+              setFeedback(`${formatCode} nicht lesbar — automatisch auf TXT gewechselt.`);
+            });
+
+            frame.appendChild(imgEl);
+            frame.appendChild(metaCaption);
+          } else {
+            const fallbackNote = document.createElement('div');
+            fallbackNote.className = 'mono-font text-[10px] text-amber-300 text-center';
+            fallbackNote.textContent = `${formatCode}-Vorschau nicht darstellbar · wechsle zu TXT`;
+            frame.appendChild(fallbackNote);
+          }
+
+          boxEl.appendChild(frame);
+          return;
+        }
+
+        if (isNotebook) {
+          const parsedNb = parseNotebookSafely(rawContent);
+
+          if (parsedNb) {
+            const cells = normalizeNotebookCells(parsedNb);
+            const summary = document.createElement('div');
+            summary.className = 'mono-font text-[10px] font-semibold text-sky-300 shrink-0 flex items-center justify-between';
+            summary.innerHTML = `<span>${formatCode} · ${cells.length} Zelle(n)</span><span class="text-[9px] text-slate-400">+ Code / + Markdown dazwischen einfügbar</span>`;
+            boxEl.appendChild(summary);
+
+            // Einfüge-Leiste ganz oben (Position 0)
+            boxEl.appendChild(createCellInsertDivider(fileNode, 0));
+
+            cells.forEach((safeCell, idx) => {
+              const cellType = safeCell.cell_type;
+              const srcText = (safeCell.source || []).join('');
+              const mdPreviewKey = `${fileNode.id}:${idx}`;
+              const isMdRendered = cellType === 'markdown' && markdownPreviewSet.has(mdPreviewKey);
+
+              const card = document.createElement('div');
+              card.className = 'p-2 rounded-lg flex flex-col gap-1.5 shrink-0';
+              card.style.background = cellType === 'markdown'
+                ? 'rgba(30, 41, 59, 0.72)'
+                : 'rgba(15, 23, 42, 0.94)';
+              card.style.border = cellType === 'markdown'
+                ? '1px solid rgba(167, 139, 250, 0.35)'
+                : '1px solid rgba(56, 189, 248, 0.32)';
+
+              const headerRow = document.createElement('div');
+              headerRow.className = 'flex items-center justify-between gap-1 flex-wrap';
+
+              const metaLine = document.createElement('span');
+              metaLine.className = `mono-font text-[9px] font-bold ${cellType === 'markdown' ? 'text-violet-300' : 'text-amber-300'}`;
+              const execTag = cellType === 'code'
+                ? ` [${safeCell.execution_count !== null && safeCell.execution_count !== undefined ? safeCell.execution_count : ' '}]`
+                : '';
+              metaLine.textContent = `Zelle ${idx + 1} · ${cellType === 'markdown' ? 'Markdown' : 'Code'}${execTag}`;
+
+              const ctrlGroup = document.createElement('div');
+              ctrlGroup.className = 'flex items-center gap-1';
+
+              if (cellType === 'code') {
+                const runBtn = document.createElement('button');
+                runBtn.type = 'button';
+                runBtn.className = 'cell-mini-ctrl mono-font';
+                runBtn.textContent = '▶';
+                runBtn.title = `Zelle ${idx + 1} ausführen`;
+                runBtn.addEventListener('click', () => executeNotebookCells(fileNode, idx));
+                ctrlGroup.appendChild(runBtn);
+              } else {
+                const mdViewBtn = document.createElement('button');
+                mdViewBtn.type = 'button';
+                mdViewBtn.className = 'cell-mini-ctrl mono-font';
+                mdViewBtn.textContent = isMdRendered ? '✎ Edit' : '👁 Ansicht';
+                mdViewBtn.title = 'Zwischen Markdown-Editor und Leseansicht wechseln';
+                mdViewBtn.addEventListener('click', () => {
+                  if (markdownPreviewSet.has(mdPreviewKey)) {
+                    markdownPreviewSet.delete(mdPreviewKey);
+                  } else {
+                    markdownPreviewSet.add(mdPreviewKey);
+                  }
+                  renderSafeFileStructure(fileNode);
+                });
+                ctrlGroup.appendChild(mdViewBtn);
+              }
+
+              const switchTypeBtn = document.createElement('button');
+              switchTypeBtn.type = 'button';
+              switchTypeBtn.className = 'cell-mini-ctrl mono-font';
+              switchTypeBtn.textContent = cellType === 'code' ? '⇄ MD' : '⇄ Code';
+              switchTypeBtn.title = 'Zellentyp umschalten (Code ⇄ Markdown)';
+              switchTypeBtn.addEventListener('click', () => toggleNotebookCellType(fileNode, idx));
+              ctrlGroup.appendChild(switchTypeBtn);
+
+              if (idx > 0) {
+                const upBtn = document.createElement('button');
+                upBtn.type = 'button';
+                upBtn.className = 'cell-mini-ctrl mono-font';
+                upBtn.textContent = '↑';
+                upBtn.title = 'Zelle nach oben schieben';
+                upBtn.addEventListener('click', () => moveNotebookCell(fileNode, idx, -1));
+                ctrlGroup.appendChild(upBtn);
+              }
+
+              if (idx < cells.length - 1) {
+                const downBtn = document.createElement('button');
+                downBtn.type = 'button';
+                downBtn.className = 'cell-mini-ctrl mono-font';
+                downBtn.textContent = '↓';
+                downBtn.title = 'Zelle nach unten schieben';
+                downBtn.addEventListener('click', () => moveNotebookCell(fileNode, idx, 1));
+                ctrlGroup.appendChild(downBtn);
+              }
+
+              const delBtn = document.createElement('button');
+              delBtn.type = 'button';
+              delBtn.className = 'cell-mini-ctrl is-trash mono-font';
+              delBtn.innerHTML = '🗑️';
+              delBtn.style.fontSize = '0.62rem';
+              delBtn.style.padding = '0.06rem 0.28rem';
+              delBtn.title = `Zelle ${idx + 1} löschen`;
+              delBtn.setAttribute('aria-label', `Zelle ${idx + 1} löschen`);
+              delBtn.addEventListener('click', () => deleteNotebookCell(fileNode, idx));
+              ctrlGroup.appendChild(delBtn);
+
+              headerRow.appendChild(metaLine);
+              headerRow.appendChild(ctrlGroup);
+              card.appendChild(headerRow);
+
+              if (isMdRendered) {
+                const renderedBox = document.createElement('div');
+                renderedBox.className = 'rounded p-2 text-xs text-slate-100 leading-relaxed whitespace-pre-wrap';
+                renderedBox.style.background = 'rgba(2, 6, 23, 0.55)';
+                renderedBox.textContent = neutralizeTripleQuotesForSafeBox(srcText) || '(Leere Markdown-Zelle)';
+                renderedBox.addEventListener('dblclick', () => {
+                  markdownPreviewSet.delete(mdPreviewKey);
+                  renderSafeFileStructure(fileNode);
+                });
+                card.appendChild(renderedBox);
+              } else {
+                const cellEditor = document.createElement('textarea');
+                cellEditor.rows = Math.max(2, Math.min(10, srcText.split(/\r?\n/).length));
+                cellEditor.spellcheck = false;
+                cellEditor.ariaLabel = `Notebook Zelle ${idx + 1} bearbeiten`;
+                cellEditor.className = 'mono-font custom-scroll w-full rounded p-1.5 text-[10px] text-slate-100 leading-relaxed resize-y focus:outline-none';
+                cellEditor.style.background = 'rgba(2, 6, 23, 0.78)';
+                cellEditor.style.border = '1px solid rgba(56, 189, 248, 0.3)';
+                cellEditor.value = neutralizeTripleQuotesForSafeBox(srcText);
+
+                cellEditor.addEventListener('input', () => {
+                  const currentDoc = parseNotebookSafely(fileNode.content);
+                  if (!currentDoc || !Array.isArray(currentDoc.cells) || !currentDoc.cells[idx]) return;
+                  const restoredCellText = restoreTripleQuotesFromSafeBox(cellEditor.value);
+                  currentDoc.cells[idx].source = restoredCellText.split('\n').map((line, lineIdx, arr) =>
+                    lineIdx < arr.length - 1 ? `${line}\n` : line
+                  );
+                  syncFileContentAndMeta(fileNode, JSON.stringify(currentDoc, null, 2));
+                });
+
+                card.appendChild(cellEditor);
+
+                if (pendingFocusNotebookCellIndex === idx) {
+                  pendingFocusNotebookCellIndex = null;
+                  requestAnimationFrame(() => {
+                    cellEditor.focus();
+                    cellEditor.setSelectionRange(cellEditor.value.length, cellEditor.value.length);
+                  });
+                }
+              }
+
+              // Outputs unter Code-Zellen anzeigen
+              if (cellType === 'code' && Array.isArray(safeCell.outputs) && safeCell.outputs.length > 0) {
+                const outPre = document.createElement('pre');
+                outPre.className = 'mono-font text-[10px] text-emerald-300 rounded px-2 py-1 m-0 whitespace-pre-wrap break-words';
+                outPre.style.background = 'rgba(6, 78, 59, 0.25)';
+                outPre.style.border = '1px solid rgba(16, 185, 129, 0.35)';
+                const outLines = safeCell.outputs.map((o) =>
+                  Array.isArray(o.text) ? o.text.join('') : String(o.text || JSON.stringify(o))
+                );
+                outPre.textContent = neutralizeTripleQuotesForSafeBox(outLines.join('\n'));
+                card.appendChild(outPre);
+              }
+
+              boxEl.appendChild(card);
+
+              // Zwischen-Einfüge-Leiste unter jeder Zelle (schiebt nachfolgende Zellen automatisch nach unten)
+              boxEl.appendChild(createCellInsertDivider(fileNode, idx + 1));
+            });
+            return;
+          }
+        }
+
+        // Einheitlicher, gekapselter Container mit direkter Bearbeitung für alle Dateiformate
+        const header = document.createElement('div');
+        header.className = 'mono-font text-[10px] font-semibold text-sky-300 shrink-0';
+        header.textContent = `${formatCode}-Container (direkt bearbeitbar · """ / \'\'\' gekapselt) · ${fileNode.name}`;
+        boxEl.appendChild(header);
+
+        const editableContainer = document.createElement('textarea');
+        editableContainer.spellcheck = false;
+        editableContainer.ariaLabel = `${formatCode}-Container für ${fileNode.name} bearbeiten`;
+        editableContainer.className = 'mono-font custom-scroll w-full flex-1 min-h-[120px] rounded-lg p-2 text-[11px] text-slate-100 leading-relaxed resize-none focus:outline-none';
+        editableContainer.style.background = 'rgba(2, 6, 23, 0.78)';
+        editableContainer.style.border = '1px solid rgba(56, 189, 248, 0.35)';
+        editableContainer.value = neutralizeTripleQuotesForSafeBox(rawContent);
+
+        editableContainer.addEventListener('input', () => {
+          const restored = restoreTripleQuotesFromSafeBox(editableContainer.value);
+          syncFileContentAndMeta(fileNode, restored);
+        });
+
+        boxEl.appendChild(editableContainer);
+      }
+
+      function sanitizeSegmentName(raw) {
+        return String(raw || '')
+          .trim()
+          .replace(/[\\/]+/g, '_')
+          .replace(/^\.+$/, '');
+      }
+
+      function isDescendantFolder(candidateParentId, folderId) {
+        let cur = candidateParentId;
+        const guard = new Set();
+        while (cur) {
+          if (cur === folderId) return true;
+          if (guard.has(cur)) return true;
+          guard.add(cur);
+          const node = state.projectNodes.find((n) => n.id === cur);
+          cur = node ? node.parentId : null;
+        }
+        return false;
+      }
+
+      function getNodeFullPath(nodeId) {
+        const parts = [];
+        let cur = nodeId;
+        const guard = new Set();
+        while (cur) {
+          if (guard.has(cur)) break;
+          guard.add(cur);
+          const node = state.projectNodes.find((n) => n.id === cur);
+          if (!node) break;
+          parts.unshift(node.name);
+          cur = node.parentId;
+        }
+        return `/workspace/${state.projectRootName}${parts.length ? '/' + parts.join('/') : ''}`;
+      }
+
+      function openRootFolderRename() {
+        const labelBtn = document.getElementById('btn-root-folder-label');
+        const inputEl = document.getElementById('input-root-folder-name');
+        if (!labelBtn || !inputEl) return;
+        labelBtn.classList.add('hidden');
+        inputEl.classList.remove('hidden');
+        inputEl.value = state.projectRootName;
+        inputEl.focus();
+        inputEl.select();
+      }
+
+      function commitRootFolderRename(save = true) {
+        const labelBtn = document.getElementById('btn-root-folder-label');
+        const inputEl = document.getElementById('input-root-folder-name');
+        if (!labelBtn || !inputEl) return;
+
+        if (save) {
+          const cleaned = sanitizeSegmentName(inputEl.value);
+          if (cleaned && cleaned !== state.projectRootName) {
+            state.projectRootName = cleaned;
+            setFeedback(`Hauptordner umbenannt in: ${cleaned}`);
+            logAudit(`Hauptordner umbenannt: /workspace/${cleaned}`);
+            saveState();
+          }
+        }
+        inputEl.classList.add('hidden');
+        labelBtn.classList.remove('hidden');
+        renderProjectFiles();
+      }
+
+      function openExplorerInlinePrompt(mode, nodeId = null) {
+        explorerInlineState = { mode, nodeId };
+        const bar = document.getElementById('explorer-inline-bar');
+        const badge = document.getElementById('explorer-inline-badge');
+        const input = document.getElementById('explorer-inline-input');
+        const select = document.getElementById('explorer-inline-select');
+        if (!bar || !badge || !input || !select) return;
+
+        bar.classList.remove('hidden');
+        input.classList.add('hidden');
+        select.classList.add('hidden');
+
+        if (mode === 'new-file') {
+          const targetFolder = state.activeTargetFolderId
+            ? state.projectNodes.find((n) => n.id === state.activeTargetFolderId && n.type === 'folder')
+            : null;
+          badge.textContent = targetFolder ? `+📄 ${targetFolder.name}/` : `+📄 ${state.projectRootName}/`;
+          input.placeholder = 'Dateiname (z.B. app.py, index.html)...';
+          input.value = '';
+          input.classList.remove('hidden');
+          input.focus();
+        } else if (mode === 'new-folder') {
+          const targetFolder = state.activeTargetFolderId
+            ? state.projectNodes.find((n) => n.id === state.activeTargetFolderId && n.type === 'folder')
+            : null;
+          badge.textContent = targetFolder ? `+📁 ${targetFolder.name}/` : `+📁 ${state.projectRootName}/`;
+          input.placeholder = 'Ordnername (z.B. utils, tests)...';
+          input.value = '';
+          input.classList.remove('hidden');
+          input.focus();
+        } else if (mode === 'rename') {
+          const node = state.projectNodes.find((n) => n.id === nodeId);
+          if (!node) {
+            closeExplorerInlinePrompt();
+            return;
+          }
+          badge.textContent = 'UMBENENNEN';
+          input.placeholder = 'Neuer Name...';
+          input.value = node.name;
+          input.classList.remove('hidden');
+          input.focus();
+          input.select();
+        } else if (mode === 'move') {
+          const node = state.projectNodes.find((n) => n.id === nodeId);
+          if (!node) {
+            closeExplorerInlinePrompt();
+            return;
+          }
+          badge.textContent = 'VERSCHIEBEN';
+          select.innerHTML = '';
+          const rootOpt = document.createElement('option');
+          rootOpt.value = '';
+          rootOpt.textContent = `📂 /${state.projectRootName} (Hauptordner)`;
+          select.appendChild(rootOpt);
+
+          state.projectNodes
+            .filter((n) => n.type === 'folder' && n.id !== node.id && !(node.type === 'folder' && isDescendantFolder(n.id, node.id)))
+            .sort((a, b) => a.name.localeCompare(b.name, 'de', { sensitivity: 'base' }))
+            .forEach((folder) => {
+              const opt = document.createElement('option');
+              opt.value = folder.id;
+              opt.textContent = `📁 ${getNodeFullPath(folder.id).replace(`/workspace/${state.projectRootName}`, '')}`;
+              select.appendChild(opt);
+            });
+
+          select.value = node.parentId || '';
+          select.classList.remove('hidden');
+          select.focus();
+        }
+      }
+
+      function closeExplorerInlinePrompt() {
+        explorerInlineState = null;
+        const bar = document.getElementById('explorer-inline-bar');
+        if (bar) bar.classList.add('hidden');
+      }
+
+      function commitExplorerInlinePrompt() {
+        if (!explorerInlineState) return;
+        const { mode, nodeId } = explorerInlineState;
+        const input = document.getElementById('explorer-inline-input');
+        const select = document.getElementById('explorer-inline-select');
+
+        if (mode === 'new-file') {
+          const cleanName = sanitizeSegmentName(input.value);
+          if (!cleanName) return;
+          const parentId = state.activeTargetFolderId && state.projectNodes.some((n) => n.id === state.activeTargetFolderId && n.type === 'folder')
+            ? state.activeTargetFolderId
+            : null;
+          if (parentId) {
+            const pFolder = state.projectNodes.find((n) => n.id === parentId);
+            if (pFolder) pFolder.expanded = true;
+          }
+          const newId = 'file-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5);
+          state.projectNodes.push({
+            id: newId,
+            type: 'file',
+            name: cleanName,
+            parentId,
+            content: getDefaultContentForFile(cleanName)
+          });
+          state.selectedNodeId = newId;
+          logAudit(`Neue Datei erstellt: ${cleanName}`);
+          setFeedback(`Datei erstellt: ${cleanName}`);
+        } else if (mode === 'new-folder') {
+          const cleanName = sanitizeSegmentName(input.value);
+          if (!cleanName) return;
+          const parentId = state.activeTargetFolderId && state.projectNodes.some((n) => n.id === state.activeTargetFolderId && n.type === 'folder')
+            ? state.activeTargetFolderId
+            : null;
+          if (parentId) {
+            const pFolder = state.projectNodes.find((n) => n.id === parentId);
+            if (pFolder) pFolder.expanded = true;
+          }
+          const newId = 'dir-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5);
+          state.projectNodes.push({
+            id: newId,
+            type: 'folder',
+            name: cleanName,
+            parentId,
+            expanded: true
+          });
+          state.activeTargetFolderId = newId;
+          logAudit(`Neuer Ordner erstellt: ${cleanName}`);
+          setFeedback(`Ordner erstellt: ${cleanName}`);
+        } else if (mode === 'rename') {
+          const cleanName = sanitizeSegmentName(input.value);
+          const node = state.projectNodes.find((n) => n.id === nodeId);
+          if (cleanName && node) {
+            const oldName = node.name;
+            node.name = cleanName;
+            logAudit(`Umbenannt: ${oldName} → ${cleanName}`);
+            setFeedback(`Umbenannt: ${oldName} → ${cleanName}`);
+          }
+        } else if (mode === 'move') {
+          const node = state.projectNodes.find((n) => n.id === nodeId);
+          const targetParentId = select.value || null;
+          if (node) {
+            moveProjectNode(node.id, targetParentId);
+          }
+        }
+
+        closeExplorerInlinePrompt();
+        renderProjectFiles();
+        saveState();
+      }
+
+      function moveProjectNode(nodeId, targetFolderId) {
+        const node = state.projectNodes.find((n) => n.id === nodeId);
+        if (!node) return;
+        const destId = targetFolderId || null;
+        if (destId === node.id) return;
+        if (node.type === 'folder' && destId && isDescendantFolder(destId, node.id)) {
+          setFeedback('Ordner kann nicht in eigenen Unterordner verschoben werden.');
+          return;
+        }
+        node.parentId = destId;
+        if (destId) {
+          const destFolder = state.projectNodes.find((n) => n.id === destId);
+          if (destFolder) destFolder.expanded = true;
+        }
+        const destLabel = destId
+          ? (state.projectNodes.find((n) => n.id === destId)?.name || state.projectRootName)
+          : state.projectRootName;
+        logAudit(`Verschoben: ${node.name} → ${destLabel}/`);
+        setFeedback(`Einsortiert in: ${destLabel}/`);
+        renderProjectFiles();
+        saveState();
+      }
+
+      function deleteProjectNode(nodeId) {
+        const node = state.projectNodes.find((n) => n.id === nodeId);
+        if (!node) return;
+
+        const toRemove = new Set([nodeId]);
+        let added = true;
+        while (added) {
+          added = false;
+          state.projectNodes.forEach((n) => {
+            if (n.parentId && toRemove.has(n.parentId) && !toRemove.has(n.id)) {
+              toRemove.add(n.id);
+              added = true;
+            }
+          });
+        }
+
+        state.projectNodes = state.projectNodes.filter((n) => !toRemove.has(n.id));
+        if (toRemove.has(state.selectedNodeId)) {
+          const fallbackFile = state.projectNodes.find((n) => n.type === 'file');
+          state.selectedNodeId = fallbackFile ? fallbackFile.id : null;
+        }
+        if (toRemove.has(state.activeTargetFolderId)) {
+          state.activeTargetFolderId = null;
+        }
+        logAudit(`Gelöscht: ${node.name}`);
+        setFeedback(`Entfernt: ${node.name}`);
+        renderProjectFiles();
+        saveState();
+      }
+
+      function refreshExplorerStructure() {
+        const refreshBtn = document.getElementById('btn-explorer-refresh');
+        if (refreshBtn) {
+          refreshBtn.classList.remove('is-refresh-spinning');
+          void refreshBtn.offsetWidth;
+          refreshBtn.classList.add('is-refresh-spinning');
+        }
+        const validFolderIds = new Set(state.projectNodes.filter((n) => n.type === 'folder').map((n) => n.id));
+        state.projectNodes.forEach((n) => {
+          if (n.parentId && !validFolderIds.has(n.parentId)) {
+            n.parentId = null;
+          }
+        });
+        state.projectNodes.sort((a, b) => {
+          if (a.type !== b.type) return a.type === 'folder' ? -1 : 1;
+          return a.name.localeCompare(b.name, 'de', { sensitivity: 'base' });
+        });
+        renderProjectFiles();
+        saveState();
+        setFeedback(`Explorer aktualisiert (${state.projectNodes.length} Einträge).`);
+      }
+
+      function collapseAllExplorerFolders() {
+        let collapsedCount = 0;
+        state.projectNodes.forEach((n) => {
+          if (n.type === 'folder' && n.expanded) {
+            n.expanded = false;
+            collapsedCount++;
+          }
+        });
+        state.activeTargetFolderId = null;
+        renderProjectFiles();
+        saveState();
+        setFeedback(collapsedCount > 0 ? 'Alle Ordner im Explorer zugeklappt.' : 'Alle Ordner sind bereits zugeklappt.');
+      }
+
       function toggleRightView(viewKey) {
         if (state.activeRightView === viewKey) {
           closeRightView(viewKey);
@@ -1428,7 +3515,7 @@
         const rail = document.getElementById('right-collapsed-rail');
 
         const modes = [
-          { id: 'vscode', icon: '📝', title: 'VS Code', active: state.activeRightView === 'vscode', action: () => toggleRightView('vscode') },
+          { id: 'vscode', icon: '📂', title: 'Code Projekt Ordner', active: state.activeRightView === 'vscode', action: () => toggleRightView('vscode') },
           { id: 'terminal', icon: '💻', title: 'Terminal', active: state.activeRightView === 'terminal', action: () => toggleRightView('terminal') },
           { id: 'viewer', icon: '🌿', title: 'Ergebnis-Viewer', active: state.activeRightView === 'viewer', action: () => toggleRightView('viewer') },
           {
@@ -1493,7 +3580,7 @@
         if (emptyStage) emptyStage.classList.toggle('hidden', Boolean(state.activeRightView));
 
         const labels = {
-          vscode: 'VS Code',
+          vscode: 'Code Projekt Ordner',
           terminal: 'Terminal',
           viewer: 'Viewer',
           jupyter: 'Jupyter',
@@ -1517,53 +3604,229 @@
         const listEl = document.getElementById('project-file-list');
         const nameEl = document.getElementById('active-file-name');
         const sizeEl = document.getElementById('active-file-size');
-        const preEl = document.getElementById('file-preview-content');
-        if (!listEl || !nameEl || !sizeEl || !preEl) return;
+        const editorEl = document.getElementById('file-editor-textarea');
+        const rootBtn = document.getElementById('btn-root-folder-label');
+        const rootPathEl = document.getElementById('workspace-root-path');
+
+        if (rootBtn) rootBtn.textContent = state.projectRootName;
+        if (rootPathEl) {
+          const activePath = state.selectedNodeId
+            ? getNodeFullPath(state.selectedNodeId)
+            : `/workspace/${state.projectRootName}`;
+          rootPathEl.textContent = activePath;
+          rootPathEl.title = activePath;
+        }
+
+        if (!listEl || !nameEl || !sizeEl || !editorEl) return;
 
         listEl.innerHTML = '';
-        Object.keys(state.projectFiles).forEach((fname) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          const selected = fname === state.selectedFile;
-          btn.className = 'mono-font text-left text-[11px] px-2 py-1 rounded truncate cursor-pointer';
-          btn.style.background = selected ? 'rgba(239, 68, 68, 0.2)' : 'transparent';
-          btn.style.color = selected ? '#fca5a5' : 'var(--text-secondary)';
-          btn.textContent = `📄 ${fname}`;
-          btn.addEventListener('click', () => {
-            state.selectedFile = fname;
-            renderProjectFiles();
-            saveState();
-          });
-          listEl.appendChild(btn);
-        });
 
-        const fileObj = state.projectFiles[state.selectedFile];
-        if (fileObj) {
-          nameEl.textContent = state.selectedFile;
-          sizeEl.textContent = fileObj.size;
-          preEl.textContent = fileObj.content;
+        const rootRow = document.createElement('div');
+        rootRow.className = `tree-node-row mono-font font-semibold ${state.activeTargetFolderId === null ? 'is-target-folder' : ''}`;
+        rootRow.style.color = 'var(--text-primary)';
+        rootRow.innerHTML = `<span class="truncate">▾ 📂 ${escapeHtml(state.projectRootName)}</span>`;
+        rootRow.title = 'Hauptordner als Ziel für neue Dateien/Ordner wählen (oder Element hierher ziehen)';
+        rootRow.addEventListener('click', () => {
+          state.activeTargetFolderId = null;
+          renderProjectFiles();
+          saveState();
+        });
+        rootRow.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          rootRow.classList.add('is-drag-over');
+        });
+        rootRow.addEventListener('dragleave', () => rootRow.classList.remove('is-drag-over'));
+        rootRow.addEventListener('drop', (e) => {
+          e.preventDefault();
+          rootRow.classList.remove('is-drag-over');
+          if (draggedNodeId) {
+            moveProjectNode(draggedNodeId, null);
+            draggedNodeId = null;
+          }
+        });
+        listEl.appendChild(rootRow);
+
+        function renderBranch(parentId, depth) {
+          const children = state.projectNodes
+            .filter((n) => (n.parentId || null) === parentId)
+            .sort((a, b) => {
+              if (a.type !== b.type) return a.type === 'folder' ? -1 : 1;
+              return a.name.localeCompare(b.name, 'de', { sensitivity: 'base' });
+            });
+
+          children.forEach((node) => {
+            const isFolder = node.type === 'folder';
+            const isSelected = node.id === state.selectedNodeId;
+            const isTargetFolder = isFolder && node.id === state.activeTargetFolderId;
+
+            const row = document.createElement('div');
+            row.className = [
+              'tree-node-row',
+              'mono-font',
+              isSelected ? 'is-selected' : '',
+              isTargetFolder ? 'is-target-folder' : ''
+            ].filter(Boolean).join(' ');
+            row.style.paddingLeft = `${8 + depth * 12}px`;
+            if (!isSelected) {
+              row.style.color = isFolder ? 'var(--text-primary)' : 'var(--text-secondary)';
+            }
+            row.draggable = true;
+
+            row.addEventListener('dragstart', (e) => {
+              draggedNodeId = node.id;
+              if (e.dataTransfer) {
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', node.id);
+              }
+            });
+
+            row.addEventListener('dragend', () => {
+              draggedNodeId = null;
+            });
+
+            if (isFolder) {
+              row.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                row.classList.add('is-drag-over');
+              });
+              row.addEventListener('dragleave', () => row.classList.remove('is-drag-over'));
+              row.addEventListener('drop', (e) => {
+                e.preventDefault();
+                row.classList.remove('is-drag-over');
+                if (draggedNodeId && draggedNodeId !== node.id) {
+                  moveProjectNode(draggedNodeId, node.id);
+                  draggedNodeId = null;
+                }
+              });
+            }
+
+            const leftLabel = document.createElement('span');
+            leftLabel.className = 'truncate flex-1 min-w-0';
+            if (isFolder) {
+              const chev = node.expanded ? '▾' : '▸';
+              const fIcon = node.expanded ? '📂' : '📁';
+              leftLabel.textContent = `${chev} ${fIcon} ${node.name}`;
+            } else {
+              leftLabel.textContent = `${getFileIconForName(node.name)} ${node.name}`;
+            }
+
+            row.addEventListener('click', (e) => {
+              if (e.target.closest('.tree-row-actions')) return;
+              if (isFolder) {
+                node.expanded = !node.expanded;
+                state.activeTargetFolderId = node.id;
+                renderProjectFiles();
+                saveState();
+              } else {
+                state.selectedNodeId = node.id;
+                state.activeTargetFolderId = node.parentId || null;
+                renderProjectFiles();
+                saveState();
+              }
+            });
+
+            const actions = document.createElement('span');
+            actions.className = 'tree-row-actions';
+
+            const renameBtn = document.createElement('button');
+            renameBtn.type = 'button';
+            renameBtn.className = 'tree-mini-act';
+            renameBtn.title = 'Umbenennen';
+            renameBtn.textContent = '✎';
+            renameBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              openExplorerInlinePrompt('rename', node.id);
+            });
+
+            const moveBtn = document.createElement('button');
+            moveBtn.type = 'button';
+            moveBtn.className = 'tree-mini-act';
+            moveBtn.title = 'In Ordner einsortieren / verschieben';
+            moveBtn.textContent = '⇄';
+            moveBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              openExplorerInlinePrompt('move', node.id);
+            });
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'tree-mini-act';
+            delBtn.title = 'Löschen';
+            delBtn.setAttribute('aria-label', `${node.name} löschen`);
+            delBtn.innerHTML = '🗑️';
+            delBtn.style.fontSize = '9.5px';
+            delBtn.style.padding = '0 2.5px';
+            delBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              deleteProjectNode(node.id);
+            });
+
+            actions.appendChild(renameBtn);
+            actions.appendChild(moveBtn);
+            actions.appendChild(delBtn);
+
+            row.appendChild(leftLabel);
+            row.appendChild(actions);
+            listEl.appendChild(row);
+
+            if (isFolder && node.expanded) {
+              renderBranch(node.id, depth + 1);
+            }
+          });
+        }
+
+        renderBranch(null, 1);
+
+        let selectedFileNode = state.projectNodes.find((n) => n.id === state.selectedNodeId && n.type === 'file');
+        if (!selectedFileNode) {
+          selectedFileNode = state.projectNodes.find((n) => n.type === 'file') || null;
+          if (selectedFileNode) state.selectedNodeId = selectedFileNode.id;
+        }
+
+        if (selectedFileNode) {
+          nameEl.textContent = selectedFileNode.name;
+          sizeEl.textContent = formatByteSize(selectedFileNode.content);
+          syncFileTabButtonsUi(selectedFileNode);
+          renderFormatToolbar(selectedFileNode);
+          renderSafeFileStructure(selectedFileNode);
+          if (editorEl.value !== selectedFileNode.content && document.activeElement !== editorEl) {
+            editorEl.value = selectedFileNode.content || '';
+          }
+          editorEl.disabled = false;
+        } else {
+          nameEl.textContent = 'Keine Datei ausgewählt';
+          sizeEl.textContent = '0 B';
+          syncFileTabButtonsUi(null);
+          renderFormatToolbar(null);
+          renderSafeFileStructure(null);
+          editorEl.value = '';
+          editorEl.disabled = true;
         }
       }
 
       function downloadActiveFile() {
-        const fileObj = state.projectFiles[state.selectedFile];
-        if (!fileObj) return;
-        const blob = new Blob([fileObj.content], { type: 'text/plain;charset=utf-8' });
+        const fileNode = state.projectNodes.find((n) => n.id === state.selectedNodeId && n.type === 'file');
+        if (!fileNode) {
+          setFeedback('Keine Datei zum Herunterladen ausgewählt.');
+          return;
+        }
+        const blob = new Blob([fileNode.content || ''], { type: 'text/plain;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = state.selectedFile;
+        a.download = fileNode.name;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        setFeedback(`Download: ${state.selectedFile}`);
+        setFeedback(`Download: ${fileNode.name}`);
       }
 
       function renderResultViewer() {
         const stage = document.getElementById('result-viewer-stage');
         if (stage && !stage.innerHTML.trim()) {
-          stage.innerHTML = state.projectFiles['preview.html']?.content || '';
+          const htmlFile = state.projectNodes.find((n) => n.type === 'file' && n.name.toLowerCase().endsWith('.html'));
+          stage.innerHTML = htmlFile ? htmlFile.content : '';
         }
       }
 
@@ -1581,15 +3844,62 @@
       }
 
       /* =======================================================================
-         RESIZERS (BIS CA. 90% BREITE) & PANEL-VERANKERUNG
+         RESIZERS & PANEL-VERANKERUNG
          ======================================================================= */
       function applyColumnWidths() {
         const workspace = document.getElementById('main-workspace');
         if (!workspace) return;
-        const leftPct = Math.max(14, Math.min(90, Number(state.leftPanePct) || 28));
-        const rightPct = Math.max(15, Math.min(90, Number(state.rightPanePct) || 32));
+        const leftPct = Math.max(15, Math.min(25, Number(state.leftPanePct) || 18));
+        const rightPct = Math.max(20, Math.min(75, Number(state.rightPanePct) || 50));
         workspace.style.setProperty('--left-pane-pct', String(leftPct));
         workspace.style.setProperty('--right-pane-pct', String(rightPct));
+      }
+
+      function applyExplorerTreeWidth() {
+        const splitGrid = document.getElementById('explorer-split-grid');
+        if (!splitGrid) return;
+        const treePct = Math.max(18, Math.min(68, Number(state.explorerTreePct) || 36));
+        splitGrid.style.setProperty('--explorer-tree-pct', String(treePct));
+      }
+
+      function setupExplorerTreeResizer() {
+        const splitGrid = document.getElementById('explorer-split-grid');
+        const handle = document.getElementById('explorer-tree-resizer');
+        if (!splitGrid || !handle) return;
+
+        let active = false;
+
+        const onStart = (e) => {
+          e.preventDefault();
+          active = true;
+          handle.classList.add('is-dragging');
+          document.body.style.cursor = 'col-resize';
+        };
+
+        const onMove = (e) => {
+          if (!active) return;
+          const rect = splitGrid.getBoundingClientRect();
+          const x = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+          if (typeof x !== 'number' || rect.width <= 0) return;
+          const pct = ((x - rect.left) / rect.width) * 100;
+          state.explorerTreePct = Math.max(18, Math.min(68, Math.round(pct)));
+          applyExplorerTreeWidth();
+        };
+
+        const onEnd = () => {
+          if (!active) return;
+          active = false;
+          handle.classList.remove('is-dragging');
+          document.body.style.cursor = '';
+          saveState();
+        };
+
+        handle.addEventListener('mousedown', onStart);
+        handle.addEventListener('touchstart', onStart, { passive: false });
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('touchmove', onMove, { passive: false });
+        window.addEventListener('mouseup', onEnd);
+        window.addEventListener('touchend', onEnd);
       }
 
       function setupResizers() {
@@ -1618,11 +3928,11 @@
             if (side === 'left') {
               if (state.leftCollapsed) setPanelCollapsed('left', false);
               const pct = ((x - rect.left) / rect.width) * 100;
-              state.leftPanePct = Math.max(14, Math.min(90, Math.round(pct)));
+              state.leftPanePct = Math.max(15, Math.min(25, Math.round(pct)));
             } else {
               if (state.rightCollapsed) setPanelCollapsed('right', false);
               const pct = ((rect.right - x) / rect.width) * 100;
-              state.rightPanePct = Math.max(15, Math.min(90, Math.round(pct)));
+              state.rightPanePct = Math.max(20, Math.min(75, Math.round(pct)));
             }
             applyColumnWidths();
           };
@@ -1699,7 +4009,8 @@
         const el = document.getElementById('status-banner');
         if (!el) return;
         const mode = state.isThinking ? 'DENKT' : 'Bereit';
-        el.textContent = `${mode} · Agent: ${state.activeAgent} · Steps: ${_cfg.MAX_PLAN_STEPS}`;
+        const autoSuffix = state.autoSendAfterThink ? ' · Auto-Send 1.5s AN' : '';
+        el.textContent = `${mode} · Agent: ${state.activeAgent} · Ordner: ${state.projectRootName}${autoSuffix}`;
       }
 
       function bindEvents() {
@@ -1717,6 +4028,13 @@
 
         document.getElementById('btn-toggle-left').addEventListener('click', () => setPanelCollapsed('left', !state.leftCollapsed));
         document.getElementById('btn-toggle-right').addEventListener('click', () => setPanelCollapsed('right', !state.rightCollapsed));
+
+        document.getElementById('btn-min-keywords').addEventListener('click', () => toggleLeftSectionMinimize('keywords'));
+        document.getElementById('btn-min-grid').addEventListener('click', () => toggleLeftSectionMinimize('grid'));
+        document.getElementById('btn-min-tool-cfg').addEventListener('click', () => toggleLeftSectionMinimize('toolConfig'));
+        document.getElementById('btn-min-yellow').addEventListener('click', () => toggleLeftSectionMinimize('yellow'));
+        document.getElementById('btn-min-green').addEventListener('click', () => toggleLeftSectionMinimize('green'));
+
         document.getElementById('btn-close-tool-cfg').addEventListener('click', closeAndResetActiveTool);
 
         document.getElementById('btn-toggle-yellow').addEventListener('click', () => {
@@ -1729,6 +4047,57 @@
           state.greenVisible = false;
           renderLeftPanel();
           saveState();
+        });
+
+        const rootLabelBtn = document.getElementById('btn-root-folder-label');
+        const rootNameInput = document.getElementById('input-root-folder-name');
+        if (rootLabelBtn) {
+          rootLabelBtn.addEventListener('click', openRootFolderRename);
+        }
+        if (rootNameInput) {
+          rootNameInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              commitRootFolderRename(true);
+              updateStatusBanner();
+            } else if (e.key === 'Escape') {
+              e.preventDefault();
+              commitRootFolderRename(false);
+            }
+          });
+          rootNameInput.addEventListener('blur', () => {
+            commitRootFolderRename(true);
+            updateStatusBanner();
+          });
+        }
+
+        document.getElementById('btn-tab-txt-code').addEventListener('click', () => setFileEditorTabMode('code'));
+        document.getElementById('btn-tab-notebook-preview').addEventListener('click', () => setFileEditorTabMode('preview'));
+
+        const fileEditorEl = document.getElementById('file-editor-textarea');
+        if (fileEditorEl) {
+          fileEditorEl.addEventListener('input', () => {
+            const fileNode = state.projectNodes.find((n) => n.id === state.selectedNodeId && n.type === 'file');
+            if (!fileNode) return;
+            syncFileContentAndMeta(fileNode, fileEditorEl.value, { syncMainTextarea: false });
+          });
+        }
+
+        document.getElementById('btn-explorer-new-file').addEventListener('click', () => openExplorerInlinePrompt('new-file'));
+        document.getElementById('btn-explorer-new-folder').addEventListener('click', () => openExplorerInlinePrompt('new-folder'));
+        document.getElementById('btn-explorer-refresh').addEventListener('click', refreshExplorerStructure);
+        document.getElementById('btn-explorer-collapse-all').addEventListener('click', collapseAllExplorerFolders);
+
+        document.getElementById('btn-explorer-inline-ok').addEventListener('click', commitExplorerInlinePrompt);
+        document.getElementById('btn-explorer-inline-cancel').addEventListener('click', closeExplorerInlinePrompt);
+        document.getElementById('explorer-inline-input').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            commitExplorerInlinePrompt();
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            closeExplorerInlinePrompt();
+          }
         });
 
         document.getElementById('btn-close-vscode-session').addEventListener('click', () => closeRightView('vscode'));
@@ -1744,47 +4113,415 @@
         });
 
         const inputEl = document.getElementById('chat-input');
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const editor = document.getElementById('chat-input');
+        const micBtn = document.getElementById('btn-mic-input');
+        const waveMicBtn = document.getElementById('btn-auto-send-after-think');
+
+        let isListening = false;
+        let lastSeenPhrase = '';
+        let activeResultIndex = -1;
+        let recognition = null;
+        let activeMode = 'none';
+        let shouldRestartAutoMic = false;
+
+        function syncEditorHeight() {
+          if (!editor) return;
+          editor.style.height = 'auto';
+          editor.style.height = `${Math.min(editor.scrollHeight, 96)}px`;
+        }
+
+        function insertAtCursor(text) {
+          if (!text || !editor) return;
+          const start = typeof editor.selectionStart === 'number' ? editor.selectionStart : editor.value.length;
+          const end = typeof editor.selectionEnd === 'number' ? editor.selectionEnd : editor.value.length;
+          const val = editor.value;
+
+          editor.value = val.slice(0, start) + text + val.slice(end);
+          const nextPos = start + text.length;
+          editor.setSelectionRange(nextPos, nextPos);
+          syncEditorHeight();
+          scheduleAutoSendIfReady();
+        }
+
+        function extractDelta(currentPhrase, previousPhrase) {
+          if (!currentPhrase) return '';
+          if (!previousPhrase) return currentPhrase;
+
+          const curLower = currentPhrase.toLowerCase();
+          const prevLower = previousPhrase.toLowerCase();
+
+          if (curLower.startsWith(prevLower)) {
+            return currentPhrase.slice(previousPhrase.length);
+          }
+
+          let commonLen = 0;
+          const maxLen = Math.min(curLower.length, prevLower.length);
+          while (commonLen < maxLen && curLower[commonLen] === prevLower[commonLen]) {
+            commonLen++;
+          }
+          return currentPhrase.slice(commonLen);
+        }
+
+        function syncWaveMicUi() {
+          const active = Boolean(state.autoSendAfterThink);
+          if (waveMicBtn) {
+            waveMicBtn.setAttribute('aria-pressed', String(active));
+            waveMicBtn.classList.toggle('is-auto-send-active', active);
+            waveMicBtn.classList.toggle('ring-2', active);
+            waveMicBtn.classList.toggle('ring-sky-400', active);
+            waveMicBtn.classList.toggle('bg-sky-500/20', active);
+            waveMicBtn.classList.toggle('text-sky-200', active);
+            waveMicBtn.classList.toggle('text-sky-300', !active);
+            waveMicBtn.title = active
+              ? 'Wellen-Mikrofon Auto-Send nach Think (1,5s): AN (Klicken zum Deaktivieren)'
+              : 'Wellen-Mikrofon Auto-Send nach Think (1,5s): AUS';
+          }
+          updateStatusBanner();
+        }
+
+        function resetManualMicUi() {
+          if (micBtn) {
+            micBtn.textContent = '🎙️';
+            micBtn.title = 'Spracheingabe (manuell per ↑ senden)';
+            micBtn.classList.remove('ring-2', 'ring-rose-500', 'text-rose-400');
+            micBtn.classList.add('text-amber-300');
+          }
+        }
+
+        function stopMicRecognition(keepAutoSend = false) {
+          shouldRestartAutoMic = false;
+          if (!keepAutoSend) {
+            state.autoSendAfterThink = false;
+            clearAutoSendTimer();
+            syncWaveMicUi();
+          }
+          isListening = false;
+          lastSeenPhrase = '';
+          activeResultIndex = -1;
+          activeMode = 'none';
+          if (recognition) {
+            try {
+              recognition.stop();
+            } catch (_) {
+              // Ignorieren
+            }
+          }
+          resetManualMicUi();
+        }
+
+        function flushAutoSendText() {
+          clearAutoSendTimer();
+          if (!state.autoSendAfterThink || state.isThinking || !editor) return;
+          const text = editor.value.trim();
+          if (!text) return;
+
+          lastSeenPhrase = '';
+          activeResultIndex = -1;
+          editor.value = '';
+          syncEditorHeight();
+          setFeedback('Wellen-Mikrofon sendet automatisch an Think...');
+          submitUserPrompt(text);
+        }
+
+        function scheduleAutoSendIfReady() {
+          clearAutoSendTimer();
+          if (!state.autoSendAfterThink || state.isThinking || !editor) return;
+          const text = editor.value.trim();
+          if (!text) return;
+
+          setFeedback('Wellen-Mikrofon: sendet in 1,5s nach Think...');
+          autoSendDelayTimer = setTimeout(() => {
+            autoSendDelayTimer = null;
+            flushAutoSendText();
+          }, 1500);
+        }
+
+        onThinkingFinishedCallback = () => {
+          if (state.autoSendAfterThink) {
+            scheduleAutoSendIfReady();
+          }
+        };
+
+        function startRecognitionForMode(mode) {
+          if (!SpeechRecognition || !recognition) {
+            setFeedback('Spracherkennung wird in diesem Browser nicht unterstützt.');
+            return;
+          }
+          activeMode = mode;
+          lastSeenPhrase = '';
+          activeResultIndex = -1;
+          if (editor) editor.focus();
+          try {
+            recognition.start();
+          } catch (_) {
+            if (isListening && mode === 'manual' && micBtn) {
+              resetManualMicUi();
+              micBtn.textContent = '⏹️';
+              micBtn.title = 'Mikrofon stoppen (Text per ↑ senden)';
+              micBtn.classList.remove('text-amber-300');
+              micBtn.classList.add('ring-2', 'ring-rose-500', 'text-rose-400');
+            }
+          }
+        }
+
         document.getElementById('btn-send-prompt').addEventListener('click', () => {
+          stopMicRecognition(false);
           const text = inputEl.value.trim();
           if (!text) return;
           inputEl.value = '';
+          syncEditorHeight();
           submitUserPrompt(text);
+        });
+
+        inputEl.addEventListener('input', () => {
+          syncEditorHeight();
+          if (state.autoSendAfterThink && !state.isThinking && inputEl.value.trim()) {
+            scheduleAutoSendIfReady();
+          }
         });
 
         inputEl.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
+            stopMicRecognition(false);
             const text = inputEl.value.trim();
             if (!text) return;
             inputEl.value = '';
+            syncEditorHeight();
             submitUserPrompt(text);
           }
         });
 
-        document.getElementById('btn-mic-input').addEventListener('click', () => {
-          const text = inputEl.value.trim() || 'Analysiere aktuelle Notebook-Zellen.';
-          inputEl.value = '';
-          submitUserPrompt(text);
-        });
+        if (!SpeechRecognition) {
+          if (micBtn) {
+            micBtn.disabled = true;
+            micBtn.title = 'Spracherkennung nicht unterstützt';
+            micBtn.textContent = '🎙️✕';
+          }
+        } else {
+          recognition = new SpeechRecognition();
+          recognition.lang = 'de-DE';
+          recognition.continuous = true;
+          recognition.interimResults = true;
+
+          recognition.onstart = () => {
+            isListening = true;
+            lastSeenPhrase = '';
+            activeResultIndex = -1;
+            if (activeMode === 'manual' && micBtn) {
+              micBtn.textContent = '⏹️';
+              micBtn.title = 'Mikrofon stoppen (Text per ↑ senden)';
+              micBtn.classList.remove('text-amber-300');
+              micBtn.classList.add('ring-2', 'ring-rose-500', 'text-rose-400');
+              setFeedback('Mikrofon aktiv (de-DE) · Mit ↑ oder Enter senden.');
+            } else if (state.autoSendAfterThink) {
+              setFeedback('Wellen-Mikrofon aktiv · Auto-Send 1,5s nach Think.');
+            }
+          };
+
+          recognition.onresult = (event) => {
+            const currentIndex = event.resultIndex;
+            if (currentIndex !== activeResultIndex) {
+              activeResultIndex = currentIndex;
+              lastSeenPhrase = '';
+            }
+
+            const result = event.results[currentIndex];
+            if (!result || !result[0]) return;
+
+            const currentPhrase = result[0].transcript;
+            const delta = extractDelta(currentPhrase, lastSeenPhrase);
+
+            if (delta.length > 0) {
+              insertAtCursor(delta);
+            }
+
+            lastSeenPhrase = currentPhrase;
+
+            if (result.isFinal) {
+              lastSeenPhrase = '';
+              activeResultIndex = -1;
+              if (state.autoSendAfterThink) {
+                scheduleAutoSendIfReady();
+              }
+            }
+          };
+
+          recognition.onerror = () => {
+            const wasManual = activeMode === 'manual';
+            isListening = false;
+            lastSeenPhrase = '';
+            activeResultIndex = -1;
+            activeMode = 'none';
+            resetManualMicUi();
+            if (wasManual) {
+              setFeedback('Mikrofon-Aufnahme beendet oder blockiert.');
+            }
+          };
+
+          recognition.onend = () => {
+            const wasManual = activeMode === 'manual';
+            isListening = false;
+            lastSeenPhrase = '';
+            activeResultIndex = -1;
+            if (wasManual) {
+              activeMode = 'none';
+              resetManualMicUi();
+              return;
+            }
+            if (state.autoSendAfterThink && shouldRestartAutoMic) {
+              try {
+                recognition.start();
+              } catch (_) {
+                // Neustart bei nächstem Impuls
+              }
+            } else {
+              activeMode = 'none';
+            }
+          };
+
+          if (micBtn) {
+            micBtn.addEventListener('click', () => {
+              if (isListening && activeMode === 'manual') {
+                shouldRestartAutoMic = false;
+                activeMode = 'none';
+                isListening = false;
+                lastSeenPhrase = '';
+                activeResultIndex = -1;
+                try {
+                  recognition.stop();
+                } catch (_) {
+                  // Ignorieren
+                }
+                resetManualMicUi();
+              } else {
+                shouldRestartAutoMic = false;
+                startRecognitionForMode('manual');
+              }
+            });
+          }
+        }
+
+        if (waveMicBtn) {
+          waveMicBtn.addEventListener('click', () => {
+            state.autoSendAfterThink = !state.autoSendAfterThink;
+            saveState();
+            syncWaveMicUi();
+
+            if (state.autoSendAfterThink) {
+              shouldRestartAutoMic = true;
+              if (SpeechRecognition && recognition && !isListening) {
+                startRecognitionForMode('auto');
+              } else {
+                activeMode = 'auto';
+                if (editor) editor.focus();
+                setFeedback('Wellen-Mikrofon Auto-Send nach Think (1,5s) aktiviert.');
+              }
+              scheduleAutoSendIfReady();
+            } else {
+              shouldRestartAutoMic = false;
+              clearAutoSendTimer();
+              if (activeMode === 'auto' && recognition && isListening) {
+                try {
+                  recognition.stop();
+                } catch (_) {
+                  // Ignorieren
+                }
+              }
+              activeMode = 'none';
+              setFeedback('Wellen-Mikrofon Auto-Send deaktiviert.');
+            }
+          });
+        }
 
         const filePicker = document.getElementById('local-file-picker');
-        document.getElementById('btn-plus-context').addEventListener('click', () => filePicker.click());
+        const plusMenu = document.getElementById('plus-upload-menu');
+
+        document.getElementById('btn-plus-context').addEventListener('click', (e) => {
+          e.stopPropagation();
+          plusMenuOpen = !plusMenuOpen;
+          renderPlusUploadMenu();
+        });
+
+        document.getElementById('btn-close-plus-menu').addEventListener('click', (e) => {
+          e.stopPropagation();
+          plusMenuOpen = false;
+          renderPlusUploadMenu();
+        });
+
+        document.getElementById('btn-plus-choose-file').addEventListener('click', (e) => {
+          e.stopPropagation();
+          filePicker.click();
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!plusMenuOpen) return;
+          const clickedInsideMenu = plusMenu && plusMenu.contains(e.target);
+          const clickedPlusBtn = e.target.closest('#btn-plus-context');
+          if (!clickedInsideMenu && !clickedPlusBtn) {
+            plusMenuOpen = false;
+            renderPlusUploadMenu();
+          }
+        });
+
         filePicker.addEventListener('change', (e) => {
           const files = Array.from(e.target.files || []);
           if (!files.length) return;
-          files.forEach((f) => {
-            state.projectFiles[f.name] = {
-              size: `${Math.max(0.1, f.size / 1024).toFixed(1)} KB`,
-              content: `(Lokale Datei: ${f.name})`
-            };
-            state.selectedFile = f.name;
+
+          const readFileAsText = (file) => new Promise((resolve) => {
+            if (typeof file.text === 'function') {
+              file.text().then(
+                (txt) => resolve(txt),
+                () => resolve(`(Lokale Datei: ${file.name} · ${Math.max(0.1, file.size / 1024).toFixed(1)} KB)`)
+              );
+              return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result || ''));
+            reader.onerror = () => resolve(`(Lokale Datei: ${file.name} · ${Math.max(0.1, file.size / 1024).toFixed(1)} KB)`);
+            reader.readAsText(file, 'utf-8');
           });
-          renderProjectFiles();
-          saveState();
-          setFeedback(`Eingebunden: ${files.map((f) => f.name).join(', ')}`);
+
+          Promise.all(files.map(async (f) => {
+            const content = await readFileAsText(f);
+            return { file: f, content };
+          })).then((entries) => {
+            entries.forEach(({ file, content }) => {
+              const target = resolveTargetFolderForUpload(file.name);
+              const newId = 'file-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+              const newNode = {
+                id: newId,
+                type: 'file',
+                name: file.name,
+                parentId: target.folderId,
+                content
+              };
+              state.projectNodes.push(newNode);
+              state.selectedNodeId = newId;
+              explicitFileTabChoiceById[newId] = isFormatDirectlyReadable(newNode) ? 'format' : 'txt';
+              if (target.mode === 'pinned-folder') {
+                state.activeTargetFolderId = target.folderId;
+              }
+            });
+
+            const lastTarget = resolveTargetFolderForUpload(files[files.length - 1].name);
+            plusMenuOpen = false;
+            filePicker.value = '';
+            renderPlusUploadMenu();
+            renderProjectFiles();
+            saveState();
+            setFeedback(
+              lastTarget.mode === 'pinned-folder'
+                ? `Weg B (Fixiert) -> ${lastTarget.relPath}/: ${files.map((f) => f.name).join(', ')}`
+                : `Weg A (${activeUploadProfileKey}) -> ${lastTarget.relPath}/: ${files.map((f) => f.name).join(', ')}`
+            );
+          });
         });
 
         document.getElementById('btn-clear-chat').addEventListener('click', () => {
+          stopMicRecognition(false);
           state.turns = [];
           renderChatStream();
           saveState();
@@ -1799,14 +4536,9 @@
           state.terminalLines.push(`$ ${cmd}`);
           const low = cmd.toLowerCase();
           if (low === 'help') {
-            state.terminalLines.push('Befehle: help | status | scan <kw> | discover | preview | clear');
+            state.terminalLines.push('Befehle: help | status | scan <kw> | preview | clear');
           } else if (low === 'status') {
-            state.terminalLines.push(`Agent=${state.activeAgent}, MAX_PLAN_STEPS=${_cfg.MAX_PLAN_STEPS}, Notebook=${_cfg.TARGET_NOTEBOOK_NAME}`);
-          } else if (low === 'discover') {
-            discoverTargetNotebook().then((p) => {
-              state.terminalLines.push(`Notebook-Pfad: ${p} (${_cfg.NOTEBOOK_DISCOVERY_MODE})`);
-              renderTerminal();
-            });
+            state.terminalLines.push(`Agent=${state.activeAgent}, Ordner=/workspace/${state.projectRootName}, MAX_PLAN_STEPS=${_cfg.MAX_PLAN_STEPS}`);
           } else if (low.startsWith('scan ')) {
             runStochasticBinding(cmd.slice(5).trim());
             state.terminalLines.push('Stochastik-Scan ausgeführt.');
@@ -1823,8 +4555,14 @@
         });
 
         setupResizers();
+        setupExplorerTreeResizer();
+        syncWaveMicUi();
 
         window.addEventListener('resize', () => {
+          if (isMobilePortrait() && !state.leftCollapsed && !state.rightCollapsed) {
+            state.leftCollapsed = true;
+            state.rightCollapsed = true;
+          }
           applyPanelClasses();
         });
 
@@ -1845,11 +4583,24 @@
       window.AgentUI = {
         getState: () => JSON.parse(JSON.stringify(state)),
         getConfig: () => ({ ..._cfg }),
-
-        setStatus: (statusText) => {
-          const el = document.getElementById('status-banner');
-          if (el) el.textContent = String(statusText);
-          logAudit(`Status: ${statusText}`);
+        getUploadProfiles: () => UPLOAD_TYPE_PROFILES.map((p) => ({ ...p })),
+        getProjectFolders: () => getAllProjectFoldersSorted(),
+        getUploadRouting: () => ({
+          mode: uploadRoutingMode,
+          activeType: activeUploadProfileKey,
+          pinnedFolderId,
+          pinnedFolderPath: pinnedFolderId ? getFolderRelPath(pinnedFolderId) : null
+        }),
+        openUploadMenu: (profileKey = null) => {
+          if (profileKey && UPLOAD_TYPE_PROFILES.some((p) => p.key === profileKey)) {
+            selectUploadTypeModeA(profileKey);
+          }
+          plusMenuOpen = true;
+          renderPlusUploadMenu();
+        },
+        closeUploadMenu: () => {
+          plusMenuOpen = false;
+          renderPlusUploadMenu();
         },
 
         appendMessage: (replyText, options = {}) => {
@@ -1893,6 +4644,10 @@
             document.getElementById('agent-selector').value = patch.agent;
             document.getElementById('active-agent-badge').textContent = patch.agent;
           }
+          if (typeof patch.projectRootName === 'string' && sanitizeSegmentName(patch.projectRootName)) {
+            state.projectRootName = sanitizeSegmentName(patch.projectRootName);
+            renderProjectFiles();
+          }
           if (typeof patch.keywords === 'string') {
             document.getElementById('keyword-scan-input').value = patch.keywords;
             runStochasticBinding(patch.keywords);
@@ -1919,7 +4674,6 @@
           saveState();
         },
 
-        discoverNotebook: () => discoverTargetNotebook(),
         toggleTheme: (explicitTheme) => toggleTheme(explicitTheme)
       };
 
@@ -1929,13 +4683,13 @@
       document.getElementById('active-agent-badge').textContent = state.activeAgent;
       document.getElementById('keyword-scan-input').value = state.keywordsInput;
       applyColumnWidths();
+      applyExplorerTreeWidth();
       applyPanelClasses();
       updateStatusBanner();
       bindEvents();
       renderLeftPanel();
       renderRightPanel();
       renderChatStream();
-      discoverTargetNotebook();
     })();
   </script>
 </body>

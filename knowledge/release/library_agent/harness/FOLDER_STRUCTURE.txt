@@ -1,0 +1,28 @@
+# Verzeichnisstruktur für Harnes² Blueprint
+knowledge/release/library_agent/harness/
+├── block_mic.txt               # Haupt-Übersicht
+├── modules/                    # Core-Module (Python)
+│   ├── harness_start.py       # Backup, Session, Naming
+│   ├── harness_monitor.py     # Überwachung & Logging
+│   ├── harness_routing.py     # Decision Tree & Routing
+│   ├── harness_cleanup.py     # Aufräumen & Wiederherstellung
+│   ├── harness_feedback.py    # Multi-Turn-Feedback
+│   ├── harness_diagnose.py    # Diagnose & Optimierung
+│   └── harness_tester.py      # Tests & SQLite-Rotation
+├── agents/                     # Spezialisierte Agenten-Rollen
+│   ├── ceo_role.py           # Ziel & Rahmen
+│   ├── cto_role.py           # Architektur & Security
+│   ├── programmer_role.py    # Code & Implementation
+│   └── reviewer_role.py      # Qualität & Check
+├── pipelines/                  # Vordefinierte Workflows
+│   ├── simple_review.yaml    # Einfache Code-Review-Pipeline
+│   ├── full_improvement.yaml # Volle Verbesserungspipeline
+│   └── decision_tree.yaml    # Decision Tree Definition
+├── schemas/                    # Datenstrukturen
+│   ├── session_schema.sql    # SQLite Schema
+│   └── log_format.json       # Log-Format Definition
+└── tests/                      # Test-Suiten
+    ├── test_start.py
+    ├── test_monitor.py
+    ├── test_routing.py
+    └── test_rotation.py

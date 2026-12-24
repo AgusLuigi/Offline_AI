@@ -1,0 +1,1345 @@
+<?xml version='1.0' encoding='utf-8'?>
+<knowledge_base version="1.0" source="OfflineAI+NLTK" scoring_mode="stochastic_calculative">
+  <stopwords>
+    <nltk_german_stopwords>
+      <word>aber</word>
+      <word>alle</word>
+      <word>allem</word>
+      <word>allen</word>
+      <word>aller</word>
+      <word>alles</word>
+      <word>als</word>
+      <word>also</word>
+      <word>am</word>
+      <word>an</word>
+      <word>ander</word>
+      <word>andere</word>
+      <word>anderem</word>
+      <word>anderen</word>
+      <word>anderer</word>
+      <word>anderes</word>
+      <word>anderm</word>
+      <word>andern</word>
+      <word>anderr</word>
+      <word>anders</word>
+      <word>auch</word>
+      <word>auf</word>
+      <word>aus</word>
+      <word>bei</word>
+      <word>bin</word>
+      <word>bis</word>
+      <word>bist</word>
+      <word>da</word>
+      <word>damit</word>
+      <word>dann</word>
+      <word>das</word>
+      <word>dass</word>
+      <word>dasselbe</word>
+      <word>dazu</word>
+      <word>daß</word>
+      <word>dein</word>
+      <word>deine</word>
+      <word>deinem</word>
+      <word>deinen</word>
+      <word>deiner</word>
+      <word>deines</word>
+      <word>dem</word>
+      <word>demselben</word>
+      <word>den</word>
+      <word>denn</word>
+      <word>denselben</word>
+      <word>der</word>
+      <word>derer</word>
+      <word>derselbe</word>
+      <word>derselben</word>
+      <word>des</word>
+      <word>desselben</word>
+      <word>dessen</word>
+      <word>dich</word>
+      <word>die</word>
+      <word>dies</word>
+      <word>diese</word>
+      <word>dieselbe</word>
+      <word>dieselben</word>
+      <word>diesem</word>
+      <word>diesen</word>
+      <word>dieser</word>
+      <word>dieses</word>
+      <word>dir</word>
+      <word>doch</word>
+      <word>dort</word>
+      <word>du</word>
+      <word>durch</word>
+      <word>ein</word>
+      <word>eine</word>
+      <word>einem</word>
+      <word>einen</word>
+      <word>einer</word>
+      <word>eines</word>
+      <word>einig</word>
+      <word>einige</word>
+      <word>einigem</word>
+      <word>einigen</word>
+      <word>einiger</word>
+      <word>einiges</word>
+      <word>einmal</word>
+      <word>er</word>
+      <word>es</word>
+      <word>etwas</word>
+      <word>euch</word>
+      <word>euer</word>
+      <word>eure</word>
+      <word>eurem</word>
+      <word>euren</word>
+      <word>eurer</word>
+      <word>eures</word>
+      <word>für</word>
+      <word>gegen</word>
+      <word>gewesen</word>
+      <word>hab</word>
+      <word>habe</word>
+      <word>haben</word>
+      <word>hat</word>
+      <word>hatte</word>
+      <word>hatten</word>
+      <word>hier</word>
+      <word>hin</word>
+      <word>hinter</word>
+      <word>ich</word>
+      <word>ihm</word>
+      <word>ihn</word>
+      <word>ihnen</word>
+      <word>ihr</word>
+      <word>ihre</word>
+      <word>ihrem</word>
+      <word>ihren</word>
+      <word>ihrer</word>
+      <word>ihres</word>
+      <word>im</word>
+      <word>in</word>
+      <word>indem</word>
+      <word>ins</word>
+      <word>ist</word>
+      <word>jede</word>
+      <word>jedem</word>
+      <word>jeden</word>
+      <word>jeder</word>
+      <word>jedes</word>
+      <word>jene</word>
+      <word>jenem</word>
+      <word>jenen</word>
+      <word>jener</word>
+      <word>jenes</word>
+      <word>jetzt</word>
+      <word>kann</word>
+      <word>kein</word>
+      <word>keine</word>
+      <word>keinem</word>
+      <word>keinen</word>
+      <word>keiner</word>
+      <word>keines</word>
+      <word>können</word>
+      <word>könnte</word>
+      <word>machen</word>
+      <word>man</word>
+      <word>manche</word>
+      <word>manchem</word>
+      <word>manchen</word>
+      <word>mancher</word>
+      <word>manches</word>
+      <word>mein</word>
+      <word>meine</word>
+      <word>meinem</word>
+      <word>meinen</word>
+      <word>meiner</word>
+      <word>meines</word>
+      <word>mich</word>
+      <word>mir</word>
+      <word>mit</word>
+      <word>muss</word>
+      <word>musste</word>
+      <word>nach</word>
+      <word>nicht</word>
+      <word>nichts</word>
+      <word>noch</word>
+      <word>nun</word>
+      <word>nur</word>
+      <word>ob</word>
+      <word>oder</word>
+      <word>ohne</word>
+      <word>sehr</word>
+      <word>sein</word>
+      <word>seine</word>
+      <word>seinem</word>
+      <word>seinen</word>
+      <word>seiner</word>
+      <word>seines</word>
+      <word>selbst</word>
+      <word>sich</word>
+      <word>sie</word>
+      <word>sind</word>
+      <word>so</word>
+      <word>solche</word>
+      <word>solchem</word>
+      <word>solchen</word>
+      <word>solcher</word>
+      <word>solches</word>
+      <word>soll</word>
+      <word>sollte</word>
+      <word>sondern</word>
+      <word>sonst</word>
+      <word>um</word>
+      <word>und</word>
+      <word>uns</word>
+      <word>unser</word>
+      <word>unsere</word>
+      <word>unserem</word>
+      <word>unseren</word>
+      <word>unseres</word>
+      <word>unter</word>
+      <word>viel</word>
+      <word>vom</word>
+      <word>von</word>
+      <word>vor</word>
+      <word>war</word>
+      <word>waren</word>
+      <word>warst</word>
+      <word>was</word>
+      <word>weg</word>
+      <word>weil</word>
+      <word>weiter</word>
+      <word>welche</word>
+      <word>welchem</word>
+      <word>welchen</word>
+      <word>welcher</word>
+      <word>welches</word>
+      <word>wenn</word>
+      <word>werde</word>
+      <word>werden</word>
+      <word>wie</word>
+      <word>wieder</word>
+      <word>will</word>
+      <word>wir</word>
+      <word>wird</word>
+      <word>wirst</word>
+      <word>wo</word>
+      <word>wollen</word>
+      <word>wollte</word>
+      <word>während</word>
+      <word>würde</word>
+      <word>würden</word>
+      <word>zu</word>
+      <word>zum</word>
+      <word>zur</word>
+      <word>zwar</word>
+      <word>zwischen</word>
+      <word>über</word>
+    </nltk_german_stopwords>
+    <custom_filler_stopwords>
+      <word>möchte</word>
+      <word>wollte</word>
+      <word>kannst</word>
+      <word>könntest</word>
+      <word>hast</word>
+      <word>mal</word>
+      <word>eben</word>
+      <word>halt</word>
+      <word>irgendwie</word>
+      <word>eigentlich</word>
+      <word>quasi</word>
+      <word>sozusagen</word>
+      <word>vielleicht</word>
+      <word>zufällig</word>
+      <word>bitte</word>
+      <word>danke</word>
+      <word>hallo</word>
+      <word>hey</word>
+      <word>hi</word>
+      <word>sag</word>
+      <word>sagen</word>
+      <word>erklären</word>
+      <word>schau</word>
+      <word>kurz</word>
+      <word>kurze</word>
+      <word>richtig</word>
+      <word>gerne</word>
+      <word>einfach</word>
+      <word>überhaupt</word>
+      <word>thema</word>
+      <word>frage</word>
+      <word>rückfrage</word>
+      <word>sache</word>
+      <word>ding</word>
+      <word>beispiel</word>
+      <word>ganz</word>
+      <word>wenig</word>
+      <word>id</word>
+    </custom_filler_stopwords>
+    <protected_logic_stopwords>
+      <word>nicht</word>
+      <word>kein</word>
+      <word>keine</word>
+      <word>keinen</word>
+      <word>keinem</word>
+      <word>keiner</word>
+      <word>keines</word>
+      <word>ohne</word>
+      <word>außer</word>
+      <word>statt</word>
+      <word>stattdessen</word>
+      <word>niemals</word>
+      <word>nie</word>
+      <word>weder</word>
+      <word>noch</word>
+      <word>nur</word>
+      <word>aber</word>
+      <word>jedoch</word>
+      <word>sondern</word>
+      <word>nein</word>
+      <word>ja</word>
+      <word>doch</word>
+      <word>genau</word>
+      <word>falsch</word>
+      <word>stimmt</word>
+      <word>oder</word>
+      <word>und</word>
+      <word>vs</word>
+      <word>vergleich</word>
+      <word>zwischen</word>
+      <word>a</word>
+      <word>b</word>
+      <word>option</word>
+      <word>variante</word>
+      <word>lösung</word>
+      <word>alternative</word>
+    </protected_logic_stopwords>
+    <context_conditional_words>
+      <word>in</word>
+      <word>mit</word>
+      <word>bis</word>
+      <word>vor</word>
+      <word>ab</word>
+      <word>gegen</word>
+    </context_conditional_words>
+  </stopwords>
+  <entities>
+    <cities>
+      <item>berlin</item>
+      <item>münchen</item>
+      <item>hamburg</item>
+      <item>köln</item>
+      <item>frankfurt</item>
+      <item>stuttgart</item>
+      <item>leipzig</item>
+      <item>wien</item>
+      <item>zürich</item>
+      <item>düsseldorf</item>
+    </cities>
+    <tickers>
+      <item>NVDA</item>
+      <item>AAPL</item>
+      <item>MSFT</item>
+      <item>SAP</item>
+      <item>TSLA</item>
+      <item>AMZN</item>
+      <item>GOOGL</item>
+      <item>META</item>
+      <item>ASML</item>
+      <item>SIE.DE</item>
+    </tickers>
+    <foods>
+      <item>pizza</item>
+      <item>döner</item>
+      <item>sushi</item>
+      <item>ramen</item>
+      <item>burger</item>
+      <item>salat</item>
+      <item>pasta</item>
+      <item>falafel</item>
+      <item>curry</item>
+      <item>schnitzel</item>
+      <item>fladenbrot</item>
+    </foods>
+  </entities>
+  <domains>
+    <domain name="Alltag/Lokal &amp; Konsum">
+      <keywords>
+        <keyword>essen</keyword>
+        <keyword>pizza</keyword>
+        <keyword>döner</keyword>
+        <keyword>sushi</keyword>
+        <keyword>ramen</keyword>
+        <keyword>burger</keyword>
+        <keyword>salat</keyword>
+        <keyword>pasta</keyword>
+        <keyword>falafel</keyword>
+        <keyword>curry</keyword>
+        <keyword>schnitzel</keyword>
+        <keyword>fladenbrot</keyword>
+        <keyword>café</keyword>
+        <keyword>wlan</keyword>
+        <keyword>frühstücken</keyword>
+        <keyword>thailändische</keyword>
+        <keyword>sonntags</keyword>
+        <keyword>hunger</keyword>
+        <keyword>restaurant</keyword>
+        <keyword>lokal</keyword>
+        <keyword>adresse</keyword>
+        <keyword>ort</keyword>
+        <keyword>liefern</keyword>
+        <keyword>mitnehmen</keyword>
+        <keyword>knoblauch</keyword>
+        <keyword>vegetarisch</keyword>
+        <keyword>vegan</keyword>
+        <keyword>glutenfrei</keyword>
+        <keyword>scharf</keyword>
+        <keyword>käse</keyword>
+        <keyword>offen</keyword>
+        <keyword>geöffnet</keyword>
+        <keyword>teuer</keyword>
+        <keyword>zubereiten</keyword>
+        <keyword>gemütliches</keyword>
+        <keyword>berlin</keyword>
+        <keyword>münchen</keyword>
+        <keyword>hamburg</keyword>
+        <keyword>köln</keyword>
+        <keyword>frankfurt</keyword>
+        <keyword>stuttgart</keyword>
+        <keyword>leipzig</keyword>
+        <keyword>wien</keyword>
+        <keyword>zürich</keyword>
+        <keyword>düsseldorf</keyword>
+        <keyword>veganen</keyword>
+        <keyword>besten</keyword>
+        <keyword>suche</keyword>
+        <keyword>bestellen</keyword>
+      </keywords>
+      <required_slots>
+        <slot>Produkt/Gericht</slot>
+        <slot>Ort/Standort</slot>
+      </required_slots>
+      <fachbegriffe>
+        <term>Gastronomie</term>
+        <term>Standort- &amp; Umkreissuche</term>
+        <term>Speiseangebot</term>
+        <term>Bestell-/Verzehrart (Vor-Ort vs. Lieferservice)</term>
+        <term>Öffnungszeiten</term>
+      </fachbegriffe>
+    </domain>
+    <domain name="Business/Finance">
+      <keywords>
+        <keyword>aktie</keyword>
+        <keyword>aktien</keyword>
+        <keyword>ticker</keyword>
+        <keyword>nvda</keyword>
+        <keyword>nvidia</keyword>
+        <keyword>aapl</keyword>
+        <keyword>apple</keyword>
+        <keyword>msft</keyword>
+        <keyword>microsoft</keyword>
+        <keyword>sap</keyword>
+        <keyword>tsla</keyword>
+        <keyword>tesla</keyword>
+        <keyword>amzn</keyword>
+        <keyword>amazon</keyword>
+        <keyword>googl</keyword>
+        <keyword>alphabet</keyword>
+        <keyword>meta</keyword>
+        <keyword>asml</keyword>
+        <keyword>sie.de</keyword>
+        <keyword>siemens</keyword>
+        <keyword>kgv</keyword>
+        <keyword>umsatzwachstum</keyword>
+        <keyword>cashflow</keyword>
+        <keyword>dividendenrendite</keyword>
+        <keyword>quartalszahlen</keyword>
+        <keyword>quartalsbericht</keyword>
+        <keyword>marge</keyword>
+        <keyword>margenentwicklung</keyword>
+        <keyword>branchenvergleich</keyword>
+        <keyword>steuereffekten</keyword>
+        <keyword>verschuldungsgrad</keyword>
+        <keyword>kurs-umsatz-verhältnis</keyword>
+        <keyword>kursziele</keyword>
+        <keyword>risiken</keyword>
+        <keyword>quartal</keyword>
+        <keyword>kennzahl</keyword>
+        <keyword>vergleichen</keyword>
+        <keyword>spekulation</keyword>
+        <keyword>analysieren</keyword>
+        <keyword>analysiere</keyword>
+        <keyword>vergleiche</keyword>
+        <keyword>aktuell</keyword>
+        <keyword>steht</keyword>
+        <keyword>stärker</keyword>
+      </keywords>
+      <required_slots>
+        <slot>Finanz-Entität / Ticker</slot>
+        <slot>Kennzahl / Analysefokus</slot>
+      </required_slots>
+      <fachbegriffe>
+        <term>Fundamentalanalyse</term>
+        <term>Bewertungskennzahlen (KGV/FCF)</term>
+        <term>Peer-Group-Vergleich</term>
+        <term>Quartalsberichterstattung</term>
+        <term>Risiko- &amp; Evidenzprüfung</term>
+      </fachbegriffe>
+    </domain>
+    <domain name="Software Engineering">
+      <keywords>
+        <keyword>python</keyword>
+        <keyword>typescript</keyword>
+        <keyword>sql</keyword>
+        <keyword>rust</keyword>
+        <keyword>go</keyword>
+        <keyword>java</keyword>
+        <keyword>fastapi</keyword>
+        <keyword>react</keyword>
+        <keyword>docker</keyword>
+        <keyword>dockerfile</keyword>
+        <keyword>multi-stage</keyword>
+        <keyword>oauth2-workflow</keyword>
+        <keyword>bash</keyword>
+        <keyword>bash-skript</keyword>
+        <keyword>skript</keyword>
+        <keyword>code</keyword>
+        <keyword>csv-duplikate</keyword>
+        <keyword>rest-api</keyword>
+        <keyword>datenbank-abfrage</keyword>
+        <keyword>json-datei</keyword>
+        <keyword>json-dateien</keyword>
+        <keyword>speicherleck</keyword>
+        <keyword>unit-tests</keyword>
+        <keyword>async-pipeline</keyword>
+        <keyword>excel-datei</keyword>
+        <keyword>pdf-text</keyword>
+        <keyword>logging</keyword>
+        <keyword>logging-system</keyword>
+        <keyword>backup</keyword>
+        <keyword>bibliothek</keyword>
+        <keyword>bibliotheken</keyword>
+        <keyword>speicherproblem</keyword>
+        <keyword>skaliere</keyword>
+        <keyword>projekt</keyword>
+        <keyword>webanwendung</keyword>
+        <keyword>agent</keyword>
+        <keyword>agenten</keyword>
+        <keyword>multi-agent</keyword>
+        <keyword>multi-agenten</keyword>
+        <keyword>validierungs-gate</keyword>
+        <keyword>endlosschleifen</keyword>
+        <keyword>halluziniert</keyword>
+        <keyword>modell</keyword>
+        <keyword>routet</keyword>
+        <keyword>architektur</keyword>
+        <keyword>sperren</keyword>
+        <keyword>pipeline</keyword>
+        <keyword>code-review-multi-agent</keyword>
+        <keyword>e-mail-triage-pipeline</keyword>
+        <keyword>kundenservice-routing-system</keyword>
+        <keyword>meeting-protokoll-extraktor</keyword>
+        <keyword>finanzbericht-analysten-team</keyword>
+        <keyword>seo-content-prüfer</keyword>
+        <keyword>compliance-prüf-workflow</keyword>
+        <keyword>daten</keyword>
+        <keyword>speichern</keyword>
+        <keyword>system</keyword>
+      </keywords>
+      <required_slots>
+        <slot>Technologie / Sprache oder Architektur</slot>
+        <slot>Konkretes technisches Ziel</slot>
+      </required_slots>
+      <fachbegriffe>
+        <term>Softwarearchitektur</term>
+        <term>Laufzeit- &amp; Speichereffizienz</term>
+        <term>Fehlerbehandlung &amp; Testbarkeit</term>
+        <term>API-/Systemintegration</term>
+        <term>Deterministische Validierung</term>
+      </fachbegriffe>
+    </domain>
+    <domain name="Law">
+      <keywords>
+        <keyword>rechtlich</keyword>
+        <keyword>kündigungsfrist</keyword>
+        <keyword>mietminderung</keyword>
+        <keyword>dsgvo-einwilligung</keyword>
+        <keyword>werkvertrag</keyword>
+        <keyword>geheimhaltungsvereinbarung</keyword>
+        <keyword>urheberrecht</keyword>
+        <keyword>urheberrechte</keyword>
+        <keyword>gewährleistung</keyword>
+        <keyword>abmahnung</keyword>
+        <keyword>widerrufsrecht</keyword>
+        <keyword>widerrufsbelehrung</keyword>
+        <keyword>arbeitszeugnis</keyword>
+        <keyword>heizungsausfall</keyword>
+        <keyword>gericht</keyword>
+        <keyword>gewerbliche</keyword>
+        <keyword>source</keyword>
+        <keyword>ki-generiertem</keyword>
+        <keyword>fristen</keyword>
+        <keyword>frist</keyword>
+        <keyword>gewerbemietvertrag</keyword>
+        <keyword>rechtsberatung</keyword>
+        <keyword>gesetzlichen</keyword>
+        <keyword>grundlagen</keyword>
+        <keyword>schriftliche</keyword>
+        <keyword>schriftlichen</keyword>
+        <keyword>mündliche</keyword>
+        <keyword>vereinbarung</keyword>
+        <keyword>standardvertrag</keyword>
+        <keyword>ausnahme</keyword>
+        <keyword>firma</keyword>
+        <keyword>fallstricke</keyword>
+        <keyword>formular</keyword>
+        <keyword>rechtlichen</keyword>
+        <keyword>formuliere</keyword>
+        <keyword>sichere</keyword>
+        <keyword>entspricht</keyword>
+        <keyword>kunden</keyword>
+        <keyword>gelten</keyword>
+      </keywords>
+      <required_slots>
+        <slot>Rechtsgebiet / Sachverhalt</slot>
+        <slot>Vertraglicher oder zeitlicher Kontext</slot>
+      </required_slots>
+      <fachbegriffe>
+        <term>Normen- &amp; Fristenprüfung</term>
+        <term>Vertragsrechtliche Einordnung</term>
+        <term>Haftungs- &amp; Ausnahmetatbestände</term>
+        <term>Rechtsquellen-Treue (ohne Spekulation)</term>
+      </fachbegriffe>
+    </domain>
+    <domain name="Health">
+      <keywords>
+        <keyword>arzt</keyword>
+        <keyword>symptome</keyword>
+        <keyword>beschwerden</keyword>
+        <keyword>kopfschmerzen</keyword>
+        <keyword>eisenmangel</keyword>
+        <keyword>schlafstörungen</keyword>
+        <keyword>blutdruckmessung</keyword>
+        <keyword>rückenschmerzen</keyword>
+        <keyword>vitamin-d-dosierung</keyword>
+        <keyword>allergie-symptome</keyword>
+        <keyword>kniebelastung</keyword>
+        <keyword>ruhepuls-schwankungen</keyword>
+        <keyword>sodbrennen</keyword>
+        <keyword>medizinisch</keyword>
+        <keyword>evidenzbasierten</keyword>
+        <keyword>hausmittel</keyword>
+        <keyword>befund</keyword>
+        <keyword>schmerzmittel</keyword>
+        <keyword>nicht-medikamentöse</keyword>
+        <keyword>nicht-medikamentösen</keyword>
+        <keyword>therapien</keyword>
+        <keyword>stressreduktion</keyword>
+        <keyword>magen</keyword>
+        <keyword>nüchternen</keyword>
+        <keyword>warnzeichen</keyword>
+        <keyword>fieber</keyword>
+        <keyword>ernährung</keyword>
+        <keyword>stress</keyword>
+        <keyword>bildschirmarbeit</keyword>
+        <keyword>übungen</keyword>
+        <keyword>erwachsenen</keyword>
+        <keyword>wann</keyword>
+        <keyword>alltag</keyword>
+        <keyword>abweichungen</keyword>
+        <keyword>interpretiert</keyword>
+      </keywords>
+      <required_slots>
+        <slot>Symptom / Gesundheitsthema</slot>
+        <slot>Dauer / Ausprägung oder Ausschlusskriterium</slot>
+      </required_slots>
+      <fachbegriffe>
+        <term>Evidenzbasierte Medizin</term>
+        <term>Differentialdiagnostische Hinweise</term>
+        <term>Red-Flag-Warnzeichen</term>
+        <term>Patientenverständliche Aufklärung</term>
+      </fachbegriffe>
+    </domain>
+    <domain name="Science/Math">
+      <keywords>
+        <keyword>quantenverschränkung</keyword>
+        <keyword>quantenmechanische</keyword>
+        <keyword>verschränkung</keyword>
+        <keyword>bayes-theorem</keyword>
+        <keyword>fourier-transformation</keyword>
+        <keyword>signale</keyword>
+        <keyword>signalen</keyword>
+        <keyword>photosynthese</keyword>
+        <keyword>thermodynamik</keyword>
+        <keyword>hauptsatz</keyword>
+        <keyword>regression</keyword>
+        <keyword>crispr-cas9</keyword>
+        <keyword>treibhauseffekt</keyword>
+        <keyword>treibhauseffekts</keyword>
+        <keyword>elektrolyse</keyword>
+        <keyword>wasser</keyword>
+        <keyword>reibung</keyword>
+        <keyword>berechnung</keyword>
+        <keyword>signifikanz</keyword>
+        <keyword>statistische</keyword>
+        <keyword>formel</keyword>
+        <keyword>näherung</keyword>
+        <keyword>linearisierung</keyword>
+        <keyword>extremwerten</keyword>
+        <keyword>temperatur</keyword>
+        <keyword>versuch</keyword>
+        <keyword>prinzip</keyword>
+        <keyword>vorwissen</keyword>
+        <keyword>technik</keyword>
+        <keyword>benötigt</keyword>
+        <keyword>besagt</keyword>
+        <keyword>erkläre</keyword>
+        <keyword>biologische</keyword>
+        <keyword>anschaulich</keyword>
+        <keyword>hitze</keyword>
+        <keyword>warum</keyword>
+        <keyword>plötzlich</keyword>
+      </keywords>
+      <required_slots>
+        <slot>Wissenschaftliches Konzept / Modell</slot>
+        <slot>Erklärungs- oder Berechnungsziel</slot>
+      </required_slots>
+      <fachbegriffe>
+        <term>Mathematisch-naturwissenschaftliche Herleitung</term>
+        <term>Gültigkeitsbereich &amp; Randbedingungen</term>
+        <term>Formale Präzision</term>
+        <term>Anwendungsbezug</term>
+      </fachbegriffe>
+    </domain>
+    <domain name="Humanities">
+      <keywords>
+        <keyword>weimarer</keyword>
+        <keyword>republik</keyword>
+        <keyword>kant</keyword>
+        <keyword>immanuel</keyword>
+        <keyword>imperativ</keyword>
+        <keyword>kategorischen</keyword>
+        <keyword>industrialisierung</keyword>
+        <keyword>literatur</keyword>
+        <keyword>europäische</keyword>
+        <keyword>stoizismus</keyword>
+        <keyword>philosophische</keyword>
+        <keyword>strömung</keyword>
+        <keyword>gutenberg</keyword>
+        <keyword>buchdruck</keyword>
+        <keyword>aufklärung</keyword>
+        <keyword>bauhaus-architektur</keyword>
+        <keyword>französische</keyword>
+        <keyword>revolution</keyword>
+        <keyword>römische</keyword>
+        <keyword>ethik</keyword>
+        <keyword>epoche</keyword>
+        <keyword>historisch</keyword>
+        <keyword>historischen</keyword>
+        <keyword>ereignisse</keyword>
+        <keyword>werk</keyword>
+        <keyword>bild</keyword>
+        <keyword>bildkonzept</keyword>
+        <keyword>prompt</keyword>
+        <keyword>promp-konzept</keyword>
+        <keyword>fotorealismus</keyword>
+        <keyword>fotorealistische</keyword>
+        <keyword>aquarell-stil</keyword>
+        <keyword>farbpalette</keyword>
+        <keyword>lichtstimmung</keyword>
+        <keyword>akzentlicht</keyword>
+        <keyword>perspektive</keyword>
+        <keyword>gewächshaus</keyword>
+        <keyword>logo</keyword>
+        <keyword>leuchtturms</keyword>
+        <keyword>kaffeemaschine</keyword>
+        <keyword>cyberpunk-bibliothek</keyword>
+        <keyword>monstera</keyword>
+        <keyword>holzhauses</keyword>
+        <keyword>stil</keyword>
+        <keyword>kühle</keyword>
+        <keyword>blauem</keyword>
+        <keyword>warmer</keyword>
+        <keyword>haus</keyword>
+      </keywords>
+      <required_slots>
+        <slot>Kultur-/Design-Thema oder Motiv</slot>
+        <slot>Epoche / Stilrichtung oder Kontext</slot>
+      </required_slots>
+      <fachbegriffe>
+        <term>Geistes- &amp; Kulturwissenschaft</term>
+        <term>Historisch-ästhetische Einordnung</term>
+        <term>Visuelle Komposition &amp; Stilistik</term>
+        <term>Quellen- &amp; Kontextbezug</term>
+      </fachbegriffe>
+    </domain>
+  </domains>
+  <disciplines>
+    <discipline name="Code-Generierung">
+      <keyword>python</keyword>
+      <keyword>typescript</keyword>
+      <keyword>sql</keyword>
+      <keyword>rust</keyword>
+      <keyword>go</keyword>
+      <keyword>java</keyword>
+      <keyword>fastapi</keyword>
+      <keyword>react</keyword>
+      <keyword>docker</keyword>
+      <keyword>dockerfile</keyword>
+      <keyword>multi-stage</keyword>
+      <keyword>oauth2-workflow</keyword>
+      <keyword>bash</keyword>
+      <keyword>bash-skript</keyword>
+      <keyword>skript</keyword>
+      <keyword>code</keyword>
+      <keyword>csv-duplikate</keyword>
+      <keyword>rest-api</keyword>
+      <keyword>datenbank-abfrage</keyword>
+      <keyword>speicherleck</keyword>
+      <keyword>unit-tests</keyword>
+      <keyword>async-pipeline</keyword>
+      <keyword>bibliothek</keyword>
+      <keyword>bibliotheken</keyword>
+      <keyword>json-dateien</keyword>
+    </discipline>
+    <discipline name="Multi-Agent-Erstellung">
+      <keyword>agent</keyword>
+      <keyword>agenten</keyword>
+      <keyword>multi-agent</keyword>
+      <keyword>multi-agenten</keyword>
+      <keyword>validierungs-gate</keyword>
+      <keyword>endlosschleifen</keyword>
+      <keyword>routet</keyword>
+      <keyword>sperren</keyword>
+      <keyword>workflow</keyword>
+      <keyword>triage-pipeline</keyword>
+      <keyword>e-mail-triage-pipeline</keyword>
+      <keyword>routing-system</keyword>
+      <keyword>extraktor</keyword>
+      <keyword>analysten-team</keyword>
+      <keyword>prüf-workflow</keyword>
+      <keyword>code-review-multi-agent</keyword>
+    </discipline>
+    <discipline name="Bildgenerierung">
+      <keyword>bild</keyword>
+      <keyword>bildkonzept</keyword>
+      <keyword>fotorealismus</keyword>
+      <keyword>fotorealistische</keyword>
+      <keyword>aquarell-stil</keyword>
+      <keyword>farbpalette</keyword>
+      <keyword>lichtstimmung</keyword>
+      <keyword>akzentlicht</keyword>
+      <keyword>perspektive</keyword>
+      <keyword>licht</keyword>
+      <keyword>logo</keyword>
+      <keyword>gemälde</keyword>
+      <keyword>produktfoto</keyword>
+      <keyword>illustration</keyword>
+      <keyword>render</keyword>
+      <keyword>entwurf</keyword>
+      <keyword>stil</keyword>
+      <keyword>bauhaus-architektur</keyword>
+      <keyword>cyberpunk-bibliothek</keyword>
+      <keyword>promp-konzept</keyword>
+    </discipline>
+    <discipline name="Analyse/Faktenprüfung">
+      <keyword>kgv</keyword>
+      <keyword>umsatzwachstum</keyword>
+      <keyword>cashflow</keyword>
+      <keyword>dividendenrendite</keyword>
+      <keyword>quartalszahlen</keyword>
+      <keyword>quartalsbericht</keyword>
+      <keyword>margenentwicklung</keyword>
+      <keyword>marge</keyword>
+      <keyword>verschuldungsgrad</keyword>
+      <keyword>risiken</keyword>
+      <keyword>rechtlich</keyword>
+      <keyword>kündigungsfrist</keyword>
+      <keyword>mietminderung</keyword>
+      <keyword>dsgvo-einwilligung</keyword>
+      <keyword>werkvertrag</keyword>
+      <keyword>symptome</keyword>
+      <keyword>beschwerden</keyword>
+      <keyword>evidenzbasierten</keyword>
+      <keyword>befund</keyword>
+      <keyword>warnzeichen</keyword>
+      <keyword>statistische</keyword>
+      <keyword>signifikanz</keyword>
+      <keyword>vergleichen</keyword>
+      <keyword>prüfen</keyword>
+      <keyword>kennzahl</keyword>
+      <keyword>analysieren</keyword>
+      <keyword>analysiere</keyword>
+    </discipline>
+    <discipline name="Textgenerierung">
+      <keyword>erklären</keyword>
+      <keyword>erkläre</keyword>
+      <keyword>essen</keyword>
+      <keyword>pizza</keyword>
+      <keyword>döner</keyword>
+      <keyword>sushi</keyword>
+      <keyword>ramen</keyword>
+      <keyword>burger</keyword>
+      <keyword>salat</keyword>
+      <keyword>pasta</keyword>
+      <keyword>falafel</keyword>
+      <keyword>curry</keyword>
+      <keyword>schnitzel</keyword>
+      <keyword>adresse</keyword>
+      <keyword>restaurant</keyword>
+      <keyword>zusammenfassen</keyword>
+      <keyword>beschreibung</keyword>
+      <keyword>epoche</keyword>
+      <keyword>historisch</keyword>
+      <keyword>vorwissen</keyword>
+      <keyword>café</keyword>
+      <keyword>frühstücken</keyword>
+    </discipline>
+  </disciplines>
+  <learned_observations observations="2673" updated_at="2026-12-08T22:58:14.998940">
+    <domain_counts>
+      <entry word="aapl" domain="Business/Finance" count="3.0000" />
+      <entry word="abgeschlossen" domain="Law" count="3.0000" />
+      <entry word="abmahnung" domain="Law" count="3.0000" />
+      <entry word="abweichungen" domain="Health" count="3.0000" />
+      <entry word="aktie" domain="Business/Finance" count="3.0000" />
+      <entry word="aktuell" domain="Business/Finance" count="2.5694" />
+      <entry word="akzentlicht" domain="Humanities" count="3.0000" />
+      <entry word="alltag" domain="Health" count="3.0000" />
+      <entry word="amzn" domain="Business/Finance" count="3.0000" />
+      <entry word="analysiere" domain="Business/Finance" count="2.2938" />
+      <entry word="analysieren" domain="Business/Finance" count="3.0000" />
+      <entry word="anschaulich" domain="Science/Math" count="3.0000" />
+      <entry word="aquarell-stil" domain="Humanities" count="3.0000" />
+      <entry word="arzt" domain="Health" count="2.5390" />
+      <entry word="asml" domain="Business/Finance" count="3.0000" />
+      <entry word="async-pipeline" domain="Software Engineering" count="3.0000" />
+      <entry word="aufklärung" domain="Humanities" count="3.0000" />
+      <entry word="automatischen" domain="Software Engineering" count="3.0000" />
+      <entry word="backup" domain="Software Engineering" count="3.0000" />
+      <entry word="bash-skript" domain="Software Engineering" count="3.0000" />
+      <entry word="bauhaus-architektur" domain="Humanities" count="3.0000" />
+      <entry word="bayes-theorem" domain="Science/Math" count="3.0000" />
+      <entry word="benötigt" domain="Science/Math" count="3.0000" />
+      <entry word="berechne" domain="Business/Finance" count="3.0000" />
+      <entry word="berechnen" domain="Business/Finance" count="3.0000" />
+      <entry word="berechnung" domain="Science/Math" count="3.0000" />
+      <entry word="berlin" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="besagt" domain="Science/Math" count="3.0000" />
+      <entry word="besten" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="bestimmung" domain="Science/Math" count="3.0000" />
+      <entry word="bild" domain="Humanities" count="3.0000" />
+      <entry word="bildkonzept" domain="Humanities" count="3.0000" />
+      <entry word="bildschirmarbeit" domain="Health" count="3.0000" />
+      <entry word="biologische" domain="Science/Math" count="3.0000" />
+      <entry word="blauem" domain="Humanities" count="3.0000" />
+      <entry word="blutdruckmessung" domain="Health" count="3.0000" />
+      <entry word="branchenvergleich" domain="Business/Finance" count="3.0000" />
+      <entry word="brauche" domain="Law" count="3.0000" />
+      <entry word="buchdruck" domain="Humanities" count="3.0000" />
+      <entry word="burger" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="caf" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="cashflow" domain="Business/Finance" count="3.0000" />
+      <entry word="chronische" domain="Health" count="3.0000" />
+      <entry word="code" domain="Law" count="3.0000" />
+      <entry word="code-review-multi-agent" domain="Software Engineering" count="3.0000" />
+      <entry word="crispr-cas9" domain="Science/Math" count="3.0000" />
+      <entry word="csv-duplikate" domain="Software Engineering" count="3.0000" />
+      <entry word="cyberpunk-bibliothek" domain="Humanities" count="3.0000" />
+      <entry word="darf" domain="Law" count="2.5007" />
+      <entry word="daten" domain="Software Engineering" count="2.5445" />
+      <entry word="datenbank-abfrage" domain="Software Engineering" count="3.0000" />
+      <entry word="dividendenrendite" domain="Business/Finance" count="3.0000" />
+      <entry word="dockerfile" domain="Software Engineering" count="3.0000" />
+      <entry word="dsgvo-einwilligung" domain="Law" count="3.0000" />
+      <entry word="döner" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="düsseldorf" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="e-mail-triage-pipeline" domain="Software Engineering" count="3.0000" />
+      <entry word="eisenmangel" domain="Health" count="3.0000" />
+      <entry word="elektrolyse" domain="Science/Math" count="3.0000" />
+      <entry word="endlosschleifen" domain="Software Engineering" count="3.0000" />
+      <entry word="entfernen" domain="Software Engineering" count="3.0000" />
+      <entry word="entspricht" domain="Law" count="3.0000" />
+      <entry word="ereignisse" domain="Humanities" count="3.0000" />
+      <entry word="erkläre" domain="Science/Math" count="3.0000" />
+      <entry word="erstelle" domain="Humanities" count="3.0000" />
+      <entry word="erwachsenen" domain="Health" count="3.0000" />
+      <entry word="essen" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="europäische" domain="Humanities" count="3.0000" />
+      <entry word="extremwerten" domain="Science/Math" count="3.0000" />
+      <entry word="fallstricke" domain="Law" count="3.0000" />
+      <entry word="farbpalette" domain="Humanities" count="3.0000" />
+      <entry word="fastapi" domain="Software Engineering" count="3.0000" />
+      <entry word="fieber" domain="Health" count="2.5390" />
+      <entry word="fladenbrot" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="formel" domain="Science/Math" count="3.0000" />
+      <entry word="formular" domain="Law" count="3.0000" />
+      <entry word="formuliere" domain="Law" count="3.0000" />
+      <entry word="fotorealistische" domain="Humanities" count="3.0000" />
+      <entry word="fourier-transformation" domain="Science/Math" count="3.0000" />
+      <entry word="französische" domain="Humanities" count="3.0000" />
+      <entry word="fristen" domain="Law" count="3.0000" />
+      <entry word="frühstücken" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="funktionsweise" domain="Science/Math" count="3.0000" />
+      <entry word="geheimhaltungsvereinbarung" domain="Law" count="3.0000" />
+      <entry word="gehen" domain="Health" count="1.6959" />
+      <entry word="gelten" domain="Law" count="3.0000" />
+      <entry word="gemütliches" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="gericht" domain="Law" count="3.0000" />
+      <entry word="gesetzlichen" domain="Law" count="3.0000" />
+      <entry word="gewerbemietvertrag" domain="Law" count="3.0000" />
+      <entry word="gewerbliche" domain="Law" count="3.0000" />
+      <entry word="gewichten" domain="Business/Finance" count="3.0000" />
+      <entry word="gewährleistung" domain="Law" count="3.0000" />
+      <entry word="geöffnet" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="glutenfrei" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="googl" domain="Business/Finance" count="3.0000" />
+      <entry word="greifen" domain="Law" count="3.0000" />
+      <entry word="gut" domain="Alltag/Lokal &amp; Konsum" count="2.8306" />
+      <entry word="gutes" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="gültig" domain="Law" count="3.0000" />
+      <entry word="hamburg" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="hauptsatz" domain="Science/Math" count="3.0000" />
+      <entry word="hauptursachen" domain="Humanities" count="3.0000" />
+      <entry word="haus" domain="Humanities" count="3.0000" />
+      <entry word="hausmittel" domain="Health" count="3.0000" />
+      <entry word="heizungsausfall" domain="Law" count="3.0000" />
+      <entry word="helfen" domain="Health" count="3.0000" />
+      <entry word="hinzu" domain="Software Engineering" count="3.0000" />
+      <entry word="historischen" domain="Humanities" count="3.0000" />
+      <entry word="immanuel" domain="Humanities" count="3.0000" />
+      <entry word="imperativ" domain="Humanities" count="3.0000" />
+      <entry word="industrialisierung" domain="Humanities" count="3.0000" />
+      <entry word="interpretiert" domain="Health" count="3.0000" />
+      <entry word="json-dateien" domain="Software Engineering" count="3.0000" />
+      <entry word="kant" domain="Humanities" count="3.0000" />
+      <entry word="kategorischen" domain="Humanities" count="3.0000" />
+      <entry word="kgv" domain="Business/Finance" count="3.0000" />
+      <entry word="ki-generiertem" domain="Law" count="3.0000" />
+      <entry word="kniebelastung" domain="Health" count="3.0000" />
+      <entry word="knoblauch" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="kopfschmerzen" domain="Health" count="3.0000" />
+      <entry word="kunden" domain="Law" count="3.0000" />
+      <entry word="kurs-umsatz-verhältnis" domain="Business/Finance" count="3.0000" />
+      <entry word="köln" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="kühle" domain="Humanities" count="3.0000" />
+      <entry word="kündigungsfrist" domain="Law" count="3.0000" />
+      <entry word="lautet" domain="Science/Math" count="3.0000" />
+      <entry word="leipzig" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="lichtstimmung" domain="Humanities" count="3.0000" />
+      <entry word="lieber" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="linearisierung" domain="Science/Math" count="3.0000" />
+      <entry word="literatur" domain="Humanities" count="3.0000" />
+      <entry word="logging-system" domain="Software Engineering" count="2.5445" />
+      <entry word="lokal" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="läuft" domain="Science/Math" count="3.0000" />
+      <entry word="lösten" domain="Humanities" count="3.0000" />
+      <entry word="magen" domain="Health" count="3.0000" />
+      <entry word="marge" domain="Business/Finance" count="3.0000" />
+      <entry word="meta" domain="Business/Finance" count="3.0000" />
+      <entry word="mietminderung" domain="Law" count="3.0000" />
+      <entry word="mit" domain="Humanities" count="3.0000" />
+      <entry word="modell" domain="Science/Math" count="3.0000" />
+      <entry word="msft" domain="Business/Finance" count="3.0000" />
+      <entry word="multi-agenten" domain="Software Engineering" count="3.0000" />
+      <entry word="multi-stage" domain="Software Engineering" count="3.0000" />
+      <entry word="münchen" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="mündliche" domain="Law" count="3.0000" />
+      <entry word="müssen" domain="Business/Finance" count="3.0000" />
+      <entry word="nehmen" domain="Health" count="3.0000" />
+      <entry word="nicht-medikamentöse" domain="Health" count="3.0000" />
+      <entry word="normalen" domain="Health" count="3.0000" />
+      <entry word="nvda" domain="Business/Finance" count="3.0000" />
+      <entry word="nüchternen" domain="Health" count="3.0000" />
+      <entry word="oauth2-workflow" domain="Software Engineering" count="3.0000" />
+      <entry word="operative" domain="Business/Finance" count="3.0000" />
+      <entry word="pasta" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="philosophische" domain="Humanities" count="3.0000" />
+      <entry word="pizza" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="prinzip" domain="Science/Math" count="3.0000" />
+      <entry word="promp-konzept" domain="Humanities" count="3.0000" />
+      <entry word="python" domain="Software Engineering" count="3.0000" />
+      <entry word="quantenmechanische" domain="Science/Math" count="3.0000" />
+      <entry word="quartal" domain="Business/Finance" count="3.0000" />
+      <entry word="quartalsbericht" domain="Business/Finance" count="3.0000" />
+      <entry word="quartalszahlen" domain="Business/Finance" count="3.0000" />
+      <entry word="ramen" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="rechtlich" domain="Law" count="3.0000" />
+      <entry word="rechtlichen" domain="Law" count="3.0000" />
+      <entry word="regression" domain="Science/Math" count="3.0000" />
+      <entry word="reibung" domain="Science/Math" count="3.0000" />
+      <entry word="republik" domain="Humanities" count="3.0000" />
+      <entry word="restaurant" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="revolution" domain="Humanities" count="3.0000" />
+      <entry word="richtige" domain="Health" count="3.0000" />
+      <entry word="risiken" domain="Business/Finance" count="3.0000" />
+      <entry word="rust" domain="Software Engineering" count="3.0000" />
+      <entry word="rückenschmerzen" domain="Health" count="3.0000" />
+      <entry word="sap" domain="Business/Finance" count="3.0000" />
+      <entry word="scharf" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="schlafstörungen" domain="Health" count="3.0000" />
+      <entry word="schmerzmittel" domain="Health" count="3.0000" />
+      <entry word="schreibe" domain="Software Engineering" count="3.0000" />
+      <entry word="schriftlichen" domain="Law" count="3.0000" />
+      <entry word="sichere" domain="Law" count="3.0000" />
+      <entry word="sicheren" domain="Software Engineering" count="3.0000" />
+      <entry word="sie.de" domain="Business/Finance" count="3.0000" />
+      <entry word="siemens" domain="Business/Finance" count="3.0000" />
+      <entry word="signalen" domain="Science/Math" count="3.0000" />
+      <entry word="signifikanz" domain="Science/Math" count="3.0000" />
+      <entry word="skript" domain="Software Engineering" count="3.0000" />
+      <entry word="sodbrennen" domain="Health" count="3.0000" />
+      <entry word="sonntags" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="source" domain="Law" count="3.0000" />
+      <entry word="speicherleck" domain="Software Engineering" count="3.0000" />
+      <entry word="speichern" domain="Software Engineering" count="2.5445" />
+      <entry word="sql" domain="Software Engineering" count="2.5446" />
+      <entry word="statistische" domain="Science/Math" count="3.0000" />
+      <entry word="steht" domain="Business/Finance" count="3.0000" />
+      <entry word="steuereffekten" domain="Business/Finance" count="3.0000" />
+      <entry word="stil" domain="Humanities" count="3.0000" />
+      <entry word="stoizismus" domain="Humanities" count="3.0000" />
+      <entry word="stressreduktion" domain="Health" count="3.0000" />
+      <entry word="strömung" domain="Humanities" count="3.0000" />
+      <entry word="stuttgart" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="stärker" domain="Business/Finance" count="3.0000" />
+      <entry word="suche" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="sushi" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="symptome" domain="Health" count="3.0000" />
+      <entry word="system" domain="Software Engineering" count="3.0000" />
+      <entry word="thailändische" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="therapien" domain="Health" count="3.0000" />
+      <entry word="thermodynamik" domain="Science/Math" count="3.0000" />
+      <entry word="treibhauseffekts" domain="Science/Math" count="3.0000" />
+      <entry word="tsla" domain="Business/Finance" count="3.0000" />
+      <entry word="typescript" domain="Software Engineering" count="3.0000" />
+      <entry word="umsatzwachstum" domain="Business/Finance" count="3.0000" />
+      <entry word="unit-tests" domain="Software Engineering" count="3.0000" />
+      <entry word="urheberrechte" domain="Law" count="3.0000" />
+      <entry word="validierungs-gate" domain="Software Engineering" count="3.0000" />
+      <entry word="veganen" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="vergleiche" domain="Business/Finance" count="3.0000" />
+      <entry word="vergleichen" domain="Business/Finance" count="3.0000" />
+      <entry word="vernachlässigen" domain="Science/Math" count="3.0000" />
+      <entry word="verschränkung" domain="Science/Math" count="3.0000" />
+      <entry word="verschuldungsgrad" domain="Business/Finance" count="3.0000" />
+      <entry word="vitamin-d-dosierung" domain="Health" count="3.0000" />
+      <entry word="vor" domain="Law" count="2.6910" />
+      <entry word="vorgaben" domain="Law" count="3.0000" />
+      <entry word="wann" domain="Health" count="2.5390" />
+      <entry word="warmer" domain="Humanities" count="3.0000" />
+      <entry word="wasser" domain="Science/Math" count="3.0000" />
+      <entry word="webanwendung" domain="Software Engineering" count="3.0000" />
+      <entry word="weimarer" domain="Humanities" count="3.0000" />
+      <entry word="werkvertrag" domain="Law" count="3.0000" />
+      <entry word="widerrufsbelehrung" domain="Law" count="3.0000" />
+      <entry word="wlan" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="zubereiten" domain="Alltag/Lokal &amp; Konsum" count="3.0000" />
+      <entry word="zugeordnet" domain="Humanities" count="3.0000" />
+      <entry word="übungen" domain="Health" count="3.0000" />
+    </domain_counts>
+    <discipline_counts>
+      <entry word="aapl" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="abgeschlossen" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="abmahnung" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="aktie" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="aktuell" discipline="Analyse/Faktenprüfung" count="1.4491" />
+      <entry word="akzentlicht" discipline="Bildgenerierung" count="3.0000" />
+      <entry word="amzn" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="analysiere" discipline="Analyse/Faktenprüfung" count="2.0528" />
+      <entry word="analysieren" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="anschaulich" discipline="Textgenerierung" count="2.6605" />
+      <entry word="aquarell-stil" discipline="Bildgenerierung" count="3.0000" />
+      <entry word="asml" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="async-pipeline" discipline="Code-Generierung" count="2.9128" />
+      <entry word="automatischen" discipline="Code-Generierung" count="3.0000" />
+      <entry word="backup" discipline="Code-Generierung" count="3.0000" />
+      <entry word="bash-skript" discipline="Code-Generierung" count="3.0000" />
+      <entry word="bauhaus-architektur" discipline="Bildgenerierung" count="3.0000" />
+      <entry word="bayes-theorem" discipline="Textgenerierung" count="2.6605" />
+      <entry word="berechne" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="berechnen" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="berechnung" discipline="Textgenerierung" count="3.0000" />
+      <entry word="berlin" discipline="Textgenerierung" count="3.0000" />
+      <entry word="besten" discipline="Textgenerierung" count="3.0000" />
+      <entry word="bild" discipline="Bildgenerierung" count="3.0000" />
+      <entry word="bildkonzept" discipline="Bildgenerierung" count="3.0000" />
+      <entry word="biologische" discipline="Textgenerierung" count="3.0000" />
+      <entry word="blauem" discipline="Bildgenerierung" count="3.0000" />
+      <entry word="branchenvergleich" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="brauche" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="burger" discipline="Textgenerierung" count="3.0000" />
+      <entry word="caf" discipline="Textgenerierung" count="2.7696" />
+      <entry word="cashflow" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="code-review-multi-agent" discipline="Multi-Agent-Erstellung" count="2.6837" />
+      <entry word="crispr-cas9" discipline="Textgenerierung" count="3.0000" />
+      <entry word="csv-duplikate" discipline="Code-Generierung" count="3.0000" />
+      <entry word="cyberpunk-bibliothek" discipline="Bildgenerierung" count="3.0000" />
+      <entry word="darf" discipline="Analyse/Faktenprüfung" count="2.1866" />
+      <entry word="datenbank-abfrage" discipline="Code-Generierung" count="3.0000" />
+      <entry word="dividendenrendite" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="dockerfile" discipline="Code-Generierung" count="2.7759" />
+      <entry word="dsgvo-einwilligung" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="döner" discipline="Textgenerierung" count="3.0000" />
+      <entry word="düsseldorf" discipline="Textgenerierung" count="3.0000" />
+      <entry word="e-mail-triage-pipeline" discipline="Multi-Agent-Erstellung" count="3.0000" />
+      <entry word="eisenmangel" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="endlosschleifen" discipline="Multi-Agent-Erstellung" count="3.0000" />
+      <entry word="entfernen" discipline="Code-Generierung" count="3.0000" />
+      <entry word="entspricht" discipline="Analyse/Faktenprüfung" count="1.2518" />
+      <entry word="ereignisse" discipline="Textgenerierung" count="3.0000" />
+      <entry word="erkläre" discipline="Textgenerierung" count="3.0000" />
+      <entry word="erstelle" discipline="Bildgenerierung" count="3.0000" />
+      <entry word="essen" discipline="Textgenerierung" count="3.0000" />
+      <entry word="fallstricke" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="farbpalette" discipline="Bildgenerierung" count="3.0000" />
+      <entry word="fastapi" discipline="Code-Generierung" count="2.9128" />
+      <entry word="fladenbrot" discipline="Textgenerierung" count="3.0000" />
+      <entry word="formular" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="formuliere" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="fotorealistische" discipline="Bildgenerierung" count="3.0000" />
+      <entry word="französische" discipline="Textgenerierung" count="3.0000" />
+      <entry word="fristen" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="frühstücken" discipline="Textgenerierung" count="3.0000" />
+      <entry word="funktionsweise" discipline="Textgenerierung" count="3.0000" />
+      <entry word="gelten" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="gemütliches" discipline="Textgenerierung" count="3.0000" />
+      <entry word="gesetzlichen" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="gewerbemietvertrag" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="gewerbliche" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="gewichten" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="gewährleistung" discipline="Analyse/Faktenprüfung" count="1.2518" />
+      <entry word="geöffnet" discipline="Textgenerierung" count="3.0000" />
+      <entry word="glutenfrei" discipline="Textgenerierung" count="3.0000" />
+      <entry word="googl" discipline="Analyse/Faktenprüfung" count="2.5393" />
+      <entry word="gut" discipline="Textgenerierung" count="2.2769" />
+      <entry word="gutes" discipline="Textgenerierung" count="3.0000" />
+      <entry word="hamburg" discipline="Textgenerierung" count="3.0000" />
+      <entry word="haus" discipline="Bildgenerierung" count="3.0000" />
+      <entry word="heizungsausfall" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="hinzu" discipline="Multi-Agent-Erstellung" count="2.6837" />
+      <entry word="historischen" discipline="Textgenerierung" count="3.0000" />
+      <entry word="immanuel" discipline="Textgenerierung" count="3.0000" />
+      <entry word="imperativ" discipline="Textgenerierung" count="3.0000" />
+      <entry word="json-dateien" discipline="Code-Generierung" count="3.0000" />
+      <entry word="kant" discipline="Textgenerierung" count="3.0000" />
+      <entry word="kategorischen" discipline="Textgenerierung" count="3.0000" />
+      <entry word="kgv" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="knoblauch" discipline="Textgenerierung" count="3.0000" />
+      <entry word="kunden" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="kurs-umsatz-verhältnis" discipline="Analyse/Faktenprüfung" count="2.5393" />
+      <entry word="köln" discipline="Textgenerierung" count="3.0000" />
+      <entry word="kühle" discipline="Bildgenerierung" count="3.0000" />
+      <entry word="kündigungsfrist" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="leipzig" discipline="Textgenerierung" count="3.0000" />
+      <entry word="lichtstimmung" discipline="Bildgenerierung" count="3.0000" />
+      <entry word="lieber" discipline="Textgenerierung" count="3.0000" />
+      <entry word="lokal" discipline="Textgenerierung" count="3.0000" />
+      <entry word="lösten" discipline="Textgenerierung" count="3.0000" />
+      <entry word="marge" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="meta" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="mietminderung" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="mit" discipline="Bildgenerierung" count="3.0000" />
+      <entry word="msft" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="multi-agenten" discipline="Multi-Agent-Erstellung" count="2.8186" />
+      <entry word="multi-stage" discipline="Code-Generierung" count="2.7759" />
+      <entry word="münchen" discipline="Textgenerierung" count="3.0000" />
+      <entry word="müssen" discipline="Analyse/Faktenprüfung" count="2.9719" />
+      <entry word="nvda" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="oauth2-workflow" discipline="Code-Generierung" count="3.0000" />
+      <entry word="operative" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="pasta" discipline="Textgenerierung" count="2.8954" />
+      <entry word="philosophische" discipline="Bildgenerierung" count="2.6434" />
+      <entry word="pizza" discipline="Textgenerierung" count="3.0000" />
+      <entry word="promp-konzept" discipline="Bildgenerierung" count="3.0000" />
+      <entry word="python" discipline="Code-Generierung" count="3.0000" />
+      <entry word="quartal" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="quartalsbericht" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="quartalszahlen" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="ramen" discipline="Textgenerierung" count="3.0000" />
+      <entry word="rechtlich" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="rechtlichen" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="regression" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="reibung" discipline="Textgenerierung" count="3.0000" />
+      <entry word="restaurant" discipline="Textgenerierung" count="3.0000" />
+      <entry word="revolution" discipline="Textgenerierung" count="3.0000" />
+      <entry word="risiken" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="rust" discipline="Code-Generierung" count="3.0000" />
+      <entry word="sap" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="scharf" discipline="Textgenerierung" count="2.8954" />
+      <entry word="schreibe" discipline="Code-Generierung" count="3.0000" />
+      <entry word="schriftlichen" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="sichere" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="sicheren" discipline="Code-Generierung" count="3.0000" />
+      <entry word="sie.de" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="siemens" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="signifikanz" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="skript" discipline="Code-Generierung" count="3.0000" />
+      <entry word="sonntags" discipline="Textgenerierung" count="3.0000" />
+      <entry word="speicherleck" discipline="Code-Generierung" count="2.9128" />
+      <entry word="sql" discipline="Code-Generierung" count="2.3899" />
+      <entry word="statistische" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="steht" discipline="Analyse/Faktenprüfung" count="2.5393" />
+      <entry word="steuereffekten" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="stil" discipline="Bildgenerierung" count="3.0000" />
+      <entry word="stoizismus" discipline="Bildgenerierung" count="2.6434" />
+      <entry word="strömung" discipline="Bildgenerierung" count="2.6434" />
+      <entry word="stuttgart" discipline="Textgenerierung" count="3.0000" />
+      <entry word="stärker" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="suche" discipline="Textgenerierung" count="2.7696" />
+      <entry word="sushi" discipline="Textgenerierung" count="3.0000" />
+      <entry word="symptome" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="system" discipline="Multi-Agent-Erstellung" count="2.8186" />
+      <entry word="thailändische" discipline="Textgenerierung" count="3.0000" />
+      <entry word="tsla" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="typescript" discipline="Multi-Agent-Erstellung" count="2.8186" />
+      <entry word="umsatzwachstum" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="unit-tests" discipline="Code-Generierung" count="3.0000" />
+      <entry word="validierungs-gate" discipline="Multi-Agent-Erstellung" count="2.6837" />
+      <entry word="veganen" discipline="Textgenerierung" count="3.0000" />
+      <entry word="vergleiche" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="vergleichen" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="vernachlässigen" discipline="Textgenerierung" count="3.0000" />
+      <entry word="verschuldungsgrad" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="vorgaben" discipline="Analyse/Faktenprüfung" count="1.2518" />
+      <entry word="warmer" discipline="Bildgenerierung" count="3.0000" />
+      <entry word="webanwendung" discipline="Code-Generierung" count="2.7759" />
+      <entry word="werkvertrag" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="widerrufsbelehrung" discipline="Analyse/Faktenprüfung" count="3.0000" />
+      <entry word="wlan" discipline="Textgenerierung" count="3.0000" />
+      <entry word="zubereiten" discipline="Textgenerierung" count="2.8954" />
+      <entry word="zugeordnet" discipline="Bildgenerierung" count="2.6434" />
+    </discipline_counts>
+  </learned_observations>
+  <metadata>
+    <enriched_term word="wann" domain="Health" source="local_context_learning" context="Ab wann sollte man bei Fieber zum Arzt gehen?" added_at="2026-12-08T22:50:37.165016" />
+    <enriched_term word="vergleiche" domain="Business/Finance" source="local_context_learning" context="Vergleiche die Dividendenrendite von AMZN vs. META (Option 4)" added_at="2026-12-08T22:50:38.076244" />
+    <enriched_term word="haus" domain="Humanities" source="local_context_learning" context="Erstelle ein Bildkonzept für ein Haus im Aquarell-Stil mit warmer Lichtstimmung (Option 78)" added_at="2026-12-08T22:50:38.174349" />
+    <enriched_term word="aktuell" domain="Business/Finance" source="local_context_learning" context="Wie steht das Kurs-Umsatz-Verhältnis von GOOGL aktuell (ID: 49)?" added_at="2026-12-08T22:50:38.287006" />
+    <enriched_term word="steht" domain="Business/Finance" source="local_context_learning" context="Wie steht das Kurs-Umsatz-Verhältnis von GOOGL aktuell (ID: 49)?" added_at="2026-12-08T22:50:38.304294" />
+    <enriched_term word="alltag" domain="Health" source="local_context_learning" context="Welche Übungen helfen bei einer akuten Kniebelastung im Alltag (ID: 36)?" added_at="2026-12-08T22:50:38.393979" />
+    <enriched_term word="abweichungen" domain="Health" source="local_context_learning" context="Wie interpretiert man Abweichungen bei einer normalen Blutdruckmessung (ID: 46)?" added_at="2026-12-08T22:50:38.464145" />
+    <enriched_term word="interpretiert" domain="Health" source="local_context_learning" context="Wie interpretiert man Abweichungen bei einer normalen Blutdruckmessung (ID: 46)?" added_at="2026-12-08T22:50:38.474350" />
+    <enriched_term word="daten" domain="Software Engineering" source="local_context_learning" context="Nein, das Logging-System darf keine personenbezogenen Daten speichern (Option 86)" added_at="2026-12-08T22:50:38.617642" />
+    <enriched_term word="speichern" domain="Software Engineering" source="local_context_learning" context="Nein, das Logging-System darf keine personenbezogenen Daten speichern (Option 86)" added_at="2026-12-08T22:50:38.629992" />
+    <enriched_term word="rechtlichen" domain="Law" source="local_context_learning" context="Welche rechtlichen Fallstricke gibt es bei einer Abmahnung (ID: 90)?" added_at="2026-12-08T22:50:38.694428" />
+    <enriched_term word="benötigt" domain="Science/Math" source="local_context_learning" context="Ja, das Modell benötigt eine Linearisierung bei Extremwerten (Option 49)" added_at="2026-12-08T22:50:38.764531" />
+    <enriched_term word="veganen" domain="Alltag/Lokal &amp; Konsum" source="local_context_learning" context="Ja genau, einen veganen Burger bitte (Option 41)" added_at="2026-12-08T22:50:38.843001" />
+    <enriched_term word="besten" domain="Alltag/Lokal &amp; Konsum" source="local_context_learning" context="Wo gibt es den besten Döner in München (ID: 88)?" added_at="2026-12-08T22:50:38.987315" />
+    <enriched_term word="system" domain="Software Engineering" source="local_context_learning" context="Nein, nimm bitte TypeScript für das neue Multi-Agenten System (Option 65)" added_at="2026-12-08T22:50:39.079838" />
+    <enriched_term word="formuliere" domain="Law" source="local_context_learning" context="Wie formuliere ich eine rechtlich sichere Widerrufsbelehrung (ID: 82)?" added_at="2026-12-08T22:50:39.144222" />
+    <enriched_term word="sichere" domain="Law" source="local_context_learning" context="Wie formuliere ich eine rechtlich sichere Widerrufsbelehrung (ID: 82)?" added_at="2026-12-08T22:50:39.155229" />
+    <enriched_term word="stärker" domain="Business/Finance" source="local_context_learning" context="Nein, wir müssen die Risiken im Quartalsbericht stärker gewichten (Option 17)" added_at="2026-12-08T22:50:39.269759" />
+    <enriched_term word="entspricht" domain="Law" source="local_context_learning" context="Ja, das entspricht den Vorgaben der gesetzlichen Gewährleistung (Option 52)" added_at="2026-12-08T22:50:39.425163" />
+    <enriched_term word="besagt" domain="Science/Math" source="local_context_learning" context="Was besagt das quantenmechanische Prinzip der Verschränkung (ID: 46)?" added_at="2026-12-08T22:50:39.567402" />
+    <enriched_term word="erkläre" domain="Science/Math" source="local_context_learning" context="Erkläre die biologische Funktionsweise von CRISPR-Cas9 (Option 18)" added_at="2026-12-08T22:50:39.659109" />
+    <enriched_term word="biologische" domain="Science/Math" source="local_context_learning" context="Erkläre die biologische Funktionsweise von CRISPR-Cas9 (Option 18)" added_at="2026-12-08T22:50:39.669586" />
+    <enriched_term word="kunden" domain="Law" source="local_context_learning" context="Nein, diese gesetzlichen Fristen gelten nur für gewerbliche Kunden (Option 55)" added_at="2026-12-08T22:50:39.784439" />
+    <enriched_term word="gelten" domain="Law" source="local_context_learning" context="Nein, diese gesetzlichen Fristen gelten nur für gewerbliche Kunden (Option 55)" added_at="2026-12-08T22:50:39.795268" />
+    <enriched_term word="suche" domain="Alltag/Lokal &amp; Konsum" source="local_context_learning" context="Ich suche ein gemütliches Café mit WLAN in Düsseldorf (Option 80)" added_at="2026-12-08T22:50:39.915355" />
+    <enriched_term word="anschaulich" domain="Science/Math" source="local_context_learning" context="Erkläre das Bayes-Theorem anschaulich mit einem Beispiel (Option 76)" added_at="2026-12-08T22:50:40.641556" />
+    <enriched_term word="hitze" domain="Science/Math" source="local_context_learning" context="Warum bricht die Photosynthese bei starker Hitze plötzlich ein?" added_at="2026-12-08T22:58:09.694739" />
+    <enriched_term word="warum" domain="Science/Math" source="local_context_learning" context="Warum bricht die Photosynthese bei starker Hitze plötzlich ein?" added_at="2026-12-08T22:58:09.713889" />
+    <enriched_term word="plötzlich" domain="Science/Math" source="local_context_learning" context="Warum bricht die Photosynthese bei starker Hitze plötzlich ein?" added_at="2026-12-08T22:58:09.728313" />
+    <enriched_term word="bestellen" domain="Alltag/Lokal &amp; Konsum" source="local_context_learning" context="Kann ich in Frankfurt abends noch Falafel ohne Sesam bestellen?" added_at="2026-12-08T22:58:09.798604" />
+  </metadata>
+</knowledge_base>

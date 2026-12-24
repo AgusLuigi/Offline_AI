@@ -1,0 +1,99 @@
+# Decision Tree & Routing Configuration
+# Phase 3: Decision Tree & Quellen-Routing
+# Version: 1.0
+
+routing:
+  # Anfragetypen und ihre Zielpfade
+  types:
+    html:
+      description: "Web-based research required"
+      tools: ["web_search", "web_fetch"]
+      sources: ["html_pages", "web_content"]
+      depth: 2  # Suchtiefe
+    
+    python:
+      description: "Code generation or analysis"
+      tools: ["code_generator", "code_analyzer", "python_exec"]
+      sources: ["python_files", "code_snippets"]
+      depth: 3
+    
+    legal:
+      description: "Legal inquiry - different search criteria"
+      tools: ["legal_search", "statute_lookup"]
+      sources: ["legal_database", "regulations"]
+      depth: 3
+      # Spezielles Kriterium: rechtliche Quellen priorisieren
+    
+    text:
+      description: "Text analysis and interpretation"
+      tools: ["text_analyzer", "nlp_processor"]
+      sources: ["text_documents", "articles"]
+      depth: 2
+    
+    history:
+      description: "Historical research"
+      tools: ["history_search", "archive_lookup"]
+      sources: ["historical_records", "archives"]
+      depth: 3
+    
+    image:
+      description: "Image analysis or generation"
+      tools: ["image_analyzer", "image_generator"]
+      sources: ["image_files", "visual_data"]
+      depth: 2
+
+  # Mindestanforderung an Quellen
+  minimale_quellen:
+    default: 3
+    research_intensive: 5  # Bei intensiver Recherche weitere Quellen nachziehen
+    
+  # Schutzregeln
+  protection:
+    - "Eindeutiger Fallback bei unklarem Intent"
+    - "Doppelte/_unzuverlässige Quellen filtern"
+    - "Widersprüche sichtbar machen"
+    - "Maximale Suchtiefe begrenzen"
+
+  # Quellen-Routing Logik
+  router:
+    initial_analysis:
+      intent_detection: true
+      entity_extraction: true
+      confidence_score: minimum 0.7
+    
+    fallback:
+      route: "text"
+      additional_context: true
+    
+    quality_check:
+      source_reliability_check: true
+      cross_verification: true
+      contradiction_flagging: true
+
+modules:
+  - name: "DecisionTreeRouter"
+    path: "modules/harness_routing.py"
+    class: "DecisionTreeRouter"
+    dependencies:
+      - "Module 1: HarnessStart"
+      - "Module 2: HarnessMonitor"
+
+evaluation:
+  # Bewertungskriterien
+  criteria:
+    - name: "quellen_veralteilbarkeit"
+      weight: 0.3
+    - name: "widerspruchserkennung"
+      weight: 0.25
+    - name: "intent_klarheit"
+      weight: 0.25
+    - name: "quellenqualitaet"
+      weight: 0.2
+  
+  # Feedback-Schleife
+  feedback:
+    enabled: true
+    improvement_types:
+      - "quellen_auswahl"
+      - "routing_entscheidung"
+      - "tiefe_anpassung"
