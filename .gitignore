@@ -17,3 +17,4 @@ src/Install/__pycache__/*
 temp/*
 cache/ollama_models_catalog_cache.json
 notebooks/ollama_model_download_utility.ipynb.bak
+tests/*
