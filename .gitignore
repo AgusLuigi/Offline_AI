@@ -23,4 +23,5 @@ knowledge/release/library_agent/harness/modules/__pycache__/*
 knowledge/release/library_agent/harness/agents/__pycache__/*
 _quarantaene/*
 knowledge/Bluprint LLM/*
-config/*
+/config/*
+
