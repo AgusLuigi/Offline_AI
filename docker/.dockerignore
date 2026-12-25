@@ -1,0 +1,12 @@
+.git
+_quarantaene
+logs
+temp
+__pycache__
+*.pyc
+*.pyo
+*.bak
+.env
+*.env
+.ruff_cache
+.ipynb_checkpoints
