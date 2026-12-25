@@ -1,6 +1,6 @@
 {
   "active_model": "qwen3:latest",
-  "updated_at": "2026-12-25T13:04:07",
+  "updated_at": "2026-12-25T15:46:27",
   "project_models_root": "C:\\Users\\MacBookAir\\Desktop\\GitHub\\Offline_AI\\data\\models",
   "project_ollama_dir": "C:\\Users\\MacBookAir\\Desktop\\GitHub\\Offline_AI\\data\\models\\ollama",
   "project_huggingface_dir": "C:\\Users\\MacBookAir\\Desktop\\GitHub\\Offline_AI\\data\\models\\huggingface",
