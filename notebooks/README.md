@@ -9,7 +9,7 @@ Jedes Notebook ist **100 % eigenständig** (alle Klassen, Schemata, Bewertungsac
 | `01a` | `01a_user_intent_and_knowledge.ipynb` | 25+-Format-Dokumentenleser, Ziel-/DoD-Erkennung, Idempotenz-Cache (`003..998`), Hybrid-RRF & 1.000-Anfragen-Lernlauf |
 | `01b` | `01b_stopword_filtering_and_check.ipynb` | `StochasticPreGuard`, geschützte Operator-Whitelist & `spaCy`-Kompression mit Korrelations-Gate |
 | `02` | `02_planning_intent_multi_llm.ipynb` | Geschlossener Harness²-Kreislauf (`CEO`/`CTO`), `ComplexityTierStrategyBalancer` & paralleler Wellen-DAG |
-| `03a` | `03a_tool_intent_and_execution.ipynb` | 25 autarke Werkzeuge, 9-Domänen DSGVO-/Eindringsicherheits-Prüfwerkbank & 16-Vektoren Red-Team-Test |
+| `03a` | `03a_tool_intent_and_execution.ipynb` | 28 autarke Werkzeuge, 9-Domänen DSGVO-/Eindringsicherheits-Prüfwerkbank & 16-Vektoren Red-Team-Test |
 | `03b` | `03b_tool_benchmark_and_optimization.ipynb` | 7-Familien Werkzeug-Labor, `UCB1`+Blacklist-Router & dynamische Aufgaben-zu-Modell-Matrix |
 | `04` | `04_qa_self_eval_and_repair.ipynb` | Leerlauf-Log-Wächter, 5-Stufen-Anti-Attrappen-Evolution, Struktur-/Zyklus-Guard & 16 Master-Unit-Tests |
 | `05a` | `05a_manual_sqlite_and_xml_knowledge_studio.ipynb` | **Manuelles Studio:** SQLite-Tabelleninspektor, `SAVE_RITE`-Editor mit Auto-Backup, Cache & XML-Pflege |

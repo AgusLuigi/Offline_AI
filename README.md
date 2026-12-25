@@ -1,6 +1,6 @@
 # Offline_AI — Autarke Modulare Jupyter-Plattform (`00a` bis `05c`)
 
-Vollständig konsolidierte, **100 % autarke Single-Source-of-Truth-Architektur** ausschließlich auf Basis nummerierter Jupyter Notebooks (`notebooks/`). Sämtliche Funktionen, Sicherheits-Guardrails, 25 Enterprise-Werkzeuge, 16-Achsen-Bewertungen und statistischen A/B-Visualisierungen sind direkt in den `.ipynb`-Dateien eingebettet (**`0` externe `.py`-Abhängigkeiten, `0` Verbindungen zum Archivordner**).
+Vollständig konsolidierte, **100 % autarke Single-Source-of-Truth-Architektur** ausschließlich auf Basis nummerierter Jupyter Notebooks (`notebooks/`). Sämtliche Funktionen, Sicherheits-Guardrails, 28 Enterprise-Werkzeuge, 16-Achsen-Bewertungen und statistischen A/B-Visualisierungen sind direkt in den `.ipynb`-Dateien eingebettet (**`0` externe `.py`-Abhängigkeiten, `0` Verbindungen zum Archivordner**).
 
 ## Verzeichnisstruktur
 
@@ -12,7 +12,7 @@ Vollständig konsolidierte, **100 % autarke Single-Source-of-Truth-Architektur**
     - `01a_user_intent_and_knowledge.ipynb` — 25+-Format-Leser, Ziel-/DoD-Extraktor, Idempotenz-Cache (`003..998`), Hybrid-RRF & 1.000-Anfragen-Benchmark
     - `01b_stopword_filtering_and_check.ipynb` — `StochasticPreGuard`, geschützte Operator-Whitelist & `spaCy`-Kompression
     - `02_planning_intent_multi_llm.ipynb` — Geschlossener Harness²-Kreislauf (`CEO`/`CTO`), `ComplexityTierStrategyBalancer` & Wellen-DAG
-    - `03a_tool_intent_and_execution.ipynb` — 25 autarke Werkzeuge, 9-Domänen DSGVO-/Eindringsicherheits-Prüfwerkbank & 16-Vektoren Red-Team-Test
+    - `03a_tool_intent_and_execution.ipynb` — 28 autarke Werkzeuge, 9-Domänen DSGVO-/Eindringsicherheits-Prüfwerkbank & 16-Vektoren Red-Team-Test
     - `03b_tool_benchmark_and_optimization.ipynb` — 7-Familien Werkzeug-Labor (`BM25S+RRF`, `DuckDB Parquet`, `sqlglot`, `RE2`), `UCB1` & `DynamicTaskModelRouter`
     - `04_qa_self_eval_and_repair.ipynb` — Leerlauf-Log-Wächter, 5-Stufen-Wahrheitsbeweis (*Gebaut → Probiert → Tatsächlich gearbeitet → Qualität → Freigabe*) & 16 Master-Unit-Tests
   - **Manuelle Benutzer-Cockpits (`05a`–`05c`):**
