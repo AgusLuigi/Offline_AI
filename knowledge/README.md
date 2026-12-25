@@ -1,11 +1,7 @@
-# 📖 Knowledge Folder
+# Aktive Wissensdatenbanken (`knowledge/`)
 
-## 🎯 Zweck / Purpose
-Ablage von strukturierten Datenbanken und Referenzvorgaben für Qualitätsstandards.
+Dieser Ordner enthält ausschließlich die beiden produktiven, strukturierten Laufzeit-Wissensquellen:
+1. `knowledge_agent_hierarchical_routing_tree_sql/knowledge_agent_routing_tree.db` — Relationale SQLite-Pyramide (20 Kerntabellen inkl. `agent_system_manifest`, `meta_admin_taboo_rules`, `FX_CHAIN`, `user_query`, `library_registry`). Manuell verwaltbar über `notebooks/05a_manual_sqlite_and_xml_knowledge_studio.ipynb`.
+2. `nltk/knowledge_base.xml` — Domänen-Keywords, Fachbegriffe, Entitäten, gelernte Token-Gewichte sowie geschützte Logik- und Negations-Operatoren.
 
-## 📥 Erlaubte Inhalte / Allowed Files
-- *.db, *.sqlite - SQLite-Datenbanken
-- *.sql - SQL-Schemadateien
-
-## 🤖 Regeln für zukünftige KI-Modelle / AI Guidelines
-Bevor die KI ein neues Feature entwirft, MUSS sie in knowledge/app_standards.db die Mindestspezifikationen abfragen.
+Alle historischen Entwurfs- und Release-Dokumente sind vollständig in den autarken Notebooks (`00a`–`05c`) aufgegangen.

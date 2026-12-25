@@ -1,132 +1,26 @@
-[<img src="https://cdn-icons-png.flaticon.com/512/6295/6295417.png" align="left" width="15%" padding="20">]()
+# Offline_AI — Autarke Modulare Jupyter-Plattform (`00a` bis `05c`)
 
-## &nbsp;&nbsp; IS NOT Fully funktional yet // OFFLINE AI (MAIOMNI PLATFORM) in work 15.06.2026
+Vollständig konsolidierte, **100 % autarke Single-Source-of-Truth-Architektur** ausschließlich auf Basis nummerierter Jupyter Notebooks (`notebooks/`). Sämtliche Funktionen, Sicherheits-Guardrails, 25 Enterprise-Werkzeuge, 16-Achsen-Bewertungen und statistischen A/B-Visualisierungen sind direkt in den `.ipynb`-Dateien eingebettet (**`0` externe `.py`-Abhängigkeiten, `0` Verbindungen zum Archivordner**).
 
-&nbsp;&nbsp;&nbsp;&nbsp; *Autonomous, Generative, and Fully Private Jarvis Platform*
+## Verzeichnisstruktur
 
-<p align="left">&nbsp;&nbsp;
-    <img src="https://img.shields.io/github/license/AgusLuigi/Offline_AI?style=flat&logo=opensourceinitiative&logoColor=white&color=526CFE" alt="license">
-    <img src="https://img.shields.io/github/last-commit/AgusLuigi/Offline_AI?style=flat&logo=git&logoColor=white&color=526CFE" alt="last-commit">
-    <img src="https://img.shields.io/github/languages/top/AgusLuigi/Offline_AI?style=flat&logo=python&logoColor=white&color=526CFE" alt="repo-top-language">
-    <img src="https://img.shields.io/github/languages/count/AgusLuigi/Offline_AI?style=flat&color=526CFE" alt="repo-language-count">
-</p>
-<br>
-
-<details><summary>Table of Contents</summary>
-
-- [📍 Overview](#-overview)
-- [👾 Features](#-features)
-- [📁 Project Structure](#-project-structure)
-  - [🗂️ Module Index](#%EF%B8%8F-module-index)
-- [🚀 Getting Started](#-getting-started)
-  - [📋 Prerequisites](#-prerequisites)
-  - [⚙️ Setup & Installation](#%EF%B8%8F-setup--installation)
-  - [💻 Running the Platform](#-running-the-platform)
-- [🛡️ Security & Privacy](#%EF%B8%8F-security--privacy)
-- [🤝 Community & Synchronization](#-community--synchronization)
-- [📜 License](#-license)
-
-</details>
-<hr>
-
-## 📍 Overview
-
-Offline AI (MaiOmni) ist eine private, hochperformante und vollständig selbstgehostete **Jarvis-Schnittstelle**. Inspiriert von den modernen Software-Design-Richtlinien von **OpenHuman** und **GitHub Spec-Kit** bricht diese Plattform mit dem herkömmlichen Konzept starrer App-Stores. Statt hunderte datenhungriger Apps herunterzuladen, generiert und testet deine persönliche Jarvis-Maschine maßgeschneiderte App-Module live und offline in isolierten Docker-Sandboxes auf deiner eigenen Hardware (NVIDIA-Infrastruktur).
-
----
-
-## 👾 Features
-
-|   | Feature-Kategorie | Beschreibung & Technische Implementierung |
-| :--- | :--- | :--- |
-| 🗣️ | **Geführtes Onboarding** | Personalisierung von Name, Jarvis-Name, Weckruf-Methoden (z. B. Händeklatschen) und Visual Grounding direkt beim Systemstart. |
-| 🐳 | **Sandbox-Isolation** | Jeder Google-authentifizierte Benutzer arbeitet in einem physisch isolierten Docker-Container mit streng begrenztem RAM und CPU-Ressourcen. |
-| 🛡️ | **Vision & Screen Capture** | Native und plattformübergreifende Bildschirmanalyse (Windows, macOS, Linux, Android) zur visuellen Unterstützung. |
-| ⚙️ | **Self-Healing-Dienst** | Automatische Fehlerbehebung bei Systemstart (Dienstaktivierung, Port-Ausweich-Scans bei Konflikten, Datei-Integritätsprüfungen). |
-| 📖 | **Wissens-Schnittstelle** | SQLite-gestützte Validierung (`knowledge/app_standards.db`) zur Gewährleistung globaler App-Qualitätsstandards (z. B. Navigation, Dateimanager). |
-| 🔒 | **Clientseitige Privacy** | Lokale Maskierung und Tokenisierung sensibler Daten (IBANs, Namen) vor einer optionalen Synchronisation. |
-
----
-
-## 📁 Project Structure
-
-```text
-Offline_AI/
-├── config/              # Single Source of Truth für globale Variablen & Jarvis-Profile
-├── data/                # Isolierte Workspaces der registrierten Benutzer
-├── docker/              # Dockerfiles und Build-Vorgaben für die Containerisierung
-├── knowledge/           # SQLite-Datenbanken mit Spezifikationsvorgaben
-├── logs/                # Erfassung aller Laufzeitfehler für die nächtliche Optimierung
-├── notebooks/           # Ausführbare Knotenstellen (01 bis 04) & Steuerungs-Cockpits
-├── privacy/             # Skripte zur clientseitigen Datenanonymisierung
-├── src/                 # Festes Python-Quellcode-Fundament (Bootstrapper)
-└── temp/                # Temporärer Speicher, asynchroner Sync-Puffer & Trainingsdaten
-```
-
-### 🗂️ Module Index
-
-*   **[Start_AI.py](file:src/docker_py/Start_AI.py):** Der zentrale System-Bootstrapper. Führt Onboarding durch, prüft Docker und fährt die Traefik-Proxy-Infrastruktur hoch.
-*   **[jarvis_agent.py](file:src/Jarvis/jarvis_agent.py):** Kognitiver Kern. Verwaltet Benutzeranfragen, Datenbankprüfungen und Vision-Grounding.
-*   **[screen_grabber.py](file:src/Jarvis/screen_grabber.py):** Selbstheilende Bildschirmanalyse mit Unterstützung von nativen Schnittstellen und simulierten Fallbacks.
-*   **[jarvis_onboarding.py](file:src/Jarvis/jarvis_onboarding.py):** Geführtes Setup des KI-Begleiters zur Erzeugung des individuellen System-Prompts.
-*   **[app_docker.py](file:src/docker_py/app_docker.py):** Interaktive Benutzeroberfläche zur Systemsteuerung und Live-Visualisierung der Containerlandschaft.
-
----
-
-## 🚀 Getting Started
-
-### 📋 Prerequisites
-
-*   **Betriebssystem:** Windows 10/11, macOS oder Linux.
-*   **Umgebung:** Python 3.10+ (Empfohlen: Anaconda/Miniconda).
-*   **Containerisierung:** Docker Desktop / Docker Engine aktiv.
-*   **KI-Modell-Server:** Ollama lokal auf dem Host-Rechner installiert.
-
-### ⚙️ Setup & Installation
-
-1.  **Conda-Umgebung aufbauen & Abhängigkeiten laden:**
-    Führe das Notebook `01_install.ipynb` oder die modularisierte Spezifikation aus:
-    ```bash
-    # Erstellt das Conda-Environment "MaiOmni"
-    python src/Install/install.py
-    ```
-
-2.  **Konfiguration vorbereiten:**
-    Kopiere die Umgebungsvariablen-Schablone und trage deine Domain und Google OAuth-Keys ein:
-    ```bash
-    cp .env.example .env
-    ```
-
-### 💻 Running the Platform
-
-Starte die gesamte Plattform mit einem einzigen Befehl:
-```bash
-python src/docker_py/Start_AI.py
-```
-*Folge den interaktiven Onboarding-Anweisungen in deiner Konsole, um deinen Jarvis einzurichten!*
-
-Für die interaktive, schrittweise Verifikation und das Härtungstraining stehen dir die **ausführbaren Knotenstellen** im `notebooks/`-Ordner zur Verfügung (von `01_installation.ipynb` bis `04_sicherheit.ipynb`).
-
----
-
-## 🛡️ Security & Privacy
-
-Offline AI stellt deine Datensouveränität in den Mittelpunkt:
-*   **Data Residency:** Alle Benutzer-Workspaces liegen physikalisch auf deiner lokalen Hardware unter `/app/users/{username}/`.
-*   **Clientseitige Tokenisierung:** Das `privacy/`-Modul anonymisiert sensible Texte lokal auf dem Endgerät vor jeglicher Übertragung.
-*   **FileGuard-Schutz:** Verhindert Path-Traversal-Angriffe und isoliert Benutzer-Dockerinstanzen voneinander.
-
----
-
-## 🤝 Community & Synchronization
-
-Das System unterstützt einen asynchronen Synchronisationsfluss. Unterwegs aufgezeichnete Sprachnotizen und Feature-Requests werden verschlüsselt zwischengespeichert und im Heimnetzwerk auf deinen NVIDIA-Server hochgeladen. In inaktiven Systemstunden (Idle-Time) generiert und verifiziert der Server die gewünschten Applikationsknöpfe und synchronisiert sie zurück auf dein Gerät.
-
----
-
-## 📜 License
-
-Dieses Projekt ist unter der **MIT-Lizenz** lizenziert. Weitere Details findest du im Repository.
-
----
-*Generated with 💙 and inspired by readme-ai guidelines.*
+- `notebooks/` — 11 nummerierte, eigenständig ausführbare Notebooks:
+  - **Basis-Setup & Modellverwaltung (`00a`–`00b`):**
+    - `00a_mai_omni_base_installation_and_ollama_guardian.ipynb` — Zero-Tool `MaiOmni`-Installer, Hardware-Fingerprint (`PC-ID`/SIMD) & `BulletproofOllamaGuardian`
+    - `00b_model_platform_browser_downloader_and_autostart.ipynb` — Online-Modellfinder (Ollama + HuggingFace GGUF), manueller Projektpfad-Downloader (`data/models/`) & Agenten-Auto-Starter
+  - **Kern-Pipeline & Evaluations-Testbench (`01a`–`04`):**
+    - `01a_user_intent_and_knowledge.ipynb` — 25+-Format-Leser, Ziel-/DoD-Extraktor, Idempotenz-Cache (`003..998`), Hybrid-RRF & 1.000-Anfragen-Benchmark
+    - `01b_stopword_filtering_and_check.ipynb` — `StochasticPreGuard`, geschützte Operator-Whitelist & `spaCy`-Kompression
+    - `02_planning_intent_multi_llm.ipynb` — Geschlossener Harness²-Kreislauf (`CEO`/`CTO`), `ComplexityTierStrategyBalancer` & Wellen-DAG
+    - `03a_tool_intent_and_execution.ipynb` — 25 autarke Werkzeuge, 9-Domänen DSGVO-/Eindringsicherheits-Prüfwerkbank & 16-Vektoren Red-Team-Test
+    - `03b_tool_benchmark_and_optimization.ipynb` — 7-Familien Werkzeug-Labor (`BM25S+RRF`, `DuckDB Parquet`, `sqlglot`, `RE2`), `UCB1` & `DynamicTaskModelRouter`
+    - `04_qa_self_eval_and_repair.ipynb` — Leerlauf-Log-Wächter, 5-Stufen-Wahrheitsbeweis (*Gebaut → Probiert → Tatsächlich gearbeitet → Qualität → Freigabe*) & 16 Master-Unit-Tests
+  - **Manuelle Benutzer-Cockpits (`05a`–`05c`):**
+    - `05a_manual_sqlite_and_xml_knowledge_studio.ipynb` — Manuelles SQLite-Routing-Baum- (`SAVE_RITE`, `.bak`, `FX_CHAIN`) & XML-Wissens-Studio
+    - `05b_manual_docker_multiuser_and_webui_cockpit.ipynb` — Manuelles Docker-, Multi-User-Quota- (`500 MB`) & CSP-Web-UI-Cockpit
+    - `05c_manual_interactive_ide_voice_repair_and_analytics_hub.ipynb` — 3-Spalten-IDE, Offline-Sprach-/Screen-Brücke, manuelle Code-Reparatur & `MarketValuationAnalyzer`
+- `knowledge/` — Aktive Laufzeit-Datenbanken (`knowledge_agent_routing_tree.db` & `nltk/knowledge_base.xml`)
+- `data/models/` — Projektspeicher für lokale `ollama/`- und `huggingface/`-Modelle (`.gguf` & `Modelfile`)
+- `config/` — Aktive JSON-Systemkonfigurationen (`project_paths.json`, `active_model_config.json`, `docker_global.json`)
+- `docker/` — Gehärtetes Produktions-Containerprofil (`Dockerfile.hardened` & `.dockerignore`)
+- `logs/` — Automatische Notebook-Protokolle (`*.log`), Übergabeverträge (`handover_*.json`) & Visualisierungen (`plots/*.png`)
