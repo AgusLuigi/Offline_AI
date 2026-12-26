@@ -7,10 +7,10 @@ Architecture & Strict Directory Separation:
     dynamically in numerical order without modifying `.ipynb` files on disk.
 - `target_workspace` (decoupled per-run workspace passed by `ki_agent_workbanch.html`):
     Strict path-containment isolation; never scatters caches or creates stray directories.
-- `knowlage/` (or `knowledge/`):
-    1) Single Source of SQL Long-Term Memory (`knowlage/<sql_dir>/knowledge_agent_routing_tree.db`) for
+- `knowledge/` (or `knowledge/`):
+    1) Single Source of SQL Long-Term Memory (`knowledge/<sql_dir>/knowledge_agent_routing_tree.db`) for
        routing weights, density-triggered consolidation, and error-prioritized countermeasures.
-    2) Approved Owner Statement Library: all non-SQL text/document files inside `knowlage/` outside `<sql_dir>/`.
+    2) Approved Owner Statement Library: all non-SQL text/document files inside `knowledge/` outside `<sql_dir>/`.
 - `data/`:
     User datasets (`CSV`, `TSV`, `XLSX`, `JSON`) + model repositories (`data/models/huggingface/`, `data/models/ollama/`)
     with hardware sizing, auto-download readiness, and competitive pre-run model qualification.
@@ -110,15 +110,11 @@ def relocate_ephemeral_tool_caches_to_temp(workspace_root: Path, temp_dir: Path)
 
 def resolve_project_directories(workspace_root: Path) -> dict[str, Path]:
     """Resolves canonical directories without creating duplicate folders."""
-    # Prefer existing `knowlage/` if present on disk, otherwise `knowledge/`
-    if (workspace_root / "knowlage").is_dir():
-        knowledge_root = workspace_root / "knowlage"
-    elif (workspace_root / "knowledge").is_dir():
-        knowledge_root = workspace_root / "knowledge"
-    else:
-        knowledge_root = workspace_root / "knowlage"
+    # Prefer existing `knowledge/` if present on disk, otherwise `knowledge/`
+    knowledge_root = workspace_root / "knowledge"
+    knowledge_root.mkdir(parents=True, exist_ok=True)
 
-    # Locate the single SQL subfolder inside `knowlage/` / `knowledge/`
+    # Locate the single SQL subfolder inside `knowledge/` / `knowledge/`
     sql_subdirs = [
         d for d in sorted(knowledge_root.iterdir()) if d.is_dir() and "sql" in d.name.lower()
     ] if knowledge_root.is_dir() else []
@@ -194,16 +190,16 @@ STAGE_PREFIX_METADATA: dict[str, NotebookStageDescriptor] = {
         "Central relational SQL long-term memory bootstrap, query_id foreign-key governance & outlier audit",
         ("sql", "gedächtnis", "memory", "langzeit", "sortierung", "ausreißer", "library"),
         (".db", ".sqlite"),
-        ("knowlage", "knowledge"),
+        ("knowledge", "knowledge"),
         base_prior=0.95,
         core_intent_anchor=True,
     ),
     "01a": NotebookStageDescriptor(
         "01a",
         "Deterministic user-intent extraction, domain enrichment & Definition-of-Done check",
-        ("intent", "ziel", "wissen", "knowledge", "knowlage", "fachbegriff", "anfrage", "dokument"),
+        ("intent", "ziel", "wissen", "knowledge", "knowledge", "fachbegriff", "anfrage", "dokument"),
         (".pdf", ".docx", ".md", ".txt", ".xml"),
-        ("docs", "data", "knowlage", "knowledge"),
+        ("docs", "data", "knowledge", "knowledge"),
         base_prior=0.92,
         core_intent_anchor=True,
     ),
@@ -257,7 +253,7 @@ STAGE_PREFIX_METADATA: dict[str, NotebookStageDescriptor] = {
         "SQLite & XML knowledge studio, SQL routing inspection & schema query synthesis",
         ("sql", "sqlite", "datenbank", "database", "tabelle", "select", "query", "xml", "schema", "spalte"),
         (".sql", ".db", ".sqlite", ".xml"),
-        ("knowlage", "knowledge", "data"),
+        ("knowledge", "knowledge", "data"),
     ),
     "05b": NotebookStageDescriptor(
         "05b",
@@ -322,7 +318,7 @@ STAGE_PREFIX_METADATA: dict[str, NotebookStageDescriptor] = {
         "Long-term & session memory consolidation, contradiction detection & zero-drift audit",
         ("gedächtnis", "memory", "langzeit", "erinner", "drift", "widerspruch", "konsolidier", "selbstlern", "lernen"),
         (".db", ".jsonl"),
-        ("knowlage", "knowledge", "logs"),
+        ("knowledge", "knowledge", "logs"),
     ),
     "07b": NotebookStageDescriptor(
         "07b",
@@ -396,10 +392,10 @@ STAGE_PREFIX_METADATA: dict[str, NotebookStageDescriptor] = {
     ),
     "10c": NotebookStageDescriptor(
         "10c",
-        "Autonomous SIP LAN telephony (FRITZ!Box/Asterisk RFC-3261), HTML softphone & grounded knowlage/*.txt voice agent",
+        "Autonomous SIP LAN telephony (FRITZ!Box/Asterisk RFC-3261), HTML softphone & grounded knowledge/*.txt voice agent",
         ("telefon", "telefonat", "anruf", "sip", "fritzbox", "asterisk", "softphone", "stimme", "sprachausgabe", "rückruf", "öffnungszeiten"),
         (".wav", ".txt"),
-        ("knowlage", "ui"),
+        ("knowledge", "ui"),
     ),
     "10d": NotebookStageDescriptor(
         "10d",
@@ -410,10 +406,10 @@ STAGE_PREFIX_METADATA: dict[str, NotebookStageDescriptor] = {
     ),
     "10e": NotebookStageDescriptor(
         "10e",
-        "Mathematical Binary-Logit & Conformal Confidence Sorter (True/False probabilities for knowlage/, SQL tables & online libraries)",
+        "Mathematical Binary-Logit & Conformal Confidence Sorter (True/False probabilities for knowledge/, SQL tables & online libraries)",
         ("logit", "wahrscheinlichkeit", "konfidenz", "quelle", "aussage", "tabelle", "pypi", "openalex", "bibliothek", "wahr", "falsch"),
         (".txt", ".db", ".sqlite"),
-        ("knowlage", "data"),
+        ("knowledge", "data"),
         base_prior=0.35,
     ),
     "10f": NotebookStageDescriptor(
@@ -562,7 +558,7 @@ class ChronologicalThinkTraceBuffer:
 
 
 class ApprovedKnowledgeLibraryReader:
-    """Reads owner-approved statement documents in `knowlage/` (`knowledge/`) strictly OUTSIDE the SQL memory folder."""
+    """Reads owner-approved statement documents in `knowledge/` (`knowledge/`) strictly OUTSIDE the SQL memory folder."""
 
     TEXT_EXTENSIONS = {".md", ".txt", ".xml", ".json", ".csv", ".tsv", ".yaml", ".yml"}
 
@@ -2544,7 +2540,7 @@ class DynamicNotebookChainEngine:
 
 class MathematicalBinaryLogitEngine:
     """10e Mathematical Binary-Logit (True/False Softmax probability) & Conformal Trinary Sorter (+1 / 0 / -1)
-    for `knowlage/*.txt` statements, `00z` / `data/` SQL tables, online PyPI/OpenAlex libraries, and claim evaluation."""
+    for `knowledge/*.txt` statements, `00z` / `data/` SQL tables, online PyPI/OpenAlex libraries, and claim evaluation."""
 
     STOPWORDS_DE_EN = {
         "der", "die", "das", "den", "dem", "des", "ein", "eine", "einer", "einem", "und", "oder", "wie", "was", "wo",
@@ -2843,7 +2839,7 @@ class EmpiricalSpecialistChampionRouter:
         ("LIVE_WEATHER_AND_TOOL_EXECUTION", r"wetter|temperatur|windgeschwindigkeit|regen heute|open-meteo|live-sensor|aktueller messwert"),
         ("EXACT_PYTHON_AND_DOM_CODING", r"python|def |klasse |class |html|javascript|dom-patch|skript|refactoring|sql query|funktion bauen|code"),
         ("LOGIC_AND_CONSTRAINTS", r"logik|schlussfolgerung|nur wenn|außer|bedingung|beweise|reihenfolge|syllogismus|planung"),
-        ("GROUNDED_KNOWLEDGE_QA_AND_NEXT_STEP", r"öffnungszeit|preis|tarif|sla|reaktionszeit|parkplatz|anruf|telefon|rückruf|notfall|standort|knowlage"),
+        ("GROUNDED_KNOWLEDGE_QA_AND_NEXT_STEP", r"öffnungszeit|preis|tarif|sla|reaktionszeit|parkplatz|anruf|telefon|rückruf|notfall|standort|knowledge"),
     )
 
     FALLBACK_CHAMPIONS: dict[str, str] = {
@@ -3073,7 +3069,7 @@ class EmpiricalSpecialistChampionRouter:
 
 
 class LocalTelephonyAndVoiceReceptionistService:
-    """Executes the autonomously forged 10c SIP/Softphone call receptionist grounded strictly in `knowlage/*.txt`."""
+    """Executes the autonomously forged 10c SIP/Softphone call receptionist grounded strictly in `knowledge/*.txt`."""
 
     @staticmethod
     def synthesize_wav_file(spoken_text: str, out_wav: Path) -> None:
@@ -3153,7 +3149,7 @@ class LocalTelephonyAndVoiceReceptionistService:
             "Du bist der freundliche, natürliche Telefon-Empfang des Offline-AI Systemhauses. "
             "Antworte direkt sprechbar in 2 bis 4 klaren deutschen Sätzen AUSSCHLIESSLICH anhand der freigegebenen Textseiten unten. "
             "Erfinde niemals Preise, Zeiten oder Durchwahlen, die nicht im Text stehen; falls etwas fehlt, biete höflich eine Rückruf-Aufnahme an.\n\n"
-            f"TEXTSEITEN AUS KNOWLAGE:\n{kb_context}\n\n"
+            f"TEXTSEITEN AUS KNOWLEDGE:\n{kb_context}\n\n"
             f"ANRUFER ({caller_uri}) SAGT: {caller_utterance}\n"
             "GESPROCHENE ANTWORT:"
         )
@@ -3227,7 +3223,7 @@ class LocalTelephonyAndVoiceReceptionistService:
         trace.append(
             "TELEPHONY_CALL_DONE",
             "ANRUF BEANTWORTET",
-            f"Erfolg: Telefonat '{call_id}' natürlich aus knowlage/ beantwortet & als '{wav_rel}' vertont ({dur_ms:.1f} ms).",
+            f"Erfolg: Telefonat '{call_id}' natürlich aus knowledge/ beantwortet & als '{wav_rel}' vertont ({dur_ms:.1f} ms).",
             event_type="STEP_DONE",
             notebook_id=nb_10c_id,
             duration_ms=dur_ms,
@@ -3438,7 +3434,7 @@ class WorkbenchIntelligenceOrchestrator:
                     "logs_dir": "logs",
                     "temp_dir": "temp",
                 }
-                fallbacks_used.append("source_hints fehlten -> Fallback-Discovery über src/-Aufstieg (knowlage/, data/, logs/, temp/)")
+                fallbacks_used.append("source_hints fehlten -> Fallback-Discovery über src/-Aufstieg (knowledge/, data/, logs/, temp/)")
 
             # Hold explicit run context in Python's own RAM + store provisional UI push snapshot in `temp/`
             run_ram_context = {
@@ -3591,7 +3587,7 @@ class WorkbenchIntelligenceOrchestrator:
                 )
             run_ram_context["live_tool_facts"] = live_tool_facts
 
-            # 4. Approved Statement Library lookup (`knowlage/` via 10e Mathematical Binary-Logit Sorter!)
+            # 4. Approved Statement Library lookup (`knowledge/` via 10e Mathematical Binary-Logit Sorter!)
             approved_passages = ApprovedKnowledgeLibraryReader.retrieve_relevant_passages(
                 knowledge_root=dirs["knowledge_root"],
                 sql_memory_dir=dirs["sql_memory_dir"],
@@ -4178,7 +4174,7 @@ class WorkbenchBridgeHttpHandler(BaseHTTPRequestHandler):
             q_str = str(payload.get("query") or "").strip()
             mode_str = str(payload.get("mode") or "all").lower()
             out_logit: dict[str, Any] = {"ok": True, "query": q_str}
-            if mode_str in ("all", "knowlage", "knowledge"):
+            if mode_str in ("all", "knowledge", "knowledge"):
                 out_logit["knowledge_statements"] = ApprovedKnowledgeLibraryReader.retrieve_relevant_passages(
                     dirs["knowledge_root"], dirs["sql_memory_dir"], q_str, max_snippets=5
                 )

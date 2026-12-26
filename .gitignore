@@ -25,15 +25,15 @@ _quarantaene/*
 knowledge/Bluprint LLM/*
 /config/*
 
-knowlage/knowledge_agent_hierarchical_routing_tree_sql/knowledge_agent_routing_tree.db
+knowledge/knowledge_agent_hierarchical_routing_tree_sql/knowledge_agent_routing_tree.db
 Container-Hub.html
 .gitignore
 ui/ki_agent_workbanch.html
 ui/trading_cockpit.html
 ui/finanz_cockpit.html
-knowlage/datenschutz_offline_architektur_und_notfall.txt
-knowlage/empfang_oeffnungszeiten_und_erreichbarkeit.txt
-knowlage/leistungen_preise_und_sla_2026.txt
-knowlage/telefon_leitfaden_und_rueckruf_regeln.txt
+knowledge/datenschutz_offline_architektur_und_notfall.txt
+knowledge/empfang_oeffnungszeiten_und_erreichbarkeit.txt
+knowledge/leistungen_preise_und_sla_2026.txt
+knowledge/telefon_leitfaden_und_rueckruf_regeln.txt
 knowledge/HUB_SWARM_KNOWLEDGE.txt
 knowledge/HUB_DATA_SOURCES.json
