@@ -25,3 +25,9 @@ _quarantaene/*
 knowledge/Bluprint LLM/*
 /config/*
 
+knowlage/knowledge_agent_hierarchical_routing_tree_sql/knowledge_agent_routing_tree.db
+Container-Hub.html
+.gitignore
+ui/ki_agent_workbanch.html
+ui/trading_cockpit.html
+ui/finanz_cockpit.html
