@@ -690,12 +690,19 @@ class DataModelsHardwareQualifier:
                 f"Ollama-Dienst war gestoppt -> starte '{ollama_bin} serve' automatisch im Hintergrund.",
                 level="warn",
             )
-        creation_flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        creation_flags = (
+            getattr(subprocess, "CREATE_NO_WINDOW", 0)
+            | getattr(subprocess, "DETACHED_PROCESS", 0)
+            | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+        )
+        ollama_env = dict(os.environ, OLLAMA_ORIGINS="*", OLLAMA_KEEP_ALIVE="10m", OLLAMA_MAX_LOADED_MODELS="1")
         with contextlib.suppress(Exception):
             subprocess.Popen(
                 [ollama_bin, "serve"],
+                stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
+                env=ollama_env,
                 creationflags=creation_flags,
             )
         for _ in range(16):
@@ -2776,6 +2783,158 @@ class MathematicalBinaryLogitEngine:
 class CrossPlatformScreenAndWhisperService:
     """10f Self-healing Multi-OS + Android ADB Screen Capturer & Offline `faster_whisper` STT."""
 
+    _WHISPER_MODEL: Any = None
+    _WHISPER_LOCK = threading.Lock()
+
+    @classmethod
+    def _get_or_init_whisper_model(cls, workspace_root: Path) -> Any:
+        if cls._WHISPER_MODEL is not None:
+            return cls._WHISPER_MODEL
+        with cls._WHISPER_LOCK:
+            if cls._WHISPER_MODEL is not None:
+                return cls._WHISPER_MODEL
+            from faster_whisper import WhisperModel
+
+            local_whisper_dir = workspace_root / "data" / "models" / "whisper"
+            local_whisper_dir.mkdir(parents=True, exist_ok=True)
+            cls._WHISPER_MODEL = WhisperModel(
+                "base",
+                device="cpu",
+                compute_type="int8",
+                download_root=str(local_whisper_dir),
+            )
+            return cls._WHISPER_MODEL
+
+    @classmethod
+    def transcribe_audio_b64(
+        cls,
+        *,
+        audio_b64: str,
+        temp_dir: Path,
+        workspace_root: Path,
+        lang_hint: str = "",
+        mime_type: str = "audio/wav",
+    ) -> dict[str, Any]:
+        import base64 as _b64
+        import wave
+
+        t0 = time.perf_counter_ns()
+        clean_b64 = str(audio_b64 or "").strip()
+        if "," in clean_b64 and clean_b64.startswith("data:"):
+            clean_b64 = clean_b64.split(",", 1)[1]
+        if not clean_b64:
+            return {"ok": False, "text": "", "error": "empty_audio"}
+
+        raw_bytes = _b64.b64decode(clean_b64)
+        if len(raw_bytes) < 64:
+            return {"ok": True, "text": "", "backend": "too_short", "duration_ms": 0.0}
+
+        stt_dir = temp_dir / "stt_audio"
+        stt_dir.mkdir(parents=True, exist_ok=True)
+        is_riff_wav = raw_bytes[:4] == b"RIFF"
+        ext = ".wav" if is_riff_wav else (".mp4" if "mp4" in mime_type else (".ogg" if "ogg" in mime_type else ".webm"))
+        tmp_path = stt_dir / f"utt_{int(time.time() * 1000)}_{os.getpid()}{ext}"
+        tmp_path.write_bytes(raw_bytes)
+
+        # Keep temp folder tidy (retain at most 8 recent clips)
+        with contextlib.suppress(Exception):
+            old_files = sorted(stt_dir.glob("utt_*"), key=lambda p: p.stat().st_mtime)
+            for stale in old_files[:-8]:
+                stale.unlink(missing_ok=True)
+
+        lang_code: str | None = None
+        raw_lang = str(lang_hint or "").strip().lower()
+        if raw_lang and raw_lang not in ("auto", "undetermined"):
+            base_l = raw_lang.split("-")[0].split("_")[0]
+            if len(base_l) == 2 and base_l.isalpha():
+                lang_code = base_l
+
+        transcript = ""
+        detected_lang = lang_code or "de"
+        backend_used = "none"
+        last_err = ""
+
+        # 1) Primary universal offline STT: faster_whisper (works for WAV float32 PCM & WebM/OGG/MP4 via PyAV)
+        try:
+            import numpy as np
+
+            audio_input: Any = str(tmp_path)
+            if is_riff_wav:
+                with wave.open(str(tmp_path), "rb") as wf:
+                    n_ch = wf.getnchannels()
+                    samp_w = wf.getsampwidth()
+                    sr = wf.getframerate()
+                    n_frames = wf.getnframes()
+                    pcm_raw = wf.readframes(n_frames)
+                if samp_w == 2 and len(pcm_raw) >= 2:
+                    arr = np.frombuffer(pcm_raw, dtype=np.int16).astype(np.float32) / 32768.0
+                    if n_ch > 1:
+                        arr = arr.reshape(-1, n_ch).mean(axis=1)
+                    if sr != 16000 and arr.size > 0:
+                        target_len = max(1, int(round(arr.size * 16000.0 / float(sr))))
+                        arr = np.interp(
+                            np.linspace(0.0, float(arr.size - 1), target_len, dtype=np.float32),
+                            np.arange(arr.size, dtype=np.float32),
+                            arr,
+                        ).astype(np.float32)
+                    audio_input = arr
+
+            model = cls._get_or_init_whisper_model(workspace_root)
+            segments, info = model.transcribe(
+                audio_input,
+                language=lang_code,
+                beam_size=1,
+                vad_filter=True,
+                condition_on_previous_text=False,
+            )
+            pieces = [str(seg.text or "").strip() for seg in segments if str(seg.text or "").strip()]
+            transcript = " ".join(pieces).strip()
+            if info and getattr(info, "language", None):
+                detected_lang = str(info.language)
+            backend_used = "faster_whisper_int8"
+        except Exception as fw_exc:
+            last_err = str(fw_exc)
+
+        # 2) Zero-dependency Windows System.Speech offline recognizer fallback (for 16kHz WAV when offline without Whisper weights)
+        if not transcript and backend_used == "none" and os.name == "nt" and is_riff_wav:
+            with contextlib.suppress(Exception):
+                ps_cmd = (
+                    "Add-Type -AssemblyName System.Speech; "
+                    "$r = [System.Speech.Recognition.SpeechRecognitionEngine]::InstalledRecognizers() | Select-Object -First 1; "
+                    "if ($null -ne $r) { "
+                    "  $e = New-Object System.Speech.Recognition.SpeechRecognitionEngine($r.Culture); "
+                    "  $e.LoadGrammar((New-Object System.Speech.Recognition.DictationGrammar)); "
+                    f"  $e.SetInputToWaveFile('{str(tmp_path).replace(chr(39), chr(39)*2)}'); "
+                    "  $res = $e.Recognize(); "
+                    "  if ($null -ne $res -and $res.Text) { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8; Write-Output $res.Text } "
+                    "  $e.Dispose() "
+                    "}"
+                )
+                sp = subprocess.run(
+                    ["powershell", "-NoProfile", "-NonInteractive", "-Command", ps_cmd],
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    timeout=12,
+                    check=False,
+                )
+                cand_txt = (sp.stdout or "").strip()
+                if cand_txt:
+                    transcript = cand_txt
+                    backend_used = "windows_system_speech"
+
+        dur_ms = round((time.perf_counter_ns() - t0) / 1e6, 2)
+        if backend_used == "none":
+            return {"ok": False, "text": "", "error": last_err or "stt_unavailable", "duration_ms": dur_ms}
+        return {
+            "ok": True,
+            "text": transcript,
+            "language": detected_lang,
+            "backend": backend_used,
+            "duration_ms": dur_ms,
+        }
+
     @staticmethod
     def capture_desktop_or_adb_screen(temp_dir: Path) -> dict[str, Any]:
         import base64 as _b64
@@ -3962,8 +4121,63 @@ class WorkbenchBridgeHttpHandler(BaseHTTPRequestHandler):
 
     def _send_cors(self) -> None:
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, Accept")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS, HEAD")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Accept, Origin, X-Requested-With, Authorization")
+        self.send_header("Access-Control-Allow-Private-Network", "true")
+        self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+        self.send_header("Cross-Origin-Embedder-Policy", "credentialless")
+        self.send_header(
+            "Permissions-Policy",
+            "microphone=*, camera=*, speaker-selection=*, autoplay=*, clipboard-read=*, clipboard-write=*, fullscreen=*, display-capture=*, geolocation=*",
+        )
+
+    @staticmethod
+    def _ensure_ollama_awake_with_origins() -> bool:
+        try:
+            with urllib.request.urlopen("http://127.0.0.1:11434/api/tags", timeout=2.0) as r:
+                if r.status == 200:
+                    return True
+        except Exception:
+            pass
+        ollama_bin = Path(os.environ.get("LOCALAPPDATA", r"C:\Users\MacBookAir\AppData\Local")) / "Programs" / "Ollama" / "ollama.exe"
+        exe_str = str(ollama_bin) if ollama_bin.is_file() else "ollama"
+        try:
+            flags = (subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW) if os.name == "nt" else 0
+            env = dict(os.environ, OLLAMA_ORIGINS="*", OLLAMA_KEEP_ALIVE="10m", OLLAMA_MAX_LOADED_MODELS="1")
+            with open(os.devnull, "wb") as dn:
+                subprocess.Popen([exe_str, "serve"], stdin=subprocess.DEVNULL, stdout=dn, stderr=dn, env=env, creationflags=flags)
+            for _ in range(10):
+                time.sleep(0.6)
+                try:
+                    with urllib.request.urlopen("http://127.0.0.1:11434/api/tags", timeout=2.0) as r2:
+                        if r2.status == 200:
+                            return True
+                except Exception:
+                    continue
+        except Exception:
+            pass
+        return False
+
+    @staticmethod
+    def _normalize_ollama_slug_server(raw_model: str) -> str:
+        m = str(raw_model or "").strip()
+        if not m:
+            return "qwen2.5:1.5b"
+        if m.startswith(("ollama/", "huggingface/")):
+            m = m.split("/", 1)[1]
+        if ":" not in m:
+            m_re = re.match(r"^(.+)-(latest|\d+(?:\.\d+)?b)$", m, flags=re.IGNORECASE)
+            if m_re:
+                m = f"{m_re.group(1)}:{m_re.group(2)}"
+        try:
+            with urllib.request.urlopen("http://127.0.0.1:11434/api/tags", timeout=2.0) as r:
+                avail = [str(x.get("name") or "") for x in (json.loads(r.read().decode("utf-8")).get("models") or [])]
+            for a in avail:
+                if a.lower() == m.lower():
+                    return a
+        except Exception:
+            pass
+        return m
 
     def _send_json(self, code: int, payload: dict[str, Any]) -> None:
         raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -3989,6 +4203,46 @@ class WorkbenchBridgeHttpHandler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         qs = urllib.parse.parse_qs(parsed.query)
+
+        if path.startswith("/ollama/api/"):
+            self._ensure_ollama_awake_with_origins()
+            sub_ep = path[len("/ollama"):]
+            try:
+                with urllib.request.urlopen(f"http://127.0.0.1:11434{sub_ep}", timeout=10.0) as resp:
+                    raw_b = resp.read()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(raw_b)))
+                self._send_cors()
+                self.end_headers()
+                if send_body:
+                    self.wfile.write(raw_b)
+            except Exception as o_exc:
+                self._send_json(502, {"ok": False, "error": f"Ollama proxy GET failed: {o_exc}"})
+            return
+
+        if path in ("/ui", "/ui/"):
+            ui_files = [p.name for p in sorted((ANCHOR_PROJECT_ROOT / "ui").glob("*.html")) if p.is_file()]
+            self._send_json(200, ui_files)
+            return
+
+        if path in ("/data/models/ollama", "/data/models/ollama/"):
+            self._send_json(200, [])
+            return
+
+        if path == "/api/myomni/knowledge-bundle":
+            dirs = resolve_project_directories(ANCHOR_PROJECT_ROOT)
+            kb_files_out = []
+            if dirs["knowledge_root"].is_dir():
+                for fp in sorted(dirs["knowledge_root"].glob("*.txt")):
+                    if fp.is_file() and not fp.name.startswith("HUB_"):
+                        kb_files_out.append({
+                            "relPath": f"knowledge/{fp.name}",
+                            "name": fp.name,
+                            "content": fp.read_text(encoding="utf-8", errors="replace"),
+                        })
+            self._send_json(200, {"ok": True, "count": len(kb_files_out), "files": kb_files_out})
+            return
 
         if path == "/api/myomni/health":
             dirs = resolve_project_directories(ANCHOR_PROJECT_ROOT)
@@ -4190,6 +4444,19 @@ class WorkbenchBridgeHttpHandler(BaseHTTPRequestHandler):
             self._send_json(200, out_logit)
             return
 
+        if path == "/api/myomni/transcribe":
+            GLOBAL_IDLE_DAEMON.mark_user_activity()
+            dirs = resolve_project_directories(ANCHOR_PROJECT_ROOT)
+            stt_res = CrossPlatformScreenAndWhisperService.transcribe_audio_b64(
+                audio_b64=str(payload.get("audio_b64") or ""),
+                temp_dir=dirs["temp_dir"],
+                workspace_root=ANCHOR_PROJECT_ROOT,
+                lang_hint=str(payload.get("lang") or ""),
+                mime_type=str(payload.get("mime_type") or "audio/wav"),
+            )
+            self._send_json(200 if stt_res.get("ok") else 500, stt_res)
+            return
+
         if path == "/api/myomni/capture-screen":
             GLOBAL_IDLE_DAEMON.mark_user_activity()
             dirs = resolve_project_directories(ANCHOR_PROJECT_ROOT)
@@ -4219,6 +4486,78 @@ class WorkbenchBridgeHttpHandler(BaseHTTPRequestHandler):
                 self._send_json(200, {"ok": True, "downloaded": downloaded, "count": len(downloaded)})
             except Exception as dl_exc:
                 self._send_json(500, {"ok": False, "error": str(dl_exc)})
+            return
+
+        if path.startswith("/ollama/api/"):
+            GLOBAL_IDLE_DAEMON.mark_user_activity()
+            self._ensure_ollama_awake_with_origins()
+            sub_ep = path[len("/ollama"):]
+            eff_payload = dict(payload)
+            if "model" in eff_payload:
+                eff_payload["model"] = self._normalize_ollama_slug_server(str(eff_payload["model"]))
+                if "qwen3" in eff_payload["model"].lower() and "think" not in eff_payload:
+                    eff_payload["think"] = False
+            eff_payload.setdefault("keep_alive", "10m")
+            want_stream = bool(eff_payload.get("stream", False))
+            req_ol = urllib.request.Request(
+                f"http://127.0.0.1:11434{sub_ep}",
+                data=json.dumps(eff_payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req_ol, timeout=180.0) as resp_ol:
+                    if want_stream:
+                        self.send_response(200)
+                        self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+                        self._send_cors()
+                        self.end_headers()
+                        while True:
+                            chunk = resp_ol.read(1024)
+                            if not chunk:
+                                break
+                            self.wfile.write(chunk)
+                            self.wfile.flush()
+                    else:
+                        out_b = resp_ol.read()
+                        self.send_response(200)
+                        self.send_header("Content-Type", "application/json; charset=utf-8")
+                        self.send_header("Content-Length", str(len(out_b)))
+                        self._send_cors()
+                        self.end_headers()
+                        self.wfile.write(out_b)
+            except Exception as o_exc:
+                self._send_json(502, {"ok": False, "error": f"Ollama proxy POST failed: {o_exc}"})
+            return
+
+        if path == "/api/myomni/ui-boot-selfheal":
+            dirs = resolve_project_directories(ANCHOR_PROJECT_ROOT)
+            ui_name = str(payload.get("surface_id") or payload.get("ui_name") or "unknown_ui")
+            repairs = list(payload.get("client_repairs") or [])
+            ollama_awake = self._ensure_ollama_awake_with_origins()
+            avail_models: list[str] = []
+            if ollama_awake:
+                with contextlib.suppress(Exception):
+                    with urllib.request.urlopen("http://127.0.0.1:11434/api/tags", timeout=3.0) as ro:
+                        avail_models = [str(m.get("name") or "") for m in (json.loads(ro.read().decode("utf-8")).get("models") or [])]
+            trace = ChronologicalThinkTraceBuffer(f"UI-BOOT-{int(time.time())}", f"ui_boot_selfheal_{ui_name}", dirs["logs_dir"])
+            trace.append(
+                "UI_BOOT_SELFHEAL",
+                "UI-BOOT-CHECK",
+                f"Erfolg: UI-Boot-Selbstprüfung '{ui_name}' bestätigt | Ollama={ollama_awake} ({len(avail_models)} Modelle) | ClientRepairs={repairs}",
+            )
+            self._send_json(
+                200,
+                {
+                    "ok": True,
+                    "ui_name": ui_name,
+                    "ollama_awake": ollama_awake,
+                    "ollama_models": avail_models,
+                    "recommended_sprinter": "ollama/qwen2.5:1.5b" if "qwen2.5:1.5b" in avail_models else "huggingface/lamini-flan-t5-77m",
+                    "canonical_knowledge_dir": "knowledge",
+                    "orchestrator_rel_path": ORCHESTRATOR_REL_PATH,
+                },
+            )
             return
 
         self._send_json(404, {"ok": False, "error": f"Unknown POST endpoint: {path}"})
