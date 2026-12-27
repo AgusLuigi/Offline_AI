@@ -39,3 +39,5 @@ knowledge/HUB_SWARM_KNOWLEDGE.txt
 knowledge/HUB_DATA_SOURCES.json
 bank_statements/*
 trading_cockpit/*
+knowledge/HUB_OFFLINE_AGENT_RESEARCH_MEMORY.txt
+knowledge/datenschutz_und_sicherheitsrichtlinie_2026.txt
