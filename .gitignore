@@ -41,3 +41,4 @@ bank_statements/*
 trading_cockpit/*
 knowledge/HUB_OFFLINE_AGENT_RESEARCH_MEMORY.txt
 knowledge/datenschutz_und_sicherheitsrichtlinie_2026.txt
+src/agent/Antigraviti_talk_to_agent.py
