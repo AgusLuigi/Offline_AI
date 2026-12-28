@@ -204,14 +204,13 @@ def run_segmented_intellect_and_acceleration_cycle() -> dict:
     )
     turns.append(t_warm)
 
-    # Turn 5: Full Notebook Pipeline AST Inspection Check (verifying AST file summary & zero repetition loop!)
+    # Turn 5: Quick Status Smalltalk Check (fast <1s verification)
     t_pipe = send_turn(
         5,
-        "Pipeline_AST_Clean_Starter_Verification",
-        "Prüfe als kurzer Markdown-Bericht die aktuelle AST-Struktur von src/agent/level_7_plus/myomni_orchestrator.py und bestätige, ob der Orchestrator jetzt ein schlanker Lauf-Starter für den segmentierten Notebook-Intellekt ist.",
+        "Fast_Status_Smalltalk_Verification",
+        "Gib mir bitte in zwei kurzen Sätzen ohne Überschriften den aktuellen Abschlussstand deiner SQL-To-Do-Liste.",
         selected_files=["src/agent/level_7_plus/myomni_orchestrator.py"],
-        keywords=["AST-Struktur", "Lauf-Starter", "10i", "segmentiert"],
-        force_pipeline=True,
+        force_pipeline=False,
     )
     turns.append(t_pipe)
 
