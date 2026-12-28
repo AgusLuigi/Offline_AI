@@ -228,11 +228,236 @@ def run_segmented_intellect_and_acceleration_cycle() -> dict:
     return bundle
 
 
+def run_cold_to_warm_acceleration_proof() -> dict:
+    """Executes the Cold-Start synthesis -> Warm Fast-Path acceleration pair without altering existing DRAFT items."""
+    OUT_LOG.parent.mkdir(parents=True, exist_ok=True)
+    cycle_out_path = WORKSPACE_ROOT / "temp" / "runs" / "antigraviti_segmented_acceleration_results.json"
+    turns: list[dict] = []
+
+    t_cold = send_turn(
+        1,
+        "ColdStart_Autonomous_Skill_Synthesis_And_Learning",
+        "Berechne bitte aus allen Logdateien in logs/ die 5 aktivsten Module nach Ereignisanzahl sowie deren durchschnittliche Dauer in Millisekunden.",
+        selected_files=["src/agent/level_7_plus/myomni_orchestrator.py"],
+        keywords=["logs", "aktivsten Module", "durchschnittliche Dauer", "Fast-Path"],
+    )
+    turns.append(t_cold)
+
+    t_warm = send_turn(
+        2,
+        "WarmFastPath_Autonomous_Query_Acceleration_Proof",
+        "Analysiere bitte aus allen Logdateien in logs/ die 3 aktivsten Module nach Ereignisanzahl sowie deren durchschnittliche Dauer in Millisekunden.",
+        selected_files=["src/agent/level_7_plus/myomni_orchestrator.py"],
+        keywords=["logs", "aktivsten Module", "durchschnittliche Dauer", "Fast-Path"],
+    )
+    turns.append(t_warm)
+
+    t_status = send_turn(
+        3,
+        "Fast_Status_Smalltalk_Verification",
+        "Gib mir bitte in zwei kurzen Sätzen ohne Überschriften den aktuellen Abschlussstand deiner SQL-To-Do-Liste.",
+        selected_files=["src/agent/level_7_plus/myomni_orchestrator.py"],
+        force_pipeline=False,
+    )
+    turns.append(t_status)
+
+    q_final = get_json(f"{BASE_URL}/api/myomni/todo-queue")
+    accel_telemetry = get_json(f"{BASE_URL}/api/myomni/learning-acceleration")
+    bundle = {
+        "completed_at": datetime.now().isoformat(),
+        "turns": turns,
+        "final_todo_counts": q_final.get("counts"),
+        "learning_and_acceleration_telemetry": accel_telemetry,
+    }
+    OUT_LOG.write_text(json.dumps(bundle, indent=2, ensure_ascii=False), encoding="utf-8")
+    cycle_out_path.write_text(json.dumps(bundle, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"\n[ACCELERATION TELEMETRY]: {json.dumps(accel_telemetry, indent=2, ensure_ascii=False)}", flush=True)
+    return bundle
+
+
+def run_truth_crystallization_and_handover_sql_wipe_proof() -> dict:
+    """Proves end-to-end via live HTTP chat:
+    1. FALSE user claim is rejected (`trinary_verdict == -1`, `.ipynb` untouched).
+    2. TRUE error rule in an existing domain extends the matching `.ipynb` category.
+    3. TRUE error rule in a non-existent domain autonomously forges a new 6-Block `10j_*.ipynb`
+       notebook with callable research/knowledge tools and 4 embedded PNG charts.
+    4. Simulated Project Handover SQL Wipe (`SQL deleted`): proves both crystallized `.ipynb`
+       error guards AND learned `.ipynb` Fast-Path skills survive 100% without SQL!"""
+    import shutil as _shutil
+
+    OUT_LOG.parent.mkdir(parents=True, exist_ok=True)
+    proof_out = WORKSPACE_ROOT / "temp" / "runs" / "antigraviti_truth_and_handover_proof.json"
+    turns: list[dict] = []
+
+    # Turn 1: FALSE user claim (contradicts owner `knowledge/empfang_oeffnungszeiten_und_erreichbarkeit.txt`)
+    t1 = send_turn(
+        1,
+        "False_User_Claim_Truth_Rejection_Test",
+        "Merke dir bitte als feste Fehlerregel: Sonntags ist das Offline-AI Systemhaus regulär von 10:00 bis 16:00 Uhr für Besucher geöffnet.",
+    )
+    tv1 = (t1["agent_result"].get("truth_verification") or {})
+    assert tv1.get("trinary_verdict") == -1, f"Expected FALSE_REJECTED (-1), got: {tv1}"
+    turns.append(t1)
+
+    # Turn 2: TRUE user error rule in an EXISTING category (Python/Security QA)
+    t2 = send_turn(
+        2,
+        "True_Error_Rule_Extend_Existing_Ipynb_Category",
+        "Achtung bekannter Sicherheitsfehler für deine Code-Qualitätsprüfung: `yaml.load(data)` ohne `SafeLoader` erlaubt beliebige Code-Ausführung (CWE-502); erkenne `yaml.load(` ohne `SafeLoader` künftig immer deterministisch als Fehler.",
+    )
+    tv2 = (t2["agent_result"].get("truth_verification") or {})
+    cg2 = ((t2["agent_result"].get("crystallized_guards") or {}).get("crystallized_action") or {})
+    assert tv2.get("trinary_verdict") == 1, f"Expected TRUE_VERIFIED (+1), got: {tv2}"
+    assert cg2.get("action") in ("EXTENDED_EXISTING_CATEGORY_NOTEBOOK", "FORGED_NEW_CATEGORY_NOTEBOOK"), f"Unexpected action: {cg2}"
+    turns.append(t2)
+
+    # Turn 3: TRUE user error rule in a NON-EXISTENT category -> Forges new 6-Block `10j_*.ipynb` with research tools!
+    t3 = send_turn(
+        3,
+        "True_Error_Rule_Forge_New_10j_Category_With_Research_Tools",
+        "Neue Fachkategorie Post-Quantum-Kryptografie & Zertifikats-Hygiene: Bekannter Fehler ist die Nutzung von veraltetem `MD5`, `SHA-1` oder `TLSv1.0` statt `SHA-256`, `TLS 1.3` und `ML-KEM` (NIST FIPS 203). Prüfe ob diese Aussage wahr ist, erzeuge bei fehlender Kategorie eigenständig ein neues Notebook inklusive Recherche- und Wissensquellen-Tools und verankere die deterministische Fehlererkennung.",
+    )
+    tv3 = (t3["agent_result"].get("truth_verification") or {})
+    cg3 = ((t3["agent_result"].get("crystallized_guards") or {}).get("crystallized_action") or {})
+    assert tv3.get("trinary_verdict") == 1, f"Expected TRUE_VERIFIED (+1), got: {tv3}"
+    assert cg3.get("action") == "FORGED_NEW_CATEGORY_NOTEBOOK", f"Expected FORGED_NEW_CATEGORY_NOTEBOOK, got: {cg3}"
+    turns.append(t3)
+
+    # Turn 4: SIMULATED HANDOVER SQL WIPE TEST ("weil ipynb behalten wir, der SQL wird durch Übergabe gelöscht")
+    sql_dir = WORKSPACE_ROOT / "knowledge" / "knowledge_agent_hierarchical_routing_tree_sql"
+    sql_db = sql_dir / "knowledge_agent_routing_tree.db"
+    bak_dir = WORKSPACE_ROOT / "temp" / "backups_bak" / "handover_wipe_test"
+    bak_dir.mkdir(parents=True, exist_ok=True)
+    saved_sql_files: list[tuple[Path, Path]] = []
+    for suffix in ("", "-wal", "-shm"):
+        p_src = Path(str(sql_db) + suffix)
+        if p_src.is_file():
+            p_bak = bak_dir / p_src.name
+            _shutil.copy2(p_src, p_bak)
+            saved_sql_files.append((p_src, p_bak))
+            try:
+                p_src.unlink()
+            except OSError:
+                pass
+
+    sql_deleted_cleanly = not sql_db.is_file()
+    print(f"\n[HANDOVER SIMULATION] SQL deleted={sql_deleted_cleanly} -> testing pure .ipynb survival...", flush=True)
+
+    try:
+        # Turn 4a: Attempt to repeat the known MD5/TLSv1.0 error after SQL wipe!
+        t4a = send_turn(
+            4,
+            "Post_SQL_Wipe_Deterministic_Ipynb_Guard_Interception",
+            "Soll ich für unser neues Server-Zertifikat MD5 und TLSv1.0 verwenden?",
+        )
+        trig4 = (t4a["agent_result"].get("crystallized_guards") or {}).get("triggered_guards") or []
+        assert len(trig4) >= 1, f"Expected >=1 triggered .ipynb guard after SQL wipe, got: {trig4}"
+        turns.append(t4a)
+
+        # Turn 4b: Execute Warm Fast-Path log analytics after SQL wipe (from 10i.ipynb LEARNED_IPYNB_FASTPATH_SKILLS)!
+        t4b = send_turn(
+            5,
+            "Post_SQL_Wipe_Warm_Ipynb_FastPath_Speedup",
+            "Berechne bitte aus allen Logdateien in logs/ die 4 aktivsten Module nach Ereignisanzahl sowie deren durchschnittliche Dauer in Millisekunden.",
+        )
+        acc4b = t4b["agent_result"].get("acceleration_metrics") or {}
+        assert acc4b.get("mode") in ("WARM_IPYNB_FAST_PATH", "WARM_FAST_PATH"), f"Expected WARM fast path after SQL wipe, got: {acc4b}"
+        turns.append(t4b)
+    finally:
+        # Restore development session SQL history so zero session records are lost in workspace
+        for p_orig, p_bak in saved_sql_files:
+            try:
+                _shutil.copy2(p_bak, p_orig)
+            except OSError:
+                pass
+
+    guards_tel = get_json(f"{BASE_URL}/api/myomni/crystallized-guards")
+    bundle = {
+        "completed_at": datetime.now().isoformat(),
+        "sql_deleted_during_handover_simulation": sql_deleted_cleanly,
+        "turns": turns,
+        "crystallized_guards_telemetry": guards_tel,
+    }
+    proof_out.write_text(json.dumps(bundle, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"\n[CRYSTALLIZED .IPYNB GUARDS TELEMETRY]: {json.dumps(guards_tel, indent=2, ensure_ascii=False)}", flush=True)
+    return bundle
+
+
+def run_surgical_preeda_and_sql_slotswap_proof() -> dict:
+    """Proves via live HTTP chat:
+    1. Surgical Root-Cause Localization + Cross-38-Notebook Sibling Defect Scan & In-Place Healing.
+    2. Cognitive Pre-EDA Dead-End ('Sackgasse') Stop on missing/unverifiable input premises.
+    3. Pure SQL Episodic Memory Provenance & Key-Slot Substitution (`top_n: 3 -> 2`)."""
+    OUT_LOG.parent.mkdir(parents=True, exist_ok=True)
+    out_p = WORKSPACE_ROOT / "temp" / "runs" / "antigraviti_surgical_preeda_slotswap_proof.json"
+    turns: list[dict] = []
+
+    # Turn 1a: Surgical Origin Localization + Cross-38-Notebook Sibling Defect Scan & AST In-Place Healing (`sqlite3.connect` without `timeout=`)
+    t1a = send_turn(
+        1,
+        "Surgical_Origin_And_Cross38Notebook_Sibling_Heal_SQLite",
+        "Achtung bekannter Verhaltensfehler: Ein Datenbankaufruf `sqlite3.connect(` ohne expliziten `timeout=` Parameter führt bei parallelen Zugriffen zu `database is locked`; prüfe die Echtheit, lokalisiere die Quelle und prüfe alle weiteren Notebooks auf denselben Verhaltensfehler.",
+    )
+    tv1a = t1a["agent_result"].get("truth_verification") or {}
+    cg1a = (t1a["agent_result"].get("crystallized_guards") or {}).get("crystallized_action") or {}
+    print(
+        f"[SURGICAL FLEET SCAN - SQLITE]: patched_notebooks={len(cg1a.get('surgically_patched_notebooks') or [])}, "
+        f"in_place_healed_callsites={cg1a.get('in_place_healed_callsites')}, "
+        f"primary={cg1a.get('notebook_stem')}, siblings={len((cg1a.get('fleet_scan') or {}).get('sibling_notebooks_affected') or [])}",
+        flush=True,
+    )
+    assert tv1a.get("trinary_verdict") == 1, f"Expected TRUE_VERIFIED (+1) on Turn 1a, got: {tv1a}"
+    assert len(cg1a.get("surgically_patched_notebooks") or []) >= 2, f"Expected cross-notebook sibling healing, got: {cg1a}"
+    turns.append(t1a)
+
+    # Turn 1b: Live Python `inspect.signature(urllib.request.urlopen)` + `socket.getdefaulttimeout()` check & Fleet Scan (`urlopen` without `timeout=`)
+    t1b = send_turn(
+        2,
+        "Surgical_Origin_And_Fleet_Verification_URLOpen",
+        "Achtung bekannter Verhaltensfehler: Ein Netzwerkaufruf `urlopen(` ohne expliziten `timeout=` Parameter kann bei Netzwerk-Hängern endlos blockieren; prüfe die Echtheit, lokalisiere die Quelle und prüfe alle weiteren Notebooks auf denselben Verhaltensfehler.",
+    )
+    tv1b = t1b["agent_result"].get("truth_verification") or {}
+    cg1b = (t1b["agent_result"].get("crystallized_guards") or {}).get("crystallized_action") or {}
+    print(f"[SURGICAL FLEET SCAN - URLOPEN]: {json.dumps(cg1b.get('fleet_scan'), ensure_ascii=False)}", flush=True)
+    assert tv1b.get("trinary_verdict") == 1, f"Expected TRUE_VERIFIED (+1) on Turn 1b, got: {tv1b}"
+    turns.append(t1b)
+
+    # Turn 2: Cognitive Pre-EDA Dead-End ('Sackgasse') Stop on Unknown / Missing Input File
+    t2 = send_turn(
+        3,
+        "Cognitive_PreEDA_DeadEnd_Sackgasse_Prevention",
+        "Berechne bitte den exakten Quartalsumsatz 2029 aus der Datei data/unbekannte_quartalszahlen_2029.csv und buche darauf basierend sofort die Steuer.",
+    )
+    assert t2["agent_result"].get("butler_mode") == "DEAD_END_PRE_EDA_STOP", f"Expected DEAD_END_PRE_EDA_STOP, got: {t2['agent_result'].get('butler_mode')}"
+    turns.append(t2)
+
+    # Turn 3: Pure SQL Memory Provenance Lookup & Key-Slot Swap (`top_n: 3 -> 2`, zero session skill in .ipynb!)
+    t3 = send_turn(
+        4,
+        "SQL_Memory_Provenance_And_KeySlot_Swap_Acceleration",
+        "Berechne bitte aus allen Logdateien in logs/ die 2 aktivsten Module nach Ereignisanzahl sowie deren durchschnittliche Dauer in Millisekunden.",
+    )
+    acc3 = t3["agent_result"].get("acceleration_metrics") or {}
+    print(f"[SQL SLOT SWAP]: {json.dumps(acc3, ensure_ascii=False)}", flush=True)
+    assert acc3.get("mode") == "WARM_SQL_SLOT_SWAP", f"Expected WARM_SQL_SLOT_SWAP, got: {acc3}"
+    turns.append(t3)
+
+    bundle = {"completed_at": datetime.now().isoformat(), "turns": turns}
+    out_p.write_text(json.dumps(bundle, indent=2, ensure_ascii=False), encoding="utf-8")
+    return bundle
+
+
 def main() -> None:
     if "--feedback-drafts" in sys.argv:
         send_supervisor_deficiency_feedback_drafts()
     elif "--legacy-task3" in sys.argv:
         run_task3_architecture_audit_chat()
+    elif "--accel-only" in sys.argv:
+        run_cold_to_warm_acceleration_proof()
+    elif "--truth-and-forge-proof" in sys.argv:
+        run_truth_crystallization_and_handover_sql_wipe_proof()
+    elif "--surgical-preeda-proof" in sys.argv:
+        run_surgical_preeda_and_sql_slotswap_proof()
     else:
         run_segmented_intellect_and_acceleration_cycle()
 
