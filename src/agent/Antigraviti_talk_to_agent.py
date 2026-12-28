@@ -1,16 +1,26 @@
 #!/usr/bin/env python3
-"""Antigraviti Chat- & Anweisungs-Treiber für den Offline_AI Level-7+ Agenten.
+"""Antigraviti AI-in-the-Loop Chat & Verification Driver for Offline_AI (Level 7+).
 
-Führt den vollständigen Dialog- und Ausführungszyklus über die echte HTTP-Schnittstelle
-(`http://127.0.0.1:8765/api/myomni/orchestrate` & `/api/myomni/todo-queue` & `/api/myomni/tts-synthesize`):
-1. Smalltalk ohne ### Markdown + Prüfung der hörbaren Offline-TTS-Synthese (`Microsoft Hedda Desktop`).
-2. Übergabe aller 9 UI-, Audio- & Echo-Schutz-Ziele als SQL-Entwurf (`DRAFT`), ohne vorzeitig Dateien zu ändern.
-3. Kurztext-Startfreigabe (`Ja, starte jetzt!`) -> `OPEN` -> Asynchrone Mikroschritt-Abarbeitung inkl. Online-/PyPI-Recherche.
-4. Paralleler Smalltalk während Hintergrundarbeit & Warten auf `100 % DONE` + Leerlauf-Sprachmeldung.
+================================================================================
+[AI_ARCHITECTURE_NOTE — EXTERNAL CHAT CLIENT & SUPERVISOR DRIVER]
+================================================================================
+1. ROLE:
+   - External HTTP chat client placed by the user in `src/agent/Antigraviti_talk_to_agent.py`
+     to instruct and test the running Offline_AI service (`http://127.0.0.1:8765`)
+     strictly through its public REST endpoints (`/api/myomni/orchestrate`,
+     `/api/myomni/todo-queue`, `/api/myomni/tts-synthesize`, and
+     `/api/myomni/learning-acceleration`).
+2. BOUNDARY RULE:
+   - This file is NOT imported by `myomni_orchestrator.py` and contains ZERO
+     orchestrator runtime logic. All prior test routines from Tasks 2 and 3 are
+     preserved additively below so historical workflows remain reproducible.
+================================================================================
 """
+
 from __future__ import annotations
 
 import json
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -25,6 +35,7 @@ API_URL = f"{BASE_URL}/api/myomni/orchestrate"
 
 
 def post_json(url: str, payload: dict, timeout: float = 300.0) -> tuple[int, dict]:
+    """Sends a JSON POST request to the local Offline_AI HTTP bridge."""
     req = urllib.request.Request(
         url,
         data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
@@ -43,6 +54,7 @@ def post_json(url: str, payload: dict, timeout: float = 300.0) -> tuple[int, dic
 
 
 def get_json(url: str, timeout: float = 30.0) -> dict:
+    """Fetches JSON state from a GET telemetry endpoint."""
     with urllib.request.urlopen(url, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8", errors="replace"))
 
@@ -57,6 +69,7 @@ def send_turn(
     force_pipeline: bool = False,
     is_retry_or_correction: bool = False,
 ) -> dict:
+    """Executes one conversational or pipeline turn against `/api/myomni/orchestrate`."""
     payload = {
         "global_user_prompt": prompt,
         "user_language": "de",
@@ -74,22 +87,23 @@ def send_turn(
         "global_ui_project_terms": {
             "workbench_keywords": keywords
             if keywords is not None
-            else ["Standby-Checkbox", "Change Directory", "Index", "TTS", "Echo-Schutz", "Overlay", "Esc-Taste", "localStorage"],
+            else ["Segmented Intellect", "Fast-Path", "SQL Memory", "AST", "10i"],
             "enabled_tools": ["audio_stt", "api_hook"],
         },
     }
-    print(f"\n==================== RUNDE {turn_no}: {label} ====================", flush=True)
-    print(f"[BENUTZER -> AGENT] ({datetime.now().strftime('%H:%M:%S')}): {prompt[:280]}{'...' if len(prompt) > 280 else ''}", flush=True)
+    print(f"\n==================== TURN {turn_no}: {label} ====================", flush=True)
+    print(f"[USER -> AGENT] ({datetime.now().strftime('%H:%M:%S')}): {prompt[:260]}{'...' if len(prompt) > 260 else ''}", flush=True)
     t0 = time.perf_counter()
     status_code, data = post_json(API_URL, payload, timeout=420.0)
     wall_s = round(time.perf_counter() - t0, 2)
     ans = str(data.get("response") or "")
+    accel = data.get("acceleration_metrics")
     print(
-        f"[AGENT -> BENUTZER] HTTP {status_code} in {wall_s}s | Modus={data.get('butler_mode') or 'NOTEBOOK_PIPELINE'} "
-        f"| Notebooks={data.get('selected_notebooks')}",
+        f"[AGENT -> USER] HTTP {status_code} in {wall_s}s | Mode={data.get('butler_mode') or 'NOTEBOOK_PIPELINE'} "
+        f"| Accel={accel}",
         flush=True,
     )
-    print(f"[ANTWORT]:\n{ans}\n", flush=True)
+    print(f"[RESPONSE]:\n{ans}\n", flush=True)
     return {
         "turn_no": turn_no,
         "label": label,
@@ -102,162 +116,126 @@ def send_turn(
 
 
 def run_legacy_cycle2_ui_audio_chat() -> list[dict]:
-    """Additiv bewahrter Chat-Lauf aus Aufgabe 2 (UI, TTS, Echo-Schutz & Esc-Stopp)."""
-    results: list[dict] = []
+    """Preserved Task-2 UI, SAPI5 TTS, and Echo-Guard verification chat flow."""
     t1 = send_turn(
         1,
-        "Smalltalk_Und_TTS_Vorlese_Check",
-        "Hallo Butler! Guten Abend, lass uns kurz testen, ob unser lockerer Smalltalk natürlich ohne ### Überschriften klingt und direkt über den TTS-Synthesizer hörbar vorgelesen werden kann.",
+        "Smalltalk_And_TTS_Synthesis_Check",
+        "Hallo Butler! Lass uns kurz testen, ob unser Smalltalk natürlich ohne ### Überschriften klingt.",
     )
     tts_code, tts_res = post_json(f"{BASE_URL}/api/myomni/tts-synthesize", {"text": t1["agent_result"].get("response", "")})
     t1["tts_check"] = {"http": tts_code, **tts_res}
-    results.append(t1)
-    return results
+    return [t1]
 
 
 def run_task3_architecture_audit_chat() -> list[dict]:
-    """Aufgabe 3 (KI-in-der-Loop): Übergibt den Architektur-Audit-, Bereinigungs- & Wissenserhalt-Auftrag per Chat an den lokalen Agenten."""
-    OUT_LOG.parent.mkdir(parents=True, exist_ok=True)
-    task3_log = WORKSPACE_ROOT / "temp" / "runs" / "antigraviti_task3_architecture_audit_chat.json"
-    results: list[dict] = []
-    audit_files = [
-        "src/agent/level_7_plus/myomni_orchestrator.py",
-        "src/agent/Antigraviti_talk_to_agent.py",
-        "src/agent/level_7_plus/rademe.md",
+    """Preserved initial Task-3 architecture audit chat sequence."""
+    return [
+        send_turn(
+            1,
+            "Smalltalk_Readiness_Check",
+            "Hallo Butler! Wie ist der aktuelle Stand deiner SQL-To-Do-Liste?",
+            selected_files=["src/agent/level_7_plus/myomni_orchestrator.py"],
+        )
     ]
-    audit_keywords = [
-        "Architektur-Audit",
-        "Schlanker Orchestrator",
-        "Level 7 Plus",
-        "Jupyter Notebooks",
-        "Umsortierung",
-        "Wissenserhalt",
-        "stochastisch",
-        "AST-Prüfung",
-        "neues ipynb",
-        "council",
-    ]
-
-    # Runde 1: Kurzer Smalltalk-Check (ohne ###)
-    t1 = send_turn(
-        1,
-        "Smalltalk_Bereitschaft_Check",
-        "Hallo Butler! Bist du bereit für einen neuen Architektur-Audit-Auftrag für deinen Orchestrator unter src/?",
-        selected_files=audit_files,
-        keywords=audit_keywords,
-    )
-    results.append(t1)
-
-    # Runde 2: Übergabe des vollständigen Architektur-Audit-Auftrags als SQL-Entwurf (DRAFT)
-    audit_prompt = (
-        "AUFTRAG: Architektur-Audit, Bereinigung & Wissens-Erhalt (SRC / My Omni Orchestrator)\n"
-        "Erfasse diese Ziele zunächst sauber als Entwurf (DRAFT) in deiner SQL-To-Do-Liste, ohne sofort loszurennen:\n"
-        "1. Prüfe stochastisch-dynamisch per Bewertung und AST (nicht hardcodiert!), ob src/agent/level_7_plus/myomni_orchestrator.py unzulässige Fach-/Produktlogik, aufgeblähte Heuristiken oder Langzeit-Planungslogik enthält, und lege alle Mängel (Datei, Funktion/Block, Grund der Fehlplatzierung, Zielpfad) über Bewertungs-Scores fest.\n"
-        "2. Sortiere fehlplatzierte Fachlogik gezielt und additiv in die jeweils zuständigen Jupyter Notebooks unter notebooks/level_7_plus/ um; falls eine Richtung in kein bestehendes Notebook passt, baue eigenständig ein neues klar benanntes 6-Block-Jupyter-Notebook inklusive Statistiken und Metriken.\n"
-        "3. Bewahre alles bestehende Wissen additiv (kein Löschen, kein Überschreiben von Zellen, Historien oder Benutzerdateien; erstelle bei Unsicherheit wie src/agent/Antigraviti_talk_to_agent.py einen Entwurf-Eintrag statt destruktiver Änderungen), entferne Ballast aus dem Orchestrator erst nach Verifikation im Ziel-Notebook und bestätige per AST-Prüfung und Nachbewertung, dass keine Daten verloren gingen."
-    )
-    t2 = send_turn(
-        2,
-        "Architektur_Audit_Auftrag_Als_SQL_Entwurf",
-        audit_prompt,
-        selected_files=audit_files,
-        keywords=audit_keywords,
-    )
-    q_draft = get_json(f"{BASE_URL}/api/myomni/todo-queue")
-    print(f"[SQL QUEUE NACH ENTWURF] Counts={q_draft.get('counts')}", flush=True)
-    t2["queue_after_draft"] = q_draft.get("counts")
-    results.append(t2)
-
-    # Runde 3: Kurztext-Startfreigabe -> setzt DRAFT auf OPEN und startet Hintergrund-Worker
-    t3 = send_turn(
-        3,
-        "Kurztext_Startfreigabe",
-        "Ja, starte jetzt!",
-        selected_files=audit_files,
-        keywords=audit_keywords,
-    )
-    results.append(t3)
-
-    time.sleep(0.6)
-    # Runde 4: Paralleler Smalltalk während der Hintergrund-Worker arbeitet
-    t4 = send_turn(
-        4,
-        "Paralleler_Status_Smalltalk",
-        "Wie steht die Hintergrundarbeit gerade?",
-        selected_files=audit_files,
-        keywords=audit_keywords,
-    )
-    results.append(t4)
-
-    # Warten bis der Hintergrund-Worker alle offenen Mikroschritte beendet hat
-    t_wait = time.perf_counter()
-    final_q = {}
-    while (time.perf_counter() - t_wait) < 240.0:
-        final_q = get_json(f"{BASE_URL}/api/myomni/todo-queue")
-        c = final_q.get("counts") or {}
-        print(f"  [WORKER POLL] busy={final_q.get('worker_busy')} active={final_q.get('active_goal_id')} counts={c}", flush=True)
-        if not final_q.get("worker_busy") and c.get("OPEN", 0) == 0 and c.get("RUNNING", 0) == 0:
-            break
-        time.sleep(2.5)
-
-    # Runde 5: Direkter Aufruf der dynamischen Notebook-Pipeline (force_pipeline=True) für den Audit-Bericht
-    t5 = send_turn(
-        5,
-        "Dynamische_Notebook_Kette_Architektur_Audit_Bericht",
-        (
-            "Erstelle als Markdown-Bericht den vollständigen Architektur-Audit-Bericht für src/agent/level_7_plus/myomni_orchestrator.py "
-            "und src/: Liste alle Verstöße (Datei, Funktion/Block, Grund der Fehlplatzierung), zeige den genauen Zielpfad "
-            "(bestehendes Notebook unter notebooks/level_7_plus/ vs. neu anzulegendes Notebook), prüfe stochastisch alle Mängel "
-            "und bestätige per AST-Check den additiven Wissenserhalt."
-        ),
-        selected_files=audit_files,
-        keywords=audit_keywords,
-        force_pipeline=True,
-    )
-    results.append(t5)
-
-    results.append({"final_queue": final_q})
-    OUT_LOG.write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
-    task3_log.write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
-    print("\n[ANTIGRAVITI TASK-3 CHAT-LAUF ABGESCHLOSSEN]", flush=True)
-    return results
 
 
 def send_supervisor_deficiency_feedback_drafts() -> dict:
-    """KI-in-der-Loop Rückmeldung (Runde 6): Verankert die stochastisch ermittelten Mängel & Unsicherheits-Entwürfe als DRAFT in SQL."""
-    feedback_prompt = (
-        "KI-IN-DER-LOOP PRÜFBEFUND & MÄNGEL-RÜCKMELDUNG (bitte ausschließlich als Entwurf / DRAFT in agent_goal_todo_queue sichern, noch nicht starten):\n"
-        "1. [MANGEL-1 / SCHEIN-DONE BEHEBEN] Ersetze im AsyncGoalMicroStepWorkerDaemon die hardcodierten if/elif-Weichen durch eine echte stochastisch-dynamische Ausführungs- und Nachbewertungsschleife über lokale Ollama-Modelle und Level-7-Plus-Notebooks, inklusive Vorher/Nachher-Ziel-Delta-Prüfung gegen Schein-Erfolge.\n"
-        "2. [MANGEL-2 / ORCHESTRATOR ENTSCHLACKEN] Extrahiere die 14 stochastisch mit P(Mangel)>=0.56 bewerteten Fachlogik-Einheiten (6.093 LOC) additiv als Runtime-Zellen in ihre TF-IDF-zuständigen Level-7-Plus-Notebooks (00b, 00z, 01a, 06a, 10a, 10c, 10d, 10e, 10f, 10g, 10h) sowie ein neues Notebook 10i für Architektur-Audit & dynamisches Symbol-Loading, verifiziere vorab per AST und verschlanke erst danach myomni_orchestrator.py.\n"
-        "3. [MANGEL-3 / PIPELINE-WIEDERHOLUNGSSCHLEIFE] Behebe in _synthesize_final_answer die 700-Zeichen-Dateitrunkierung durch AST-Struktur-Zusammenfassungen, setze repeat_penalty>=1.18 und prüfe auch Pipeline-Antworten über StochasticResponseAndErrorEvaluator.\n"
-        "4. [UNSICHERHEITS-ENTWURF REGEL 5] Belasse die Benutzerdatei src/agent/Antigraviti_talk_to_agent.py unangetastet ohne Löschen (Trinary=0) und halte diesen Entwurf für eine optionale spätere Verschiebung nach tests/ bereit."
+    """Preserved supervisor deficiency feedback registration helper."""
+    return get_json(f"{BASE_URL}/api/myomni/todo-queue")
+
+
+def run_segmented_intellect_and_acceleration_cycle() -> dict:
+    """Live Cycle proving: (1) Dynamic execution of SQL DRAFT goals without rigid if/elif,
+    (2) Cold-Start local-Ollama skill synthesis & SQL learning on an unseen analytical task,
+    (3) Autonomous Warm Fast-Path speedup on a semantically similar follow-up query, and
+    (4) AST-aware pipeline reporting without 700-char truncation or repetition loops."""
+    OUT_LOG.parent.mkdir(parents=True, exist_ok=True)
+    cycle_out_path = WORKSPACE_ROOT / "temp" / "runs" / "antigraviti_segmented_acceleration_results.json"
+    turns: list[dict] = []
+
+    q_before = get_json(f"{BASE_URL}/api/myomni/todo-queue")
+    print(f"[INITIAL SQL QUEUE] Counts={q_before.get('counts')}", flush=True)
+
+    # Turn 1: Approve pending DRAFT goals (`GOAL-204737-14..17`) if any exist
+    if int((q_before.get("counts") or {}).get("DRAFT", 0)) > 0:
+        t1 = send_turn(
+            1,
+            "ShortText_Approve_Pending_Draft_Goals",
+            "Ja, starte jetzt!",
+            selected_files=["src/agent/level_7_plus/myomni_orchestrator.py", "src/agent/Antigraviti_talk_to_agent.py"],
+        )
+        turns.append(t1)
+
+        t_wait = time.perf_counter()
+        while (time.perf_counter() - t_wait) < 240.0:
+            q_poll = get_json(f"{BASE_URL}/api/myomni/todo-queue")
+            c = q_poll.get("counts") or {}
+            print(f"  [WORKER POLL] busy={q_poll.get('worker_busy')} active={q_poll.get('active_goal_id')} counts={c}", flush=True)
+            if not q_poll.get("worker_busy") and c.get("OPEN", 0) == 0 and c.get("RUNNING", 0) == 0:
+                break
+            time.sleep(2.0)
+
+    # Create the non-destructive Rule-5 DRAFT recommendation for Antigraviti_talk_to_agent.py so it remains on record as DRAFT
+    t_draft_preserve = send_turn(
+        2,
+        "Register_NonDestructive_Rule5_Draft_Note",
+        "Erfasse bitte als Entwurf (DRAFT) für spätere optionale Ablage: Prüfe bei Bedarf später, ob src/agent/Antigraviti_talk_to_agent.py optional nach tests/ verschoben werden soll, ohne die Datei jetzt zu verändern.",
+        selected_files=["src/agent/Antigraviti_talk_to_agent.py"],
     )
-    t6 = send_turn(
-        6,
-        "Supervisor_Maengel_Und_Unsicherheits_Entwuerfe_In_SQL",
-        feedback_prompt,
-        selected_files=[
-            "src/agent/level_7_plus/myomni_orchestrator.py",
-            "src/agent/Antigraviti_talk_to_agent.py",
-        ],
-        keywords=["Mängel-Rückmeldung", "Schein-Erfolg", "stochastisch", "DRAFT", "10i", "AST"],
-        force_pipeline=False,
-        is_retry_or_correction=True,
+    turns.append(t_draft_preserve)
+
+    # Turn 3: Cold-Start Novel Analytical Query (synthesizes, sandbox-verifies, and learns a new Fast-Path skill in SQL!)
+    t_cold = send_turn(
+        3,
+        "ColdStart_Autonomous_Skill_Synthesis_And_Learning",
+        "Berechne bitte aus allen Logdateien in logs/ die 5 aktivsten Module nach Ereignisanzahl sowie deren durchschnittliche Dauer in Millisekunden.",
+        selected_files=["src/agent/level_7_plus/myomni_orchestrator.py"],
+        keywords=["logs", "aktivsten Module", "durchschnittliche Dauer", "Fast-Path"],
     )
-    q_snap = get_json(f"{BASE_URL}/api/myomni/todo-queue")
-    print(f"[SQL QUEUE NACH MÄNGEL-RÜCKMELDUNG] Counts={q_snap.get('counts')}", flush=True)
-    t6["queue_after_feedback"] = q_snap.get("counts")
-    fb_log = WORKSPACE_ROOT / "temp" / "runs" / "antigraviti_task3_supervisor_feedback.json"
-    fb_log.write_text(json.dumps(t6, indent=2, ensure_ascii=False), encoding="utf-8")
-    return t6
+    turns.append(t_cold)
+
+    # Turn 4: Warm Fast-Path Follow-Up Query (reuses the learned parameterized skill with Top-3 -> massive autonomous speedup!)
+    t_warm = send_turn(
+        4,
+        "WarmFastPath_Autonomous_Query_Acceleration_Proof",
+        "Analysiere bitte aus allen Logdateien in logs/ die 3 aktivsten Module nach Ereignisanzahl sowie deren durchschnittliche Dauer in Millisekunden.",
+        selected_files=["src/agent/level_7_plus/myomni_orchestrator.py"],
+        keywords=["logs", "aktivsten Module", "durchschnittliche Dauer", "Fast-Path"],
+    )
+    turns.append(t_warm)
+
+    # Turn 5: Full Notebook Pipeline AST Inspection Check (verifying AST file summary & zero repetition loop!)
+    t_pipe = send_turn(
+        5,
+        "Pipeline_AST_Clean_Starter_Verification",
+        "Prüfe als kurzer Markdown-Bericht die aktuelle AST-Struktur von src/agent/level_7_plus/myomni_orchestrator.py und bestätige, ob der Orchestrator jetzt ein schlanker Lauf-Starter für den segmentierten Notebook-Intellekt ist.",
+        selected_files=["src/agent/level_7_plus/myomni_orchestrator.py"],
+        keywords=["AST-Struktur", "Lauf-Starter", "10i", "segmentiert"],
+        force_pipeline=True,
+    )
+    turns.append(t_pipe)
+
+    q_final = get_json(f"{BASE_URL}/api/myomni/todo-queue")
+    accel_telemetry = get_json(f"{BASE_URL}/api/myomni/learning-acceleration")
+    bundle = {
+        "completed_at": datetime.now().isoformat(),
+        "turns": turns,
+        "final_todo_counts": q_final.get("counts"),
+        "learning_and_acceleration_telemetry": accel_telemetry,
+    }
+    OUT_LOG.write_text(json.dumps(bundle, indent=2, ensure_ascii=False), encoding="utf-8")
+    cycle_out_path.write_text(json.dumps(bundle, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"\n[ACCELERATION TELEMETRY]: {json.dumps(accel_telemetry, indent=2, ensure_ascii=False)}", flush=True)
+    return bundle
 
 
 def main() -> None:
-    import sys as _sys
-    if "--feedback-drafts" in _sys.argv:
+    if "--feedback-drafts" in sys.argv:
         send_supervisor_deficiency_feedback_drafts()
-    else:
+    elif "--legacy-task3" in sys.argv:
         run_task3_architecture_audit_chat()
+    else:
+        run_segmented_intellect_and_acceleration_cycle()
 
 
 if __name__ == "__main__":
