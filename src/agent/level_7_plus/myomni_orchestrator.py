@@ -68,6 +68,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+import webbrowser
 from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime
@@ -425,10 +426,31 @@ def __getattr__(name: str) -> Any:
 # 100% of domain execution to `INTELLECT_LOADER` (`notebooks/level_7_plus/*.ipynb`).
 # ==============================================================================
 
-def run_server(host: str = "127.0.0.1", port: int = 8765) -> None:
-    """Boots the segmented `.ipynb` intellect, background daemons, and HTTP bridge."""
+def run_server(host: str = "127.0.0.1", port: int = 8765, open_browser: bool = False) -> None:
+    """Boots the segmented `.ipynb` intellect, Ollama guardian (`00a`), background daemons, and HTTP bridge."""
     dirs = resolve_project_directories(ANCHOR_PROJECT_ROOT)
     INTELLECT_LOADER.refresh_if_changed(dirs["notebooks_dir"])
+    open_host = "127.0.0.1" if host in ("0.0.0.0", "::") else host
+    hub_url = f"http://{open_host}:{port}/Container-Hub.html"
+    workbench_url = f"http://{open_host}:{port}/ui/ki_agent_workbanch.html"
+
+    # Delegate Ollama start/recovery strictly to 00a BulletproofOllamaGuardian (non-fatal if absent)
+    try:
+        guardian_cls = INTELLECT_LOADER.get_symbol("BulletproofOllamaGuardian")
+        ol_res = guardian_cls.ensure_service_running(
+            OLLAMA_BASE_URL,
+            daemon_log_path=dirs["logs_dir"] / "ollama_daemon.log",
+        )
+        print(
+            f"[Omni Segmented Starter] Ollama Guardian (00a): ok={ol_res.get('ok')} | "
+            f"action={ol_res.get('action')} | reason={ol_res.get('reason')} | models={len(ol_res.get('models') or [])}",
+            flush=True,
+        )
+        if not ol_res.get("ok") and ol_res.get("error"):
+            print(f"[Omni Segmented Starter] [WARN] Ollama: {ol_res.get('error')}", flush=True)
+    except Exception as g_exc:
+        print(f"[Omni Segmented Starter] [WARN] 00a Ollama Guardian skipped: {g_exc}", flush=True)
+
     boot_trace = ChronologicalThinkTraceBuffer("FIRST-RUN-BOOT", "startup_model_qualification", dirs["logs_dir"])
 
     qualifier_cls = INTELLECT_LOADER.get_symbol("DataModelsHardwareQualifier")
@@ -450,12 +472,28 @@ def run_server(host: str = "127.0.0.1", port: int = 8765) -> None:
     INTELLECT_LOADER.get_symbol("GLOBAL_IDLE_DAEMON").start_background_thread()
     INTELLECT_LOADER.get_symbol("GLOBAL_GOAL_MICROSTEP_WORKER").ensure_started()
     handler_cls = INTELLECT_LOADER.get_symbol("WorkbenchBridgeHttpHandler")
-    server = ThreadingHTTPServer((host, port), handler_cls)
+    try:
+        server = ThreadingHTTPServer((host, port), handler_cls)
+    except OSError as bind_exc:
+        print(
+            f"[Omni Segmented Starter] Port {host}:{port} already in use ({bind_exc}). "
+            f"Opening existing Hub URL if enabled: {hub_url}",
+            flush=True,
+        )
+        if open_browser:
+            with contextlib.suppress(Exception):
+                webbrowser.open(hub_url)
+        return
+
     print(
-        f"[Omni Segmented Starter] Active at http://{host}:{port}/ui/ki_agent_workbanch.html "
+        f"[Omni Segmented Starter] Hub: {hub_url} | Workbench: {workbench_url} "
         f"| Starter: {ORCHESTRATOR_REL_PATH} | Root: {ANCHOR_PROJECT_ROOT}",
         flush=True,
     )
+    if open_browser:
+        timer = threading.Timer(0.6, lambda: webbrowser.open(hub_url))
+        timer.daemon = True
+        timer.start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
@@ -468,6 +506,7 @@ def main() -> int:
     """CLI entry point for the pure run starter."""
     parser = argparse.ArgumentParser(description="MyOmni Pure Starter — Segmented .ipynb Intellect Runner")
     parser.add_argument("--serve", action="store_true", help="Start HTTP bridge backed by segmented .ipynb modules")
+    parser.add_argument("--no-browser", action="store_true", help="Do not automatically open Container-Hub.html on start")
     parser.add_argument("--bootstrap-only", action="store_true", help="Run model provisioning & qualification via 00b")
     parser.add_argument("--init-clean-sql", action="store_true", help="Initialize or verify relational SQL memory via 00z")
     parser.add_argument("--host", default="127.0.0.1")
@@ -506,7 +545,7 @@ def main() -> int:
         return 0
 
     if args.serve:
-        run_server(host=args.host, port=args.port)
+        run_server(host=args.host, port=args.port, open_browser=(not args.no_browser))
         return 0
 
     if args.prompt:
@@ -527,7 +566,8 @@ def main() -> int:
         print(json.dumps(out, indent=2, ensure_ascii=False))
         return 0 if out.get("ok") else 1
 
-    parser.print_help()
+    # Zero-arg launch (e.g. double-clicking myomni_orchestrator.py): start server & open Container-Hub.html
+    run_server(host=args.host, port=args.port, open_browser=(not args.no_browser))
     return 0
 
 
