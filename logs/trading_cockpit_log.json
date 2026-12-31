@@ -1,0 +1,746 @@
+{
+  "htmlFileName": "trading_cockpit.html",
+  "surfaceTitle": "trading_cockpit",
+  "logFileName": "trading_cockpit_log.json",
+  "containerId": "cnt_kpithtml",
+  "sandboxed": true,
+  "updatedAt": "2026-12-31T23:27:28.527Z",
+  "events": [
+    {
+      "ts": "2026-12-31T14:21:04.668Z",
+      "time": "15:21:04",
+      "category": "BOOT",
+      "detail": "Container gestartet (Sandbox/Docker, ID: cnt_kpithtml)",
+      "containerId": null,
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:21:05.495Z",
+      "time": "15:21:05",
+      "category": "CONTAINER_API",
+      "detail": "GLOBAL_INVOKE_REQUEST",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:21:06.583Z",
+      "time": "15:21:06",
+      "category": "CONTAINER_API",
+      "detail": "GLOBAL_INVOKE_REQUEST",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:21:06.741Z",
+      "time": "15:21:06",
+      "category": "CONTAINER_API",
+      "detail": "OLLAMA_TAGS",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:21:06.973Z",
+      "time": "15:21:06",
+      "category": "BOOT_SELFHEAL",
+      "detail": "Geprüft: 126 Controls, 1 APIs | Auto-Repairs=0 | P(Healthy)=0.9781",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:21:11.459Z",
+      "time": "15:21:11",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: trading_cockpit/trading_cockpit_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:21:14.848Z",
+      "time": "15:21:14",
+      "category": "BOOT",
+      "detail": "Container gestartet (Sandbox/Docker, ID: cnt_kpithtml)",
+      "containerId": null,
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:21:14.948Z",
+      "time": "15:21:14",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: bank_statements/finanz_sql_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:21:15.167Z",
+      "time": "15:21:15",
+      "category": "RUNTIME_ERROR",
+      "detail": "TypeError: Cannot read properties of undefined (reading 'length')",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:21:15.433Z",
+      "time": "15:21:15",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: trading_cockpit/trading_cockpit_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:21:16.027Z",
+      "time": "15:21:16",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: bank_statements/finanz_sql_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:21:16.701Z",
+      "time": "15:21:16",
+      "category": "CONTAINER_API",
+      "detail": "OLLAMA_TAGS",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:21:16.756Z",
+      "time": "15:21:16",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: bank_statements/finanz_sql_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:21:16.895Z",
+      "time": "15:21:16",
+      "category": "BOOT_SELFHEAL",
+      "detail": "Geprüft: 126 Controls, 1 APIs | Auto-Repairs=0 | P(Healthy)=0.9781",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:21:17.676Z",
+      "time": "15:21:17",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: bank_statements/finanz_sql_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:21:48.263Z",
+      "time": "15:21:48",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: bank_statements/finanz_sql_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:26:38.571Z",
+      "time": "15:26:38",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: bank_statements/finanz_sql_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:26:38.684Z",
+      "time": "15:26:38",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:26:40.456Z",
+      "time": "15:26:40",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.tmp.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:26:40.542Z",
+      "time": "15:26:40",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:26:42.476Z",
+      "time": "15:26:42",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:26:52.781Z",
+      "time": "15:26:52",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:26:54.492Z",
+      "time": "15:26:54",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.tmp.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:26:54.566Z",
+      "time": "15:26:54",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:26:56.254Z",
+      "time": "15:26:56",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:27:49.965Z",
+      "time": "15:27:49",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:27:51.740Z",
+      "time": "15:27:51",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.tmp.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:27:51.817Z",
+      "time": "15:27:51",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:27:53.595Z",
+      "time": "15:27:53",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:32:24.769Z",
+      "time": "15:32:24",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:32:26.472Z",
+      "time": "15:32:26",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.tmp.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:32:26.546Z",
+      "time": "15:32:26",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:32:28.302Z",
+      "time": "15:32:28",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:33:15.507Z",
+      "time": "15:33:15",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: bank_statements/finanz_sql_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:33:39.674Z",
+      "time": "15:33:39",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:33:41.478Z",
+      "time": "15:33:41",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.tmp.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:33:41.550Z",
+      "time": "15:33:41",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:33:43.312Z",
+      "time": "15:33:43",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:34:02.714Z",
+      "time": "15:34:02",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: bank_statements/finanz_sql_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:34:18.825Z",
+      "time": "15:34:18",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: bank_statements/finanz_sql_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:34:46.855Z",
+      "time": "15:34:46",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: bank_statements/finanz_sql_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:34:47.897Z",
+      "time": "15:34:47",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: bank_statements/finanz_sql_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:45:26.793Z",
+      "time": "15:45:26",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:45:28.568Z",
+      "time": "15:45:28",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.tmp.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:45:28.647Z",
+      "time": "15:45:28",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:45:30.446Z",
+      "time": "15:45:30",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:47:27.905Z",
+      "time": "15:47:27",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: bank_statements/finanz_sql_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:48:02.765Z",
+      "time": "15:48:02",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:48:04.555Z",
+      "time": "15:48:04",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.tmp.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:48:04.629Z",
+      "time": "15:48:04",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:48:06.583Z",
+      "time": "15:48:06",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:48:27.186Z",
+      "time": "15:48:27",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: bank_statements/finanz_sql_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:49:58.734Z",
+      "time": "15:49:58",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:50:00.472Z",
+      "time": "15:50:00",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.tmp.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:50:00.548Z",
+      "time": "15:50:00",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:50:02.219Z",
+      "time": "15:50:02",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:50:02.613Z",
+      "time": "15:50:02",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:50:04.207Z",
+      "time": "15:50:04",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.tmp.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:50:04.280Z",
+      "time": "15:50:04",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:50:06.199Z",
+      "time": "15:50:06",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:50:18.106Z",
+      "time": "15:50:18",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: bank_statements/finanz_sql_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:50:19.494Z",
+      "time": "15:50:19",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:50:21.131Z",
+      "time": "15:50:21",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.tmp.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:50:21.206Z",
+      "time": "15:50:21",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T14:50:23.587Z",
+      "time": "15:50:23",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T15:02:47.672Z",
+      "time": "16:02:47",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T15:02:49.631Z",
+      "time": "16:02:49",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.tmp.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T15:02:49.707Z",
+      "time": "16:02:49",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T15:02:51.498Z",
+      "time": "16:02:51",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T15:04:32.666Z",
+      "time": "16:04:32",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T15:04:34.278Z",
+      "time": "16:04:34",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.tmp.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T15:04:34.351Z",
+      "time": "16:04:34",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T15:04:36.066Z",
+      "time": "16:04:36",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T15:08:59.667Z",
+      "time": "16:08:59",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T15:09:01.509Z",
+      "time": "16:09:01",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.tmp.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T15:09:01.583Z",
+      "time": "16:09:01",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T15:09:03.345Z",
+      "time": "16:09:03",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T16:12:26.692Z",
+      "time": "17:12:26",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: bank_statements/finanz_sql_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:38.882Z",
+      "time": "17:16:38",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: bank_statements/finanz_sql_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:19.700Z",
+      "time": "17:17:19",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: bank_statements/finanz_sql_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T23:27:02.660Z",
+      "time": "00:27:02",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T23:27:05.174Z",
+      "time": "00:27:05",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.tmp.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T23:27:05.300Z",
+      "time": "00:27:05",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T23:27:08.182Z",
+      "time": "00:27:08",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T23:27:18.540Z",
+      "time": "00:27:18",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T23:27:21.013Z",
+      "time": "00:27:21",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.tmp.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T23:27:21.097Z",
+      "time": "00:27:21",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T23:27:23.384Z",
+      "time": "00:27:23",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T23:27:23.532Z",
+      "time": "00:27:23",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T23:27:25.528Z",
+      "time": "00:27:25",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.tmp.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T23:27:25.622Z",
+      "time": "00:27:25",
+      "category": "CONTAINER_API",
+      "detail": "ENSURE_PATH: trading_cockpit",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    },
+    {
+      "ts": "2026-12-31T23:27:27.402Z",
+      "time": "00:27:27",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: trading_cockpit/trading_cockpit_db.json",
+      "containerId": "cnt_kpithtml",
+      "htmlFileName": "trading_cockpit.html"
+    }
+  ]
+}

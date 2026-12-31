@@ -1,0 +1,2410 @@
+{
+  "htmlFileName": "ki_agent_workbanch.html",
+  "surfaceTitle": "ki_agent_workbanch",
+  "logFileName": "ki_agent_workbanch_log.json",
+  "containerId": "cnt_anchhtml",
+  "sandboxed": true,
+  "updatedAt": "2026-12-31T16:17:27.381Z",
+  "events": [
+    {
+      "ts": "2026-12-31T16:12:31.156Z",
+      "time": "17:12:31",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_STOP] keepAuto=true prevMode=auto",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:12:31.157Z",
+      "time": "17:12:31",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: temp/ui_push_snapshot_latest.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:12:31.666Z",
+      "time": "17:12:31",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONEND] endedMode=none userStopped=true fatal=false auto=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:12:36.930Z",
+      "time": "17:12:36",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: logs/chat_memory_2026-12-31.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:12:36.955Z",
+      "time": "17:12:36",
+      "category": "CONTAINER_API",
+      "detail": "LIST_FILES: logs",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:12:36.969Z",
+      "time": "17:12:36",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: logs/Container-Hub_session_log.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:12:36.974Z",
+      "time": "17:12:36",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: logs/finanz_cockpit_log.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:12:36.976Z",
+      "time": "17:12:36",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: logs/ki_agent_workbanch_log.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:12:36.981Z",
+      "time": "17:12:36",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: logs/trading_cockpit_log.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:12:37.077Z",
+      "time": "17:12:37",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: logs/chat_memory_2026-12-31.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:12:37.280Z",
+      "time": "17:12:37",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/DAILY_MEM] 2026-12-31 [py_orchestrator] Q=\"ich hassedu hast mir keine Rückmeldung gegeben\" -> \"Hinweis: In diesem Schritt habe ich noch nichts neu in die To-Do-Liste gespeiche\"",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:12:37.474Z",
+      "time": "17:12:37",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/AUDIT] Orchestrator (myomni_orchestrator.py): 1 Notebook(s) ausgeführt",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:12:49.025Z",
+      "time": "17:12:49",
+      "category": "CONTAINER_API",
+      "detail": "PERMISSION_QUERY",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:12:49.026Z",
+      "time": "17:12:49",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_TRY_START] mode=auto lang=de-DE proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:12:49.026Z",
+      "time": "17:12:49",
+      "category": "CONTAINER_API",
+      "detail": "SPEECH_START",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:12:49.034Z",
+      "time": "17:12:49",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONSTART] mode=auto lang=de-DE cont=true proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:12:49.034Z",
+      "time": "17:12:49",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon aktiv (de-DE) · Auto-Send 2,0s nach Stille.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:12:49.977Z",
+      "time": "17:12:49",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Sprache läuft noch – warte auf Pause (2,0s)...",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:12:58.769Z",
+      "time": "17:12:58",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_RESULT_FINAL] seg=21 len=170 lang=de:confident(100%)",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:12:58.769Z",
+      "time": "17:12:58",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon [Deutsch · 100%]: sendet in 2,0s nach Stille...",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:12:59.261Z",
+      "time": "17:12:59",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Sprache läuft noch – warte auf Pause (2,0s)...",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:13:01.568Z",
+      "time": "17:13:01",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_RESULT_FINAL] seg=22 len=43 lang=de:confident(100%)",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:13:01.577Z",
+      "time": "17:13:01",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon [Deutsch · 100%]: sendet in 2,0s nach Stille...",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:13:03.596Z",
+      "time": "17:13:03",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_AUTOSEND_FIRE] len=213 lang=de",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:13:03.596Z",
+      "time": "17:13:03",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon sendet automatisch an Think...",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:13:03.611Z",
+      "time": "17:13:03",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: temp/ui_push_snapshot_latest.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:13:05.396Z",
+      "time": "17:13:05",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: logs/chat_memory_2026-12-31.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:13:05.427Z",
+      "time": "17:13:05",
+      "category": "CONTAINER_API",
+      "detail": "LIST_FILES: logs",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:13:05.441Z",
+      "time": "17:13:05",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: logs/Container-Hub_session_log.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:13:05.446Z",
+      "time": "17:13:05",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: logs/finanz_cockpit_log.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:13:05.448Z",
+      "time": "17:13:05",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: logs/ki_agent_workbanch_log.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:13:05.454Z",
+      "time": "17:13:05",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: logs/trading_cockpit_log.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:13:05.557Z",
+      "time": "17:13:05",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: logs/chat_memory_2026-12-31.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:13:05.765Z",
+      "time": "17:13:05",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/DAILY_MEM] 2026-12-31 [py_orchestrator] Q=\"aber du hast mir gar nicht gemeldet das überhaup\" -> \"Das tut mir wirklich leid, dass du dich so verständlich enttäuscht fühlst! Ich e\"",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:13:05.971Z",
+      "time": "17:13:05",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/AUDIT] Orchestrator (myomni_orchestrator.py): 1 Notebook(s) ausgeführt",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:13:06.589Z",
+      "time": "17:13:06",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONEND] endedMode=auto userStopped=true fatal=false auto=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:13:24.543Z",
+      "time": "17:13:24",
+      "category": "CONTAINER_API",
+      "detail": "PERMISSION_QUERY",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:13:24.543Z",
+      "time": "17:13:24",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_TRY_START] mode=auto lang=de-DE proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:13:24.543Z",
+      "time": "17:13:24",
+      "category": "CONTAINER_API",
+      "detail": "SPEECH_START",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:13:24.566Z",
+      "time": "17:13:24",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONSTART] mode=auto lang=de-DE cont=true proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:13:24.566Z",
+      "time": "17:13:24",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon aktiv (de-DE) · Auto-Send 2,0s nach Stille.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:13:25.475Z",
+      "time": "17:13:25",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Sprache läuft noch – warte auf Pause (2,0s)...",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:13:40.585Z",
+      "time": "17:13:40",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_RESULT_FINAL] seg=23 len=209 lang=de:confident(100%)",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:13:40.585Z",
+      "time": "17:13:40",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon [Deutsch · 100%]: sendet in 2,0s nach Stille...",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:13:41.285Z",
+      "time": "17:13:41",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Sprache läuft noch – warte auf Pause (2,0s)...",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:02.687Z",
+      "time": "17:14:02",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_RESULT_FINAL] seg=24 len=378 lang=de:confident(100%)",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:02.702Z",
+      "time": "17:14:02",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon [Deutsch · 100%]: sendet in 2,0s nach Stille...",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:03.591Z",
+      "time": "17:14:03",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Sprache läuft noch – warte auf Pause (2,0s)...",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:11.686Z",
+      "time": "17:14:11",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_RESULT_FINAL] seg=25 len=126 lang=de:confident(100%)",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:11.686Z",
+      "time": "17:14:11",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon [Deutsch · 100%]: sendet in 2,0s nach Stille...",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:12.377Z",
+      "time": "17:14:12",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Sprache läuft noch – warte auf Pause (2,0s)...",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:19.584Z",
+      "time": "17:14:19",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_RESULT_FINAL] seg=26 len=105 lang=de:confident(100%)",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:19.593Z",
+      "time": "17:14:19",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon [Deutsch · 100%]: sendet in 2,0s nach Stille...",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:21.604Z",
+      "time": "17:14:21",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_AUTOSEND_FIRE] len=818 lang=de",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:21.604Z",
+      "time": "17:14:21",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon sendet automatisch an Think...",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:21.620Z",
+      "time": "17:14:21",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: temp/ui_push_snapshot_latest.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:23.890Z",
+      "time": "17:14:23",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: logs/chat_memory_2026-12-31.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:23.915Z",
+      "time": "17:14:23",
+      "category": "CONTAINER_API",
+      "detail": "LIST_FILES: logs",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:23.930Z",
+      "time": "17:14:23",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: logs/Container-Hub_session_log.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:23.935Z",
+      "time": "17:14:23",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: logs/finanz_cockpit_log.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:23.937Z",
+      "time": "17:14:23",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: logs/ki_agent_workbanch_log.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:23.943Z",
+      "time": "17:14:23",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: logs/trading_cockpit_log.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:24.042Z",
+      "time": "17:14:24",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: logs/chat_memory_2026-12-31.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:24.252Z",
+      "time": "17:14:24",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/DAILY_MEM] 2026-12-31 [py_orchestrator] Q=\"ja also mach die notwendige Planung und Schritte\" -> \"Hinweis: In diesem Schritt habe ich noch nichts neu in die To-Do-Liste gespeiche\"",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:24.444Z",
+      "time": "17:14:24",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/AUDIT] Orchestrator (myomni_orchestrator.py): 1 Notebook(s) ausgeführt",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:24.710Z",
+      "time": "17:14:24",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONEND] endedMode=auto userStopped=true fatal=false auto=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:35.533Z",
+      "time": "17:14:35",
+      "category": "CONTAINER_API",
+      "detail": "PERMISSION_QUERY",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:35.533Z",
+      "time": "17:14:35",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_TRY_START] mode=auto lang=de-DE proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:35.533Z",
+      "time": "17:14:35",
+      "category": "CONTAINER_API",
+      "detail": "SPEECH_START",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:35.537Z",
+      "time": "17:14:35",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONSTART] mode=auto lang=de-DE cont=true proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:35.537Z",
+      "time": "17:14:35",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon aktiv (de-DE) · Auto-Send 2,0s nach Stille.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:43.564Z",
+      "time": "17:14:43",
+      "category": "CONTAINER_API",
+      "detail": "PERMISSION_QUERY",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:43.564Z",
+      "time": "17:14:43",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ERROR] code=no-speech msg=- mode=auto proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:43.564Z",
+      "time": "17:14:43",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Keine Sprache erkannt (no-speech) – Mikrofon bleibt im Live-Modus bereit.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:43.564Z",
+      "time": "17:14:43",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONEND] endedMode=auto userStopped=false fatal=false auto=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:43.775Z",
+      "time": "17:14:43",
+      "category": "CONTAINER_API",
+      "detail": "SPEECH_START",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:43.778Z",
+      "time": "17:14:43",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONSTART] mode=auto lang=de-DE cont=true proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:43.778Z",
+      "time": "17:14:43",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon aktiv (de-DE) · Auto-Send 2,0s nach Stille.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:51.799Z",
+      "time": "17:14:51",
+      "category": "CONTAINER_API",
+      "detail": "PERMISSION_QUERY",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:51.799Z",
+      "time": "17:14:51",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ERROR] code=no-speech msg=- mode=auto proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:51.799Z",
+      "time": "17:14:51",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Keine Sprache erkannt (no-speech) – Mikrofon bleibt im Live-Modus bereit.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:51.799Z",
+      "time": "17:14:51",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONEND] endedMode=auto userStopped=false fatal=false auto=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:52.004Z",
+      "time": "17:14:52",
+      "category": "CONTAINER_API",
+      "detail": "SPEECH_START",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:52.007Z",
+      "time": "17:14:52",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONSTART] mode=auto lang=de-DE cont=true proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:14:52.007Z",
+      "time": "17:14:52",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon aktiv (de-DE) · Auto-Send 2,0s nach Stille.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:00.031Z",
+      "time": "17:15:00",
+      "category": "CONTAINER_API",
+      "detail": "PERMISSION_QUERY",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:00.032Z",
+      "time": "17:15:00",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ERROR] code=no-speech msg=- mode=auto proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:00.032Z",
+      "time": "17:15:00",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Keine Sprache erkannt (no-speech) – Mikrofon bleibt im Live-Modus bereit.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:00.032Z",
+      "time": "17:15:00",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONEND] endedMode=auto userStopped=false fatal=false auto=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:00.234Z",
+      "time": "17:15:00",
+      "category": "CONTAINER_API",
+      "detail": "SPEECH_START",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:00.237Z",
+      "time": "17:15:00",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONSTART] mode=auto lang=de-DE cont=true proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:00.237Z",
+      "time": "17:15:00",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon aktiv (de-DE) · Auto-Send 2,0s nach Stille.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:08.263Z",
+      "time": "17:15:08",
+      "category": "CONTAINER_API",
+      "detail": "PERMISSION_QUERY",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:08.263Z",
+      "time": "17:15:08",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ERROR] code=no-speech msg=- mode=auto proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:08.263Z",
+      "time": "17:15:08",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Keine Sprache erkannt (no-speech) – Mikrofon bleibt im Live-Modus bereit.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:08.263Z",
+      "time": "17:15:08",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONEND] endedMode=auto userStopped=false fatal=false auto=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:08.464Z",
+      "time": "17:15:08",
+      "category": "CONTAINER_API",
+      "detail": "SPEECH_START",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:08.468Z",
+      "time": "17:15:08",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONSTART] mode=auto lang=de-DE cont=true proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:08.468Z",
+      "time": "17:15:08",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon aktiv (de-DE) · Auto-Send 2,0s nach Stille.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:16.493Z",
+      "time": "17:15:16",
+      "category": "CONTAINER_API",
+      "detail": "PERMISSION_QUERY",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:16.493Z",
+      "time": "17:15:16",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ERROR] code=no-speech msg=- mode=auto proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:16.493Z",
+      "time": "17:15:16",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Keine Sprache erkannt (no-speech) – Mikrofon bleibt im Live-Modus bereit.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:16.493Z",
+      "time": "17:15:16",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONEND] endedMode=auto userStopped=false fatal=false auto=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:16.694Z",
+      "time": "17:15:16",
+      "category": "CONTAINER_API",
+      "detail": "SPEECH_START",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:16.697Z",
+      "time": "17:15:16",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONSTART] mode=auto lang=de-DE cont=true proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:16.697Z",
+      "time": "17:15:16",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon aktiv (de-DE) · Auto-Send 2,0s nach Stille.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:24.723Z",
+      "time": "17:15:24",
+      "category": "CONTAINER_API",
+      "detail": "PERMISSION_QUERY",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:24.723Z",
+      "time": "17:15:24",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ERROR] code=no-speech msg=- mode=auto proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:24.723Z",
+      "time": "17:15:24",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Keine Sprache erkannt (no-speech) – Mikrofon bleibt im Live-Modus bereit.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:24.723Z",
+      "time": "17:15:24",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONEND] endedMode=auto userStopped=false fatal=false auto=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:24.924Z",
+      "time": "17:15:24",
+      "category": "CONTAINER_API",
+      "detail": "SPEECH_START",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:24.927Z",
+      "time": "17:15:24",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONSTART] mode=auto lang=de-DE cont=true proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:24.927Z",
+      "time": "17:15:24",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon aktiv (de-DE) · Auto-Send 2,0s nach Stille.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:32.952Z",
+      "time": "17:15:32",
+      "category": "CONTAINER_API",
+      "detail": "PERMISSION_QUERY",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:32.952Z",
+      "time": "17:15:32",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ERROR] code=no-speech msg=- mode=auto proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:32.952Z",
+      "time": "17:15:32",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Keine Sprache erkannt (no-speech) – Mikrofon bleibt im Live-Modus bereit.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:32.952Z",
+      "time": "17:15:32",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONEND] endedMode=auto userStopped=false fatal=false auto=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:33.154Z",
+      "time": "17:15:33",
+      "category": "CONTAINER_API",
+      "detail": "SPEECH_START",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:33.157Z",
+      "time": "17:15:33",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONSTART] mode=auto lang=de-DE cont=true proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:33.157Z",
+      "time": "17:15:33",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon aktiv (de-DE) · Auto-Send 2,0s nach Stille.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:41.182Z",
+      "time": "17:15:41",
+      "category": "CONTAINER_API",
+      "detail": "PERMISSION_QUERY",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:41.182Z",
+      "time": "17:15:41",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ERROR] code=no-speech msg=- mode=auto proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:41.182Z",
+      "time": "17:15:41",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Keine Sprache erkannt (no-speech) – Mikrofon bleibt im Live-Modus bereit.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:41.182Z",
+      "time": "17:15:41",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONEND] endedMode=auto userStopped=false fatal=false auto=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:41.383Z",
+      "time": "17:15:41",
+      "category": "CONTAINER_API",
+      "detail": "SPEECH_START",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:41.387Z",
+      "time": "17:15:41",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONSTART] mode=auto lang=de-DE cont=true proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:41.387Z",
+      "time": "17:15:41",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon aktiv (de-DE) · Auto-Send 2,0s nach Stille.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:49.410Z",
+      "time": "17:15:49",
+      "category": "CONTAINER_API",
+      "detail": "PERMISSION_QUERY",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:49.411Z",
+      "time": "17:15:49",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ERROR] code=no-speech msg=- mode=auto proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:49.411Z",
+      "time": "17:15:49",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Keine Sprache erkannt (no-speech) – Mikrofon bleibt im Live-Modus bereit.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:49.411Z",
+      "time": "17:15:49",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONEND] endedMode=auto userStopped=false fatal=false auto=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:49.612Z",
+      "time": "17:15:49",
+      "category": "CONTAINER_API",
+      "detail": "SPEECH_START",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:49.616Z",
+      "time": "17:15:49",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONSTART] mode=auto lang=de-DE cont=true proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:49.616Z",
+      "time": "17:15:49",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon aktiv (de-DE) · Auto-Send 2,0s nach Stille.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:57.641Z",
+      "time": "17:15:57",
+      "category": "CONTAINER_API",
+      "detail": "PERMISSION_QUERY",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:57.641Z",
+      "time": "17:15:57",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ERROR] code=no-speech msg=- mode=auto proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:57.641Z",
+      "time": "17:15:57",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Keine Sprache erkannt (no-speech) – Mikrofon bleibt im Live-Modus bereit.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:57.641Z",
+      "time": "17:15:57",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONEND] endedMode=auto userStopped=false fatal=false auto=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:57.850Z",
+      "time": "17:15:57",
+      "category": "CONTAINER_API",
+      "detail": "SPEECH_START",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:57.853Z",
+      "time": "17:15:57",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONSTART] mode=auto lang=de-DE cont=true proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:15:57.853Z",
+      "time": "17:15:57",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon aktiv (de-DE) · Auto-Send 2,0s nach Stille.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:05.878Z",
+      "time": "17:16:05",
+      "category": "CONTAINER_API",
+      "detail": "PERMISSION_QUERY",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:05.878Z",
+      "time": "17:16:05",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ERROR] code=no-speech msg=- mode=auto proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:05.878Z",
+      "time": "17:16:05",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Keine Sprache erkannt (no-speech) – Mikrofon bleibt im Live-Modus bereit.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:05.878Z",
+      "time": "17:16:05",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONEND] endedMode=auto userStopped=false fatal=false auto=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:06.085Z",
+      "time": "17:16:06",
+      "category": "CONTAINER_API",
+      "detail": "SPEECH_START",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:06.088Z",
+      "time": "17:16:06",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONSTART] mode=auto lang=de-DE cont=true proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:06.088Z",
+      "time": "17:16:06",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon aktiv (de-DE) · Auto-Send 2,0s nach Stille.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:14.112Z",
+      "time": "17:16:14",
+      "category": "CONTAINER_API",
+      "detail": "PERMISSION_QUERY",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:14.112Z",
+      "time": "17:16:14",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ERROR] code=no-speech msg=- mode=auto proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:14.112Z",
+      "time": "17:16:14",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Keine Sprache erkannt (no-speech) – Mikrofon bleibt im Live-Modus bereit.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:14.112Z",
+      "time": "17:16:14",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONEND] endedMode=auto userStopped=false fatal=false auto=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:14.323Z",
+      "time": "17:16:14",
+      "category": "CONTAINER_API",
+      "detail": "SPEECH_START",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:14.326Z",
+      "time": "17:16:14",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONSTART] mode=auto lang=de-DE cont=true proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:14.326Z",
+      "time": "17:16:14",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon aktiv (de-DE) · Auto-Send 2,0s nach Stille.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:22.350Z",
+      "time": "17:16:22",
+      "category": "CONTAINER_API",
+      "detail": "PERMISSION_QUERY",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:22.350Z",
+      "time": "17:16:22",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ERROR] code=no-speech msg=- mode=auto proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:22.350Z",
+      "time": "17:16:22",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Keine Sprache erkannt (no-speech) – Mikrofon bleibt im Live-Modus bereit.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:22.351Z",
+      "time": "17:16:22",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONEND] endedMode=auto userStopped=false fatal=false auto=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:22.558Z",
+      "time": "17:16:22",
+      "category": "CONTAINER_API",
+      "detail": "SPEECH_START",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:22.561Z",
+      "time": "17:16:22",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONSTART] mode=auto lang=de-DE cont=true proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:22.561Z",
+      "time": "17:16:22",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon aktiv (de-DE) · Auto-Send 2,0s nach Stille.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:30.585Z",
+      "time": "17:16:30",
+      "category": "CONTAINER_API",
+      "detail": "PERMISSION_QUERY",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:30.585Z",
+      "time": "17:16:30",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ERROR] code=no-speech msg=- mode=auto proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:30.585Z",
+      "time": "17:16:30",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Keine Sprache erkannt (no-speech) – Mikrofon bleibt im Live-Modus bereit.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:30.585Z",
+      "time": "17:16:30",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONEND] endedMode=auto userStopped=false fatal=false auto=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:30.787Z",
+      "time": "17:16:30",
+      "category": "CONTAINER_API",
+      "detail": "SPEECH_START",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:30.791Z",
+      "time": "17:16:30",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONSTART] mode=auto lang=de-DE cont=true proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:30.791Z",
+      "time": "17:16:30",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon aktiv (de-DE) · Auto-Send 2,0s nach Stille.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:38.587Z",
+      "time": "17:16:38",
+      "category": "UI_CLICK",
+      "detail": "▸Think (8)",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:38.939Z",
+      "time": "17:16:38",
+      "category": "CONTAINER_API",
+      "detail": "PERMISSION_QUERY",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:38.939Z",
+      "time": "17:16:38",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ERROR] code=no-speech msg=- mode=auto proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:38.939Z",
+      "time": "17:16:38",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Keine Sprache erkannt (no-speech) – Mikrofon bleibt im Live-Modus bereit.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:38.939Z",
+      "time": "17:16:38",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONEND] endedMode=auto userStopped=false fatal=false auto=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.097Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "SPEECH_START",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.101Z",
+      "time": "17:16:39",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONSTART] mode=auto lang=de-DE cont=true proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.101Z",
+      "time": "17:16:39",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon aktiv (de-DE) · Auto-Send 2,0s nach Stille.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.342Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "LIST_FILES: knowledge",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.353Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: knowledge/HUB_DATA_SOURCES.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.388Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: bank_statements/finanz_sql_db.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.416Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: trading_cockpit/trading_cockpit_db.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.421Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: .venv/Lib/site-packages/pip/_vendor/bom.cdx.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.425Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: data/hub_globals_python_bridge.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.433Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: data/records_db.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.438Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/envelopes/envelope_OMNI-1798714667072-m639c.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.443Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/envelopes/envelope_OMNI-1798714756079-ut17v.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.450Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_change_plan_GOAL-120158-19.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.454Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_change_plan_GOAL-121225-21.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.460Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_change_plan_GOAL-223834-11.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.463Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_change_plan_GOAL-224000-12.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.466Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_change_plan_GOAL-224202-13.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.469Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_change_plan_GOAL-224523-14.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.473Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_change_plan_GOAL-230412-15.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.476Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_cold_learned_GOAL-114955-18.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.479Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_cold_learned_GOAL-121819-22.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.482Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_cold_learned_GOAL-223716-10.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.486Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_cold_learned_GOAL-231624-16.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.488Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_cold_learned_GOAL-231901-17.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.491Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_fastpath_GOAL-121040-20.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.494Z",
+      "time": "17:16:39",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/DATA_SCAN] globals=6 files=20 tables=38",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.555Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: knowledge/HUB_DATA_SOURCES.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.595Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: bank_statements/finanz_sql_db.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.633Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: trading_cockpit/trading_cockpit_db.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.642Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: .venv/Lib/site-packages/pip/_vendor/bom.cdx.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.647Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: data/hub_globals_python_bridge.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.655Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: data/records_db.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.661Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/envelopes/envelope_OMNI-1798714667072-m639c.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.666Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/envelopes/envelope_OMNI-1798714756079-ut17v.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.671Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_change_plan_GOAL-120158-19.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.675Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_change_plan_GOAL-121225-21.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.678Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_change_plan_GOAL-223834-11.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.681Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_change_plan_GOAL-224000-12.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.683Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_change_plan_GOAL-224202-13.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.700Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_change_plan_GOAL-224523-14.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.708Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_change_plan_GOAL-230412-15.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.721Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_cold_learned_GOAL-114955-18.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.733Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_cold_learned_GOAL-121819-22.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.736Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_cold_learned_GOAL-223716-10.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.746Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_cold_learned_GOAL-231624-16.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.748Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_cold_learned_GOAL-231901-17.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:39.752Z",
+      "time": "17:16:39",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_fastpath_GOAL-121040-20.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:47.120Z",
+      "time": "17:16:47",
+      "category": "CONTAINER_API",
+      "detail": "PERMISSION_QUERY",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:47.120Z",
+      "time": "17:16:47",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ERROR] code=no-speech msg=- mode=auto proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:47.120Z",
+      "time": "17:16:47",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Keine Sprache erkannt (no-speech) – Mikrofon bleibt im Live-Modus bereit.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:47.120Z",
+      "time": "17:16:47",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONEND] endedMode=auto userStopped=false fatal=false auto=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:47.327Z",
+      "time": "17:16:47",
+      "category": "CONTAINER_API",
+      "detail": "SPEECH_START",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:47.330Z",
+      "time": "17:16:47",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONSTART] mode=auto lang=de-DE cont=true proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:47.330Z",
+      "time": "17:16:47",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon aktiv (de-DE) · Auto-Send 2,0s nach Stille.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:51.957Z",
+      "time": "17:16:51",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Sprache läuft noch – warte auf Pause (2,0s)...",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:54.663Z",
+      "time": "17:16:54",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_RESULT_FINAL] seg=27 len=39 lang=de:confident(100%)",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:54.664Z",
+      "time": "17:16:54",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon [Deutsch · 100%]: sendet in 2,0s nach Stille...",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:56.684Z",
+      "time": "17:16:56",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_AUTOSEND_FIRE] len=39 lang=de",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:56.684Z",
+      "time": "17:16:56",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon sendet automatisch an Think...",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:56.692Z",
+      "time": "17:16:56",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: temp/ui_push_snapshot_latest.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:57.191Z",
+      "time": "17:16:57",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: logs/chat_memory_2026-12-31.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:57.221Z",
+      "time": "17:16:57",
+      "category": "CONTAINER_API",
+      "detail": "LIST_FILES: logs",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:57.236Z",
+      "time": "17:16:57",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: logs/Container-Hub_session_log.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:57.241Z",
+      "time": "17:16:57",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: logs/finanz_cockpit_log.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:57.243Z",
+      "time": "17:16:57",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: logs/ki_agent_workbanch_log.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:57.249Z",
+      "time": "17:16:57",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: logs/trading_cockpit_log.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:57.353Z",
+      "time": "17:16:57",
+      "category": "CONTAINER_API",
+      "detail": "WRITE_PATH: logs/chat_memory_2026-12-31.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:57.562Z",
+      "time": "17:16:57",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/DAILY_MEM] 2026-12-31 [py_orchestrator] Q=\"also dann leg mal den einen Schritt los\" -> \"Los geht's! Ich habe 1 Entwurf/Entwürfe (GOAL-154933-29) in der SQL-To-Do-Liste \"",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:57.775Z",
+      "time": "17:16:57",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/AUDIT] Orchestrator (myomni_orchestrator.py): 1 Notebook(s) ausgeführt",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:16:58.443Z",
+      "time": "17:16:58",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONEND] endedMode=auto userStopped=true fatal=false auto=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:16.307Z",
+      "time": "17:17:16",
+      "category": "CONTAINER_API",
+      "detail": "PERMISSION_QUERY",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:16.307Z",
+      "time": "17:17:16",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_TRY_START] mode=auto lang=de-DE proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:16.308Z",
+      "time": "17:17:16",
+      "category": "CONTAINER_API",
+      "detail": "SPEECH_START",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:16.328Z",
+      "time": "17:17:16",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONSTART] mode=auto lang=de-DE cont=true proto=about: origin=null iframe=true hub=true bridge=true sb=true iso=false sec=true pol=true perm=granted SR=true MR=true",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:16.329Z",
+      "time": "17:17:16",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon aktiv (de-DE) · Auto-Send 2,0s nach Stille.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:19.033Z",
+      "time": "17:17:19",
+      "category": "UI_CLICK",
+      "detail": "#btn-auto-send-after-think Wellen-Mikrofon Auto-Send nach Pause",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:19.233Z",
+      "time": "17:17:19",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_STOP] keepAuto=false prevMode=auto",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:19.233Z",
+      "time": "17:17:19",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/UI_FEEDBACK] Wellen-Mikrofon Auto-Send deaktiviert.",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:19.732Z",
+      "time": "17:17:19",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/MIC_ONEND] endedMode=none userStopped=true fatal=false auto=false",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.000Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "LIST_FILES: knowledge",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.010Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: knowledge/HUB_DATA_SOURCES.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.035Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: bank_statements/finanz_sql_db.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.060Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: trading_cockpit/trading_cockpit_db.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.064Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: .venv/Lib/site-packages/pip/_vendor/bom.cdx.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.067Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: data/hub_globals_python_bridge.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.075Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: data/records_db.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.079Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/envelopes/envelope_OMNI-1798714667072-m639c.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.083Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/envelopes/envelope_OMNI-1798714756079-ut17v.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.088Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_change_plan_GOAL-120158-19.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.091Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_change_plan_GOAL-121225-21.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.093Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_change_plan_GOAL-223834-11.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.096Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_change_plan_GOAL-224000-12.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.098Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_change_plan_GOAL-224202-13.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.102Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_change_plan_GOAL-224523-14.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.105Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_change_plan_GOAL-230412-15.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.107Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_cold_learned_GOAL-114955-18.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.110Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_cold_learned_GOAL-121819-22.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.113Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_cold_learned_GOAL-223716-10.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.118Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_cold_learned_GOAL-231624-16.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.121Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_cold_learned_GOAL-231901-17.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.124Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_fastpath_GOAL-121040-20.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.129Z",
+      "time": "17:17:20",
+      "category": "CONSOLE_LOG",
+      "detail": "[FLOW/DATA_SCAN] globals=6 files=20 tables=38",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.212Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: knowledge/HUB_DATA_SOURCES.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.232Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: bank_statements/finanz_sql_db.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.259Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: trading_cockpit/trading_cockpit_db.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.263Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: .venv/Lib/site-packages/pip/_vendor/bom.cdx.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.267Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: data/hub_globals_python_bridge.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.276Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: data/records_db.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.280Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/envelopes/envelope_OMNI-1798714667072-m639c.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.286Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/envelopes/envelope_OMNI-1798714756079-ut17v.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.292Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_change_plan_GOAL-120158-19.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.295Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_change_plan_GOAL-121225-21.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.298Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_change_plan_GOAL-223834-11.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.302Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_change_plan_GOAL-224000-12.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.304Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_change_plan_GOAL-224202-13.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.307Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_change_plan_GOAL-224523-14.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.309Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_change_plan_GOAL-230412-15.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.312Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_cold_learned_GOAL-114955-18.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.317Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_cold_learned_GOAL-121819-22.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.319Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_cold_learned_GOAL-223716-10.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.322Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_cold_learned_GOAL-231624-16.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.324Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_cold_learned_GOAL-231901-17.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.328Z",
+      "time": "17:17:20",
+      "category": "CONTAINER_API",
+      "detail": "READ_PATH: temp/runs/goal_fastpath_GOAL-121040-20.json",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:20.537Z",
+      "time": "17:17:20",
+      "category": "UI_CLICK",
+      "detail": "#btn-wave-mic-tune Mikrofon-Reaktionszeit einstellen",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:25.202Z",
+      "time": "17:17:25",
+      "category": "UI_CLICK",
+      "detail": "#btn-tts-rate-tune Vorlesegeschwindigkeit einstellen",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    },
+    {
+      "ts": "2026-12-31T16:17:26.977Z",
+      "time": "17:17:26",
+      "category": "UI_CLICK",
+      "detail": "#btn-tts-rate-tune Vorlesegeschwindigkeit einstellen",
+      "containerId": "cnt_anchhtml",
+      "htmlFileName": "ki_agent_workbanch.html"
+    }
+  ]
+}

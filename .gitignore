@@ -8,7 +8,7 @@
 
 # Folder
 data/*
-logs/*
+# logs/
 privacy/*
 src/__pycache__/*
 src/agent/__pycache__/*
@@ -25,7 +25,7 @@ _quarantaene/*
 knowledge/Bluprint LLM/*
 /config/*
 
-knowledge/knowledge_agent_hierarchical_routing_tree_sql/knowledge_agent_routing_tree.db
+#knowledge/knowledge_agent_hierarchical_routing_tree_sql/knowledge_agent_routing_tree.db
 Container-Hub.html
 .gitignore
 ui/ki_agent_workbanch.html
