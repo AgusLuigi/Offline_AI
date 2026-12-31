@@ -447,6 +447,142 @@ def run_surgical_preeda_and_sql_slotswap_proof() -> dict:
     return bundle
 
 
+def run_supervisor_audit_and_plan_cycle(approve: bool = False) -> dict:
+    """Talks to the live Offline_AI agent via REST, audits all SQLite goals honestly,
+    requests a clean consolidated plan, optionally approves execution, and checks real files on disk."""
+    OUT_LOG.parent.mkdir(parents=True, exist_ok=True)
+    out_p = WORKSPACE_ROOT / "temp" / "runs" / "antigraviti_supervisor_review_results.json"
+    turns: list[dict] = []
+
+    health = get_json(f"{BASE_URL}/api/myomni/health")
+    q_before = get_json(f"{BASE_URL}/api/myomni/todo-queue")
+    try:
+        model_routing = get_json(f"{BASE_URL}/api/myomni/model-routing")
+    except Exception as mr_exc:
+        model_routing = {"ok": False, "error": str(mr_exc)}
+    try:
+        err_analytics = get_json(f"{BASE_URL}/api/myomni/error-analytics")
+    except Exception as ea_exc:
+        err_analytics = {"ok": False, "error": str(ea_exc)}
+    goals_before = q_before.get("goals") or []
+    failed_before = [g for g in goals_before if g.get("status") == "FAILED"]
+    drafts_before = [g for g in goals_before if g.get("status") == "DRAFT"]
+    rp = (model_routing.get("ram_profile") or {}) if isinstance(model_routing, dict) else {}
+    sel_models = (model_routing.get("selected_models") or {}) if isinstance(model_routing, dict) else {}
+    audit_obj = (err_analytics.get("error_decision_audit") or {}) if isinstance(err_analytics, dict) else {}
+    print(
+        f"[SUPERVISOR AUDIT] Health ok={health.get('ok')} | Counts={q_before.get('counts')} | failed={len(failed_before)} | drafts={len(drafts_before)}\n"
+        f"[RAM & ROUTING] mode={rp.get('mode')} tier={rp.get('ram_tier')} budget={rp.get('effective_budget_gb')}GB/{rp.get('total_ram_gb')}GB "
+        f"(cap={rp.get('safety_ceiling_pct')}%) | models={sel_models}\n"
+        f"[SELF-ERROR-IDS] {audit_obj.get('error_decision_ids') or q_before.get('error_decision_ids') or []}",
+        flush=True,
+    )
+
+    # Turn 1: Trigger automatic consolidation & clean text planning readback via normal user chat
+    t1 = send_turn(
+        1,
+        "Supervisor_Consolidated_Plan_Readback",
+        "Bitte lies mir vor was aktuell in der Planung drin steht.",
+        selected_files=["ui/ki_agent_workbanch.html", "Container-Hub.html"],
+    )
+    turns.append(t1)
+
+    # Turn 2: Submit explicit root-cause feedback if historical FAILED entries exist
+    if failed_before:
+        t2 = send_turn(
+            2,
+            "Supervisor_Failed_Goals_Self_Improvement_Draft",
+            (
+                f"Ich sehe {len(failed_before)} fehlgeschlagene Ziele in der SQL-To-Do-Liste ohne geänderte Quelldateien "
+                f"(Fehlerbild: {str(failed_before[0].get('result_summary') or '')[:120]}). "
+                "Bitte plane einen kurzen, zielgerichteten Reparatur-Plan für die fehlgeschlagenen Ziele ohne Schein-Erfolg."
+            ),
+            selected_files=[
+                "ui/ki_agent_workbanch.html",
+                "Container-Hub.html",
+                "notebooks/level_7_plus/10g_live_butler_sql_todo_queue_and_autonomous_microstep_engine.ipynb",
+                "notebooks/level_7_plus/10i_self_evolving_segmented_intellect_and_query_accelerator.ipynb",
+            ],
+        )
+        turns.append(t2)
+
+    if approve:
+        t_go = send_turn(3, "Supervisor_Approve_And_Start", "Los")
+        turns.append(t_go)
+        t_wait = time.perf_counter()
+        while (time.perf_counter() - t_wait) < 180.0:
+            q_poll = get_json(f"{BASE_URL}/api/myomni/todo-queue")
+            c = q_poll.get("counts") or {}
+            print(f"  [WORKER POLL] busy={q_poll.get('worker_busy')} active={q_poll.get('active_goal_id')} counts={c}", flush=True)
+            if not q_poll.get("worker_busy") and c.get("OPEN", 0) == 0 and c.get("RUNNING", 0) == 0:
+                break
+            time.sleep(2.0)
+
+    q_after = get_json(f"{BASE_URL}/api/myomni/todo-queue")
+    try:
+        err_after = get_json(f"{BASE_URL}/api/myomni/error-analytics")
+        aud_after = (err_after.get("error_decision_audit") or {}) if isinstance(err_after, dict) else {}
+    except Exception:
+        aud_after = {}
+    verified_artifacts: list[dict] = []
+    fake_done_count = 0
+    for g in q_after.get("goals") or []:
+        mod_list = json.loads(g.get("modified_files_json") or "[]") if isinstance(g.get("modified_files_json"), str) else (g.get("modified_files_json") or [])
+        existing = [rel for rel in mod_list if (WORKSPACE_ROOT / rel).is_file()]
+        if g.get("status") in ("DONE", "PLANNED_READY") and not existing:
+            fake_done_count += 1
+        verified_artifacts.append({
+            "goal_id": g.get("goal_id"),
+            "status": g.get("status"),
+            "microsteps": f"{g.get('microsteps_done', 0)}/{g.get('microsteps_total', 0)}",
+            "declared_files": mod_list,
+            "existing_on_disk": existing,
+            "has_real_output": len(existing) > 0,
+        })
+
+    eff_b = float(rp.get("effective_budget_gb") or 0.0)
+    est_ram = (model_routing.get("estimated_model_ram_gb") or {}) if isinstance(model_routing, dict) else {}
+    budget_ok = True
+    if eff_b > 0:
+        for role_k in ("sprinter", "coder", "reasoning", "planner"):
+            mk = str(sel_models.get(role_k) or "")
+            if mk and float(est_ram.get(mk) or 0.0) > eff_b:
+                budget_ok = False
+    workstation_large_ok = True
+    if str(rp.get("ram_tier") or "") == "workstation" and int(model_routing.get("catalog_count") or 0) >= 3:
+        workstation_large_ok = bool(sel_models.get("reasoning")) and sel_models.get("reasoning") != sel_models.get("sprinter")
+    drafts_after_n = int((q_after.get("counts") or {}).get("DRAFT", 0))
+    assertions = {
+        "no_fake_done_zero_files": fake_done_count == 0,
+        "ram_budget_respected": budget_ok,
+        "workstation_uses_large_specialists": workstation_large_ok,
+        "error_decision_audit_active": bool(aud_after.get("ok")),
+        "drafts_consolidated_or_clean": drafts_after_n <= len(drafts_before),
+        "real_outputs_present": sum(1 for a in verified_artifacts if a["has_real_output"]) > 0 if approve else True,
+    }
+    overall_pass = all(assertions.values())
+
+    report = {
+        "completed_at": datetime.now().isoformat(),
+        "approved_execution": approve,
+        "overall_pass": overall_pass,
+        "assertions": assertions,
+        "ram_profile": rp,
+        "selected_models": sel_models,
+        "error_decision_ids_before": audit_obj.get("error_decision_ids") or q_before.get("error_decision_ids") or [],
+        "error_decision_ids_after": aud_after.get("error_decision_ids") or q_after.get("error_decision_ids") or [],
+        "counts_before": q_before.get("counts"),
+        "counts_after": q_after.get("counts"),
+        "real_outputs_count": sum(1 for a in verified_artifacts if a["has_real_output"]),
+        "verified_artifacts": verified_artifacts,
+        "turns": turns,
+    }
+    out_p.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"[SUPERVISOR ASSERTIONS] PASS={overall_pass} | {assertions}", flush=True)
+    print(f"[SUPERVISOR REPORT WRITTEN]: {out_p} | real_outputs={report['real_outputs_count']}", flush=True)
+    return report
+
+
 def main() -> None:
     if "--feedback-drafts" in sys.argv:
         send_supervisor_deficiency_feedback_drafts()
@@ -458,6 +594,8 @@ def main() -> None:
         run_truth_crystallization_and_handover_sql_wipe_proof()
     elif "--surgical-preeda-proof" in sys.argv:
         run_surgical_preeda_and_sql_slotswap_proof()
+    elif "--audit-and-repair" in sys.argv:
+        run_supervisor_audit_and_plan_cycle(approve=("--approve" in sys.argv))
     else:
         run_segmented_intellect_and_acceleration_cycle()
 

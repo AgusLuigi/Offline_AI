@@ -319,6 +319,7 @@ class SegmentedNotebookIntellectLoader:
         self.project_root = project_root
         self._lock = threading.RLock()
         self._file_stamps: dict[str, tuple[int, int]] = {}
+        self._last_scan_ts: float = 0.0
         self.loaded_notebooks: list[str] = []
         self._virtual_module = types.ModuleType("segmented_notebook_intellect")
         sys.modules["segmented_notebook_intellect"] = self._virtual_module
@@ -371,12 +372,19 @@ class SegmentedNotebookIntellectLoader:
             "CellTimeoutError": CellTimeoutError,
         })
 
-    def refresh_if_changed(self, notebooks_dir: Path | None = None) -> list[str]:
+    def refresh_if_changed(self, notebooks_dir: Path | None = None, *, force: bool = False) -> list[str]:
         """Hot-reloads any modified or newly added `.ipynb` runtime intellect cell into `self.namespace`."""
+        now_m = time.monotonic()
+        if not force and self._file_stamps and (now_m - self._last_scan_ts) < 2.0:
+            return []
         nb_dir = notebooks_dir or resolve_project_directories(self.project_root)["notebooks_dir"]
         if not nb_dir.is_dir():
             return []
         with self._lock:
+            now_m = time.monotonic()
+            if not force and self._file_stamps and (now_m - self._last_scan_ts) < 2.0:
+                return []
+            self._last_scan_ts = now_m
             reloaded: list[str] = []
             for nb_path in sorted(nb_dir.glob("*.ipynb")):
                 try:
@@ -386,15 +394,18 @@ class SegmentedNotebookIntellectLoader:
                 stamp = (st.st_mtime_ns, st.st_size)
                 if self._file_stamps.get(nb_path.name) == stamp:
                     continue
-                raw_nb = nbformat.read(nb_path, as_version=4)
-                for cell in raw_nb.cells:
-                    if cell.cell_type == "code" and cell.source.lstrip().startswith(self.MODULE_TAG):
-                        compiled = compile("from __future__ import annotations\n" + cell.source, str(nb_path), "exec")
-                        exec(compiled, self.namespace)
-                        if nb_path.stem not in self.loaded_notebooks:
-                            self.loaded_notebooks.append(nb_path.stem)
-                        reloaded.append(nb_path.stem)
-                self._file_stamps[nb_path.name] = stamp
+                try:
+                    raw_nb = nbformat.read(nb_path, as_version=4)
+                    for cell in raw_nb.cells:
+                        if cell.cell_type == "code" and cell.source.lstrip().startswith(self.MODULE_TAG):
+                            compiled = compile("from __future__ import annotations\n" + cell.source, str(nb_path), "exec")
+                            exec(compiled, self.namespace)
+                            if nb_path.stem not in self.loaded_notebooks:
+                                self.loaded_notebooks.append(nb_path.stem)
+                            reloaded.append(nb_path.stem)
+                    self._file_stamps[nb_path.name] = stamp
+                except Exception as nb_exc:
+                    print(f"[Omni Segmented Starter] [WARN] Hot-reload skipped for {nb_path.name}: {nb_exc}", flush=True)
 
             if "GLOBAL_GOAL_MICROSTEP_WORKER" not in self.namespace and "AsyncGoalMicroStepWorkerDaemon" in self.namespace:
                 self.namespace["GLOBAL_GOAL_MICROSTEP_WORKER"] = self.namespace["AsyncGoalMicroStepWorkerDaemon"](ANCHOR_PROJECT_ROOT)
@@ -426,10 +437,30 @@ def __getattr__(name: str) -> Any:
 # 100% of domain execution to `INTELLECT_LOADER` (`notebooks/level_7_plus/*.ipynb`).
 # ==============================================================================
 
-def run_server(host: str = "127.0.0.1", port: int = 8765, open_browser: bool = False) -> None:
+def _hide_console_window_windows() -> bool:
+    """Hides the Windows CMD console window after the orchestrator finishes loading."""
+    if os.name != "nt":
+        return False
+    try:
+        import ctypes
+        hwnd = ctypes.windll.kernel32.GetConsoleWindow()
+        if hwnd:
+            ctypes.windll.user32.ShowWindow(hwnd, 0)  # SW_HIDE
+            return True
+    except Exception:
+        return False
+    return False
+
+
+def run_server(
+    host: str = "127.0.0.1",
+    port: int = 8765,
+    open_browser: bool = False,
+    hide_console: bool = False,
+) -> None:
     """Boots the segmented `.ipynb` intellect, Ollama guardian (`00a`), background daemons, and HTTP bridge."""
     dirs = resolve_project_directories(ANCHOR_PROJECT_ROOT)
-    INTELLECT_LOADER.refresh_if_changed(dirs["notebooks_dir"])
+    INTELLECT_LOADER.refresh_if_changed(dirs["notebooks_dir"], force=True)
     open_host = "127.0.0.1" if host in ("0.0.0.0", "::") else host
     hub_url = f"http://{open_host}:{port}/Container-Hub.html"
     workbench_url = f"http://{open_host}:{port}/ui/ki_agent_workbanch.html"
@@ -494,6 +525,10 @@ def run_server(host: str = "127.0.0.1", port: int = 8765, open_browser: bool = F
         timer = threading.Timer(0.6, lambda: webbrowser.open(hub_url))
         timer.daemon = True
         timer.start()
+    if hide_console:
+        hide_timer = threading.Timer(1.2, _hide_console_window_windows)
+        hide_timer.daemon = True
+        hide_timer.start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
@@ -507,6 +542,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="MyOmni Pure Starter — Segmented .ipynb Intellect Runner")
     parser.add_argument("--serve", action="store_true", help="Start HTTP bridge backed by segmented .ipynb modules")
     parser.add_argument("--no-browser", action="store_true", help="Do not automatically open Container-Hub.html on start")
+    parser.add_argument("--show-console", action="store_true", help="Keep the Windows CMD console visible after startup")
     parser.add_argument("--bootstrap-only", action="store_true", help="Run model provisioning & qualification via 00b")
     parser.add_argument("--init-clean-sql", action="store_true", help="Initialize or verify relational SQL memory via 00z")
     parser.add_argument("--host", default="127.0.0.1")
@@ -545,7 +581,7 @@ def main() -> int:
         return 0
 
     if args.serve:
-        run_server(host=args.host, port=args.port, open_browser=(not args.no_browser))
+        run_server(host=args.host, port=args.port, open_browser=(not args.no_browser), hide_console=(not args.show_console))
         return 0
 
     if args.prompt:
@@ -567,7 +603,7 @@ def main() -> int:
         return 0 if out.get("ok") else 1
 
     # Zero-arg launch (e.g. double-clicking myomni_orchestrator.py): start server & open Container-Hub.html
-    run_server(host=args.host, port=args.port, open_browser=(not args.no_browser))
+    run_server(host=args.host, port=args.port, open_browser=(not args.no_browser), hide_console=(not args.show_console))
     return 0
 
 
