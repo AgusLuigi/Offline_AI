@@ -67,7 +67,9 @@ import os
 import platform
 import re
 import shutil
+import socket
 import sqlite3
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -119,6 +121,12 @@ os.environ.setdefault("MYPY_CACHE_DIR", str(_DEFAULT_TEMP_DIR / ".mypy_cache"))
 _OS_PYCACHE_ROOT = Path(tempfile.gettempdir()) / "offline_ai_pycache"
 os.environ["PYTHONPYCACHEPREFIX"] = str(_OS_PYCACHE_ROOT)
 sys.pycache_prefix = str(_OS_PYCACHE_ROOT)
+
+# Guard windowless `pythonw.exe` on Windows where `sys.stdout` / `sys.stderr` may be `None`
+if sys.stdout is None:
+    sys.stdout = open(os.devnull, "w", encoding="utf-8")
+if sys.stderr is None:
+    sys.stderr = open(os.devnull, "w", encoding="utf-8")
 
 ACTIVE_RUNS_LOCK = threading.Lock()
 ACTIVE_RUN_TRACES: dict[str, dict[str, Any]] = {}
@@ -505,6 +513,229 @@ def _hide_console_window_windows() -> bool:
 
 
 
+
+def _open_url_cross_platform(url: str) -> bool:
+    """Opens `url` across Windows (`os.startfile`), macOS, Linux desktop, and Android Termux (`termux-open-url` / `am`)."""
+    if os.name == "nt":
+        with contextlib.suppress(Exception):
+            os.startfile(url)  # type: ignore[attr-defined]
+            return True
+    # Android Termux support
+    if os.environ.get("TERMUX_VERSION") or Path("/data/data/com.termux").is_dir():
+        for cmd in (["termux-open-url", url], ["am", "start", "-a", "android.intent.action.VIEW", "-d", url]):
+            if shutil.which(cmd[0]):
+                with contextlib.suppress(Exception):
+                    subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True)
+                    return True
+        return False
+    # Headless Linux SSH without DISPLAY/WAYLAND -> cannot open GUI browser
+    if sys.platform.startswith("linux") and not os.environ.get("DISPLAY") and not os.environ.get("WAYLAND_DISPLAY"):
+        return False
+    with contextlib.suppress(Exception):
+        return bool(webbrowser.open(url))
+    return False
+
+
+def _discover_primary_ui_surface(workspace_root: Path, preferred_landing: str = "Container-Hub.html") -> str | None:
+    """Checks whether a user-assigned, user-provided, or agent-built HTML surface exists on disk."""
+    pref = preferred_landing.replace("\\", "/").lstrip("/")
+    if pref and (workspace_root / pref).is_file():
+        return pref
+    root_htmls = sorted(workspace_root.glob("*.html"))
+    if root_htmls:
+        hub_like = [p for p in root_htmls if any(k in p.name.lower() for k in ("hub", "portal", "cockpit", "workspace", "studio"))]
+        return (hub_like[0] if hub_like else root_htmls[0]).name
+    ui_mod_json = workspace_root / "data" / "ui_modules.json"
+    if ui_mod_json.is_file():
+        with contextlib.suppress(Exception):
+            raw_um = json.loads(ui_mod_json.read_text(encoding="utf-8"))
+            mods = (raw_um.get("modules") if isinstance(raw_um, dict) else raw_um) or []
+            for m in mods:
+                if not isinstance(m, dict):
+                    continue
+                fn = str(m.get("relPath") or m.get("fileName") or "").strip().replace("\\", "/").lstrip("/")
+                for cand in (fn, f"ui/{fn}"):
+                    if cand and (workspace_root / cand).is_file():
+                        return cand
+    if (workspace_root / "ui").is_dir():
+        htmls = sorted((workspace_root / "ui").glob("*.html"))
+        if htmls:
+            return f"ui/{htmls[0].name}"
+    skip_dirs = {"temp", "notebooks", "logs", ".git", "knowledge", "src", "data", "__pycache__", "node_modules"}
+    for sub in sorted(workspace_root.iterdir()):
+        if sub.is_dir() and sub.name.lower() not in skip_dirs and not sub.name.startswith("."):
+            sub_htmls = sorted(sub.rglob("*.html"))
+            if sub_htmls:
+                return sub_htmls[0].relative_to(workspace_root).as_posix()
+    return None
+
+
+def run_interactive_terminal_chat(host: str = "127.0.0.1", port: int = 8765, workspace_override: str = "") -> int:
+    """Fundamental Cross-Platform Terminal Chat Mode (Windows CMD/PS, Linux, macOS, Android Termux).
+
+    Boots the segmented `.ipynb` HTTP/Worker engine in a background daemon thread (or connects to an
+    already-running local instance on `host:port`) and provides a live conversational Butler REPL
+    from which the user can chat, approve SQL To-Do plans ('Los'), build a brand-new HTML UI on
+    demand, or integrate into an existing `Container-Hub.html` + `ki_agent_workbanch.html` (`00za`).
+    """
+    ws_root = Path(workspace_override).resolve() if workspace_override and Path(workspace_override).is_dir() else ANCHOR_PROJECT_ROOT
+    dirs = resolve_project_directories(ws_root)
+    INTELLECT_LOADER.refresh_if_changed(dirs["notebooks_dir"], force=True)
+
+    open_host = "127.0.0.1" if host in ("0.0.0.0", "::") else host
+    base_url = f"http://{open_host}:{port}"
+
+    # Ensure local server is running (either reuse existing or start background daemon thread)
+    server_already_up = False
+    with contextlib.suppress(Exception):
+        with urllib.request.urlopen(f"{base_url}/api/myomni/todo-queue", timeout=1.5) as r:
+            server_already_up = (r.status == 200)
+
+    if not server_already_up:
+        t_srv = threading.Thread(
+            target=run_server,
+            kwargs={"host": host, "port": port, "open_browser": False, "hide_console": False},
+            name="TerminalModeBackgroundHttpBridge",
+            daemon=True,
+        )
+        t_srv.start()
+        for _ in range(40):
+            time.sleep(0.35)
+            with contextlib.suppress(Exception):
+                with urllib.request.urlopen(f"{base_url}/api/myomni/todo-queue", timeout=1.2) as r:
+                    if r.status == 200:
+                        server_already_up = True
+                        break
+
+    ini_boot = _load_root_start_ini(ws_root)
+    ui_rel = _discover_primary_ui_surface(ws_root, ini_boot["landing_page"])
+    ui_status = f"{base_url}/{ui_rel}" if ui_rel else "Keine HTML-UI vorhanden (reiner Terminal-Modus — sag z. B. 'Ich würde gern auf einer HTML-Oberfläche mit dir chatten' oder '/ui MeineUI.html')"
+    print("=" * 78, flush=True)
+    print(f" Offline_AI — Interaktiver Terminal-Chat ({platform.system()} / {ws_root.name})", flush=True)
+    print(f" Aktive Oberfläche : {ui_status}", flush=True)
+    print(" Befehle           : normal schreiben | 'Los' = Entwürfe starten | '/ui [datei.html]' | '/status' | '/exit'", flush=True)
+    print("=" * 78, flush=True)
+
+    # Background completion notifier thread for finished SQL goals during Terminal Chat
+    last_done_seen = -1
+
+    def _poll_goal_completions() -> None:
+        nonlocal last_done_seen
+        while True:
+            time.sleep(3.5)
+            with contextlib.suppress(Exception):
+                with urllib.request.urlopen(f"{base_url}/api/myomni/todo-queue", timeout=2.5) as r:
+                    q = json.loads(r.read().decode("utf-8", errors="replace"))
+                done_now = int((q.get("counts") or {}).get("DONE", 0))
+                if last_done_seen >= 0 and done_now > last_done_seen and not q.get("worker_busy"):
+                    latest_g = next((g for g in (q.get("goals") or []) if g.get("status") == "DONE"), None)
+                    new_ui = _discover_primary_ui_surface(ws_root)
+                    ui_hint = f" -> UI bereit unter: {base_url}/{new_ui}" if new_ui else ""
+                    if latest_g:
+                        print(f"\n[Hintergrund-Abschluss ✅ {latest_g.get('goal_id')}]: {str(latest_g.get('result_summary') or '')[:200]}{ui_hint}\nDu > ", end="", flush=True)
+                last_done_seen = done_now
+
+    threading.Thread(target=_poll_goal_completions, daemon=True).start()
+
+    while True:
+        try:
+            user_in = input("Du > ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print("\n[Offline_AI Terminal-Chat beendet.]", flush=True)
+            return 0
+        if not user_in:
+            continue
+        if user_in.lower() in ("/exit", "/quit", "exit", "quit", ":q"):
+            print("[Offline_AI Terminal-Chat beendet.]", flush=True)
+            return 0
+        if user_in.lower() == "/status":
+            with contextlib.suppress(Exception):
+                with urllib.request.urlopen(f"{base_url}/api/myomni/todo-queue", timeout=5.0) as r:
+                    q = json.loads(r.read().decode("utf-8", errors="replace"))
+                print(f"Agent > SQL-Queue: {q.get('counts')} | Busy={q.get('worker_busy')}", flush=True)
+            continue
+        if user_in.lower().startswith("/ui"):
+            arg_ui = user_in[3:].strip().strip('"').strip("'")
+            if arg_ui:
+                try:
+                    req_assign = urllib.request.Request(
+                        f"{base_url}/api/myomni/assign-ui",
+                        data=json.dumps({"landing_page": arg_ui, "workspace_root": str(ws_root)}, ensure_ascii=False).encode("utf-8"),
+                        headers={"Content-Type": "application/json"},
+                        method="POST",
+                    )
+                    with urllib.request.urlopen(req_assign, timeout=30.0) as r_as:
+                        as_res = json.loads(r_as.read().decode("utf-8", errors="replace"))
+                    if as_res.get("ok") and as_res.get("primary_surface"):
+                        url = f"{base_url}/{as_res['primary_surface']}"
+                        opened = _open_url_cross_platform(url)
+                        print(
+                            f"Agent > Oberfläche '{as_res['primary_surface']}' zugewiesen, 00za angepasst "
+                            f"({as_res.get('forged_or_adapted_notebook')}) & in start.ini für jeden Start gespeichert! "
+                            f"URL: {url} ({'im Browser geöffnet' if opened else 'bereit'})",
+                            flush=True,
+                        )
+                    else:
+                        print(f"Agent > Konnte Oberfläche '{arg_ui}' nicht zuweisen: {as_res}", flush=True)
+                except Exception as exc_ui:
+                    print(f"Agent [Fehler] > {exc_ui}", flush=True)
+                continue
+            cur_ini = _load_root_start_ini(ws_root)
+            cur_ui = _discover_primary_ui_surface(ws_root, cur_ini["landing_page"])
+            if cur_ui:
+                url = f"{base_url}/{cur_ui}"
+                opened = _open_url_cross_platform(url)
+                print(f"Agent > Aktive Start-Oberfläche (start.ini): {url} ({'im Browser geöffnet' if opened else 'URL bereit'})", flush=True)
+            else:
+                print("Agent > Noch keine HTML-Oberfläche im Workspace gefunden. Nutze '/ui MeineOberflaeche.html' zum Zuweisen oder sag im Chat, wie ich deine HTML-Oberfläche bauen soll!", flush=True)
+            continue
+
+        payload = {
+            "global_user_prompt": user_in,
+            "user_language": "de",
+            "target_workspace": {"root_name": ws_root.name, "target_path": str(ws_root)},
+        }
+        try:
+            req = urllib.request.Request(
+                f"{base_url}/api/myomni/orchestrate",
+                data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=300.0) as resp:
+                res = json.loads(resp.read().decode("utf-8", errors="replace"))
+            print(f"Agent > {res.get('response') or ''}\n", flush=True)
+        except Exception as exc:
+            print(f"Agent [Fehler] > {exc}\n", flush=True)
+
+
+class DualProtocolTlsThreadingHTTPServer(ThreadingHTTPServer):
+    """Serves BOTH HTTPS (TLS 1.2/1.3) and plain HTTP simultaneously on the same port (`8765`)
+    by peeking the first incoming TCP byte (`0x16` = TLS ClientHello)."""
+
+    daemon_threads = True
+
+    def __init__(self, server_address: tuple[str, int], handler_cls: Any, ssl_context: ssl.SSLContext | None = None) -> None:
+        self.ssl_context = ssl_context
+        super().__init__(server_address, handler_cls)
+
+    def process_request_thread(self, request: Any, client_address: Any) -> None:
+        conn = request
+        if self.ssl_context is not None:
+            try:
+                prev_timeout = conn.gettimeout()
+                conn.settimeout(2.5)
+                first_byte = conn.recv(1, socket.MSG_PEEK)
+                conn.settimeout(prev_timeout)
+                if first_byte == b"\x16":
+                    conn = self.ssl_context.wrap_socket(conn, server_side=True)
+            except Exception:
+                with contextlib.suppress(Exception):
+                    self.shutdown_request(conn)
+                return
+        super().process_request_thread(conn, client_address)
+
+
 def _load_root_start_ini(root_dir: Path) -> dict[str, Any]:
     """Reads optional `start.ini` from the workspace root for simple user configuration."""
     ini_path = root_dir / "start.ini"
@@ -513,9 +744,11 @@ def _load_root_start_ini(root_dir: Path) -> dict[str, Any]:
         with contextlib.suppress(Exception):
             cfg.read(ini_path, encoding="utf-8")
     return {
+        "launch_mode": cfg.get("startup", "launch_mode", fallback="auto").strip().lower(),
         "host": cfg.get("startup", "host", fallback="127.0.0.1").strip(),
         "port": cfg.getint("startup", "port", fallback=8765),
         "open_browser": cfg.getboolean("startup", "open_browser", fallback=True),
+        "https_enabled": cfg.getboolean("startup", "https_enabled", fallback=True),
         "landing_page": cfg.get("startup", "landing_page", fallback="Container-Hub.html").strip().lstrip("/"),
         "hide_console": cfg.getboolean("startup", "hide_console", fallback=True),
         "autostart_on_os_boot": cfg.getboolean("startup", "autostart_on_os_boot", fallback=False),
@@ -534,68 +767,108 @@ def run_server(
     dirs = resolve_project_directories(ANCHOR_PROJECT_ROOT)
     INTELLECT_LOADER.refresh_if_changed(dirs["notebooks_dir"], force=True)
     open_host = "127.0.0.1" if host in ("0.0.0.0", "::") else host
-    hub_url = f"http://{open_host}:{port}/{landing_page.lstrip('/') or 'Container-Hub.html'}"
-    workbench_url = f"http://{open_host}:{port}/ui/ki_agent_workbanch.html"
-
-    # Delegate Ollama start/recovery strictly to 00a BulletproofOllamaGuardian (non-fatal if absent)
-    try:
-        guardian_cls = INTELLECT_LOADER.get_symbol("BulletproofOllamaGuardian")
-        ol_res = guardian_cls.ensure_service_running(OLLAMA_BASE_URL)
-        print(
-            f"[Omni Segmented Starter] Ollama Guardian (00a): ok={ol_res.get('ok')} | "
-            f"action={ol_res.get('action')} | reason={ol_res.get('reason')} | models={len(ol_res.get('models') or [])}",
-            flush=True,
+    resolved_landing = _discover_primary_ui_surface(ANCHOR_PROJECT_ROOT, landing_page)
+    if resolved_landing:
+        pref_clean = landing_page.replace("\\", "/").lstrip("/")
+        nb_00za_present = any(dirs["notebooks_dir"].glob("00za*.ipynb"))
+        needs_foreign_00za_sync = (
+            not nb_00za_present
+            or resolved_landing.lower() != pref_clean.lower()
+            or (
+                Path(resolved_landing).name.lower() != "container-hub.html"
+                and (ANCHOR_PROJECT_ROOT / resolved_landing).is_file()
+                and 'id="omni-00za-universal-bridge-js"' not in (ANCHOR_PROJECT_ROOT / resolved_landing).read_text(encoding="utf-8", errors="replace")
+            )
         )
-        if not ol_res.get("ok") and ol_res.get("error"):
-            print(f"[Omni Segmented Starter] [WARN] Ollama: {ol_res.get('error')}", flush=True)
-    except Exception as g_exc:
-        print(f"[Omni Segmented Starter] [WARN] 00a Ollama Guardian skipped: {g_exc}", flush=True)
+        if needs_foreign_00za_sync and "UniversalCustomUi00zaForge10b" in INTELLECT_LOADER.namespace:
+            with contextlib.suppress(Exception):
+                forge_cls = INTELLECT_LOADER.namespace["UniversalCustomUi00zaForge10b"]
+                forge_out = forge_cls.forge_or_adapt_00za_for_user_ui(
+                    ANCHOR_PROJECT_ROOT,
+                    primary_rel_path=resolved_landing,
+                    persist_startup_assignment=True,
+                )
+                if forge_out.get("primary_surface"):
+                    resolved_landing = str(forge_out["primary_surface"])
+    active_page = (resolved_landing or landing_page.lstrip("/") or "Container-Hub.html")
+    ssl_ctx: ssl.SSLContext | None = None
+    ca_trusted = False
+    ini_live = _load_root_start_ini(ANCHOR_PROJECT_ROOT)
+    if ini_live.get("https_enabled", True) and "LocalTlsCertificateGuardian" in INTELLECT_LOADER.namespace:
+        with contextlib.suppress(Exception):
+            tls_cls = INTELLECT_LOADER.namespace["LocalTlsCertificateGuardian"]
+            ssl_ctx = tls_cls.build_ssl_context()
+            tls_st = tls_cls.get_tls_status()
+            ca_trusted = bool(tls_st.get("ca_trusted"))
+    scheme = "https" if (ssl_ctx is not None and ca_trusted) else "http"
+    hub_url = f"{scheme}://{open_host}:{port}/{active_page}"
+    workbench_url = f"{scheme}://{open_host}:{port}/ui/ki_agent_workbanch.html"
 
-    boot_trace = ChronologicalThinkTraceBuffer("FIRST-RUN-BOOT", "startup_model_qualification", dirs["logs_dir"])
-
-    qualifier_cls = INTELLECT_LOADER.get_symbol("DataModelsHardwareQualifier")
-    boot_info = qualifier_cls.bootstrap_first_run_if_needed(
-        workspace_root=ANCHOR_PROJECT_ROOT,
-        data_dir=dirs["data_dir"],
-        temp_dir=dirs["temp_dir"],
-        logs_dir=dirs["logs_dir"],
-        trace=boot_trace,
-    )
-    champs = boot_info.get("champions") or {}
-    print(
-        f"[Omni Segmented Starter] Ready: {len(INTELLECT_LOADER.loaded_notebooks)} runtime .ipynb lobes loaded | "
-        f"Ollama={len(boot_info.get('ollama_project_models') or [])} | "
-        f"Champions: Sprinter={champs.get('sprinter_fast_model')}, Reasoning={champs.get('deep_reasoning_model')}",
-        flush=True,
-    )
-
-    INTELLECT_LOADER.get_symbol("GLOBAL_IDLE_DAEMON").start_background_thread()
-    INTELLECT_LOADER.get_symbol("GLOBAL_GOAL_MICROSTEP_WORKER").ensure_started()
+    # Bind Dual-Protocol HTTPS+HTTP server FIRST (<0.6s) so the existing UI opens immediately!
     handler_cls = INTELLECT_LOADER.get_symbol("WorkbenchBridgeHttpHandler")
     try:
-        server = ThreadingHTTPServer((host, port), handler_cls)
+        server = DualProtocolTlsThreadingHTTPServer((host, port), handler_cls, ssl_context=ssl_ctx)
     except OSError as bind_exc:
         print(
             f"[Omni Segmented Starter] Port {host}:{port} already in use ({bind_exc}). "
-            f"Opening existing Hub URL if enabled: {hub_url}",
+            f"Opening existing UI URL if enabled: {hub_url}",
             flush=True,
         )
         if open_browser:
             with contextlib.suppress(Exception):
-                webbrowser.open(hub_url)
+                _open_url_cross_platform(hub_url)
         return
 
+    def _background_post_bind_warmup() -> None:
+        try:
+            guardian_cls = INTELLECT_LOADER.get_symbol("BulletproofOllamaGuardian")
+            ol_res = guardian_cls.ensure_service_running(OLLAMA_BASE_URL)
+            print(
+                f"[Omni Segmented Starter] Ollama Guardian (00a): ok={ol_res.get('ok')} | "
+                f"action={ol_res.get('action')} | reason={ol_res.get('reason')} | models={len(ol_res.get('models') or [])}",
+                flush=True,
+            )
+        except Exception as g_exc:
+            print(f"[Omni Segmented Starter] [WARN] 00a Ollama Guardian skipped: {g_exc}", flush=True)
+
+        with contextlib.suppress(Exception):
+            INTELLECT_LOADER.get_symbol("GLOBAL_IDLE_DAEMON").start_background_thread()
+        with contextlib.suppress(Exception):
+            INTELLECT_LOADER.get_symbol("GLOBAL_GOAL_MICROSTEP_WORKER").ensure_started()
+
+        try:
+            boot_trace = ChronologicalThinkTraceBuffer("FIRST-RUN-BOOT", "startup_model_qualification", dirs["logs_dir"])
+            qualifier_cls = INTELLECT_LOADER.get_symbol("DataModelsHardwareQualifier")
+            boot_info = qualifier_cls.bootstrap_first_run_if_needed(
+                workspace_root=ANCHOR_PROJECT_ROOT,
+                data_dir=dirs["data_dir"],
+                temp_dir=dirs["temp_dir"],
+                logs_dir=dirs["logs_dir"],
+                trace=boot_trace,
+            )
+            champs = boot_info.get("champions") or {}
+            print(
+                f"[Omni Segmented Starter] Warmup Ready: {len(INTELLECT_LOADER.loaded_notebooks)} runtime .ipynb lobes | "
+                f"Ollama={len(boot_info.get('ollama_project_models') or [])} | "
+                f"Champions: Sprinter={champs.get('sprinter_fast_model')}, Reasoning={champs.get('deep_reasoning_model')}",
+                flush=True,
+            )
+        except Exception as q_exc:
+            print(f"[Omni Segmented Starter] [WARN] Background model qualification skipped: {q_exc}", flush=True)
+
+    threading.Thread(target=_background_post_bind_warmup, name="OmniPostBindWarmup", daemon=True).start()
+
     print(
-        f"[Omni Segmented Starter] Hub: {hub_url} | Workbench: {workbench_url} "
+        f"[Omni Segmented Starter] UI Ready: {hub_url} | Workbench: {workbench_url} "
         f"| Starter: {ORCHESTRATOR_REL_PATH} | Root: {ANCHOR_PROJECT_ROOT}",
         flush=True,
     )
     if open_browser:
-        timer = threading.Timer(0.6, lambda: webbrowser.open(hub_url))
+        timer = threading.Timer(0.25, lambda: _open_url_cross_platform(hub_url))
         timer.daemon = True
         timer.start()
     if hide_console:
-        hide_timer = threading.Timer(1.2, _hide_console_window_windows)
+        hide_timer = threading.Timer(0.8, _hide_console_window_windows)
         hide_timer.daemon = True
         hide_timer.start()
     try:
@@ -610,6 +883,7 @@ def main() -> int:
     """CLI entry point for the pure run starter."""
     parser = argparse.ArgumentParser(description="MyOmni Pure Starter — Segmented .ipynb Intellect Runner")
     parser.add_argument("--serve", action="store_true", help="Start HTTP bridge backed by segmented .ipynb modules")
+    parser.add_argument("--chat", "--terminal", dest="chat", action="store_true", help="Start interactive cross-platform Terminal Chat REPL")
     parser.add_argument("--no-browser", action="store_true", help="Do not automatically open Container-Hub.html on start")
     parser.add_argument("--show-console", action="store_true", help="Keep the Windows CMD console visible after startup")
     parser.add_argument("--bootstrap-only", action="store_true", help="Run model provisioning & qualification via 00b")
@@ -686,6 +960,15 @@ def main() -> int:
         out = orchestrator.execute_push_contract(payload)
         print(json.dumps(out, indent=2, ensure_ascii=False))
         return 0 if out.get("ok") else 1
+
+    if args.chat:
+        return run_interactive_terminal_chat(host=args.host, port=args.port, workspace_override=args.workspace)
+
+    # Auto-detect whether HTML UI exists; if `launch_mode == 'terminal'` or NO HTML UI exists yet, boot Terminal Chat!
+    effective_ws = Path(args.workspace).resolve() if args.workspace and Path(args.workspace).is_dir() else ANCHOR_PROJECT_ROOT
+    discovered_ui = _discover_primary_ui_surface(effective_ws, ini_cfg['landing_page'])
+    if ini_cfg['launch_mode'] == 'terminal' or (ini_cfg['launch_mode'] == 'auto' and discovered_ui is None):
+        return run_interactive_terminal_chat(host=args.host, port=args.port, workspace_override=args.workspace)
 
     # Zero-arg launch (e.g. double-clicking myomni_orchestrator.py): start server & open Container-Hub.html
     run_server(

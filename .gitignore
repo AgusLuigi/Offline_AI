@@ -7,7 +7,8 @@ knowledge/knowledge_agent_hierarchical_routing_tree_sql/knowledge_agent_routing_
 
 
 # Temporary files
-
+*/__pycache__/*
+__pycache__/*
 privacy/*
 src/__pycache__/*
 src/agent/__pycache__/*
@@ -32,3 +33,5 @@ cache/ollama_models_catalog_cache.json
 # ui
 Container-Hub.html
 ui/*
+
+__pycache__/start.cpython-311.pyc
