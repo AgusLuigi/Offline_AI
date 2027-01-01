@@ -1,45 +1,34 @@
 # Log Folder
+logs/*
+
+knowledge/knowledge_agent_hierarchical_routing_tree_sql/knowledge_agent_routing_tree.db
 
 # Notebooks Folder
 
+
 # Temporary files
 
-# Test files
-
-# Folder
-data/*
-# logs/
 privacy/*
 src/__pycache__/*
 src/agent/__pycache__/*
 src/agent/agent_universal_skript/__pycache__/*
 src/Install/__pycache__/*
-temp/*
-cache/ollama_models_catalog_cache.json
-notebooks/ollama_model_download_utility.ipynb.bak
-tests/*
-src/docker/__pycache__/*
-knowledge/release/library_agent/harness/modules/__pycache__/*
-knowledge/release/library_agent/harness/agents/__pycache__/*
-_quarantaene/*
-knowledge/Bluprint LLM/*
-/config/*
 
-#knowledge/knowledge_agent_hierarchical_routing_tree_sql/knowledge_agent_routing_tree.db
-Container-Hub.html
-.gitignore
-ui/ki_agent_workbanch.html
-ui/trading_cockpit.html
-ui/finanz_cockpit.html
-knowledge/datenschutz_offline_architektur_und_notfall.txt
-knowledge/empfang_oeffnungszeiten_und_erreichbarkeit.txt
-knowledge/leistungen_preise_und_sla_2026.txt
-knowledge/telefon_leitfaden_und_rueckruf_regeln.txt
-knowledge/HUB_SWARM_KNOWLEDGE.txt
-knowledge/HUB_DATA_SOURCES.json
-bank_statements/*
-trading_cockpit/*
-knowledge/HUB_OFFLINE_AGENT_RESEARCH_MEMORY.txt
-knowledge/datenschutz_und_sicherheitsrichtlinie_2026.txt
-src/agent/Antigraviti_talk_to_agent.py
+knowledge/*
+
+# Test files
+
+data/*
+temp/*
+tests/*
+
+# Folder
 notebooks/old 7+/*
+
+
+# Models
+cache/ollama_models_catalog_cache.json
+
+# ui
+Container-Hub.html
+ui/*
