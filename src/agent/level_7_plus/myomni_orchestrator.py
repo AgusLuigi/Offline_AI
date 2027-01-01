@@ -39,6 +39,16 @@ READ THIS BEFORE MODIFYING THIS FILE:
      `UnifiedPipelineStageEnvelopeGate` cell, and an optional
      `# [ADDITIVE_EXTRACTED_RUNTIME_MODULE]` cell. `SegmentedNotebookIntellectLoader`
      discovers and hot-reloads it automatically without editing this `.py` file!
+
+4. STRICT EXTERNAL SUPERVISOR BRIDGE & HUMAN-ORIGIN BOUNDARY:
+   - `src/agent/Antigraviti_talk_to_agent.py` is ONLY an external HTTP chat client
+     for AI-in-the-Loop supervision. NEVER add domain/test workflows ("nodes") to it,
+     and NEVER let the Offline_AI agent target, analyze, or modify it!
+   - All Stage-3 query clustering, user-habit learning, and predictive UI features
+     MUST filter `user_query` strictly to `query_origin = 'human_user'` (excluding
+     `supervisor_bridge` test prompts) and work ONLY on `notebooks/level_7_plus/*.ipynb`,
+     this starter, and the user's real UIs (`Container-Hub.html`, `ui/ki_agent_workbanch.html`,
+     `finanz_cockpit/`, `trading_cockpit/`).
 ================================================================================
 """
 
@@ -113,8 +123,16 @@ ACTIVE_RUNS_LOCK = threading.Lock()
 ACTIVE_RUN_TRACES: dict[str, dict[str, Any]] = {}
 
 
-def relocate_ephemeral_tool_caches_to_temp(workspace_root: Path, temp_dir: Path) -> None:
-    """Relocates any stray tool/linter caches (`.ruff_cache`, `.pytest_cache`, `__pycache__`) into `temp/`."""
+_LAST_CACHE_HYGIENE_TS: float = 0.0
+
+
+def relocate_ephemeral_tool_caches_to_temp(workspace_root: Path, temp_dir: Path, *, force: bool = False) -> None:
+    """Relocates stray tool caches into `temp/`, debounced to avoid redundant SSD directory scans."""
+    global _LAST_CACHE_HYGIENE_TS
+    now_m = time.monotonic()
+    if not force and _LAST_CACHE_HYGIENE_TS > 0.0 and (now_m - _LAST_CACHE_HYGIENE_TS) < 300.0:
+        return
+    _LAST_CACHE_HYGIENE_TS = now_m
     temp_dir.mkdir(parents=True, exist_ok=True)
     if (temp_dir / "pycache").is_dir():
         shutil.rmtree(temp_dir / "pycache", ignore_errors=True)
@@ -201,8 +219,13 @@ class ChronologicalThinkTraceBuffer:
         self.pc_id = platform.node() or "OfflineAIHost"
         self.started_ns = time.perf_counter_ns()
         self.entries: list[dict[str, Any]] = []
+        self._pending_orch_lines: list[str] = []
+        self._pending_nb_lines: dict[str, list[str]] = {}
+        self._pending_jsonl_lines: list[str] = []
         self._prev_hash = "0" * 64
         self._lock = threading.Lock()
+        if "HardwareLongevityAndProductiveHandoverCoordinator" in INTELLECT_LOADER.namespace:
+            INTELLECT_LOADER.namespace["HardwareLongevityAndProductiveHandoverCoordinator"].register_flush_barrier_callback(self.flush_to_disk)
 
     @staticmethod
     def _flight_stamp_now() -> str:
@@ -279,13 +302,12 @@ class ChronologicalThinkTraceBuffer:
             self._prev_hash = entry_hash
             self.entries.append(entry)
 
-            with self.orchestrator_log_path.open("a", encoding="utf-8") as ofh:
-                ofh.write(flight_line + "\n")
+            self._pending_orch_lines.append(flight_line)
             if mirror_to_notebook_log and notebook_id:
-                with (self.logs_dir / f"{notebook_id}.log").open("a", encoding="utf-8") as nfh:
-                    nfh.write(flight_line + "\n")
-            with self.think_jsonl_path.open("a", encoding="utf-8") as tfh:
-                tfh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+                self._pending_nb_lines.setdefault(notebook_id, []).append(flight_line)
+            self._pending_jsonl_lines.append(json.dumps(entry, ensure_ascii=False))
+            if resolved_event == "STEP_ERROR" or category.endswith(("_FINALIZED", "_SCORECARD")):
+                self._flush_locked()
 
             with ACTIVE_RUNS_LOCK:
                 if self.run_id in ACTIVE_RUN_TRACES:
@@ -294,12 +316,33 @@ class ChronologicalThinkTraceBuffer:
                     ACTIVE_RUN_TRACES[self.run_id]["updated_at"] = ts_iso
             return entry
 
+    def _flush_locked(self) -> None:
+        if self._pending_orch_lines:
+            with self.orchestrator_log_path.open("a", encoding="utf-8") as ofh:
+                ofh.write("\n".join(self._pending_orch_lines) + "\n")
+            self._pending_orch_lines.clear()
+        for nb_id, lines in list(self._pending_nb_lines.items()):
+            if lines:
+                with (self.logs_dir / f"{nb_id}.log").open("a", encoding="utf-8") as nfh:
+                    nfh.write("\n".join(lines) + "\n")
+        self._pending_nb_lines.clear()
+        if self._pending_jsonl_lines:
+            with self.think_jsonl_path.open("a", encoding="utf-8") as tfh:
+                tfh.write("\n".join(self._pending_jsonl_lines) + "\n")
+            self._pending_jsonl_lines.clear()
+
+    def flush_to_disk(self) -> None:
+        with self._lock:
+            self._flush_locked()
+
     def export_steps(self) -> list[str]:
         with self._lock:
+            self._flush_locked()
             return [e["formatted_line"] for e in self.entries]
 
     def export_logs(self) -> list[dict[str, Any]]:
         with self._lock:
+            self._flush_locked()
             return list(self.entries)
 
 
@@ -320,6 +363,7 @@ class SegmentedNotebookIntellectLoader:
         self._lock = threading.RLock()
         self._file_stamps: dict[str, tuple[int, int]] = {}
         self._last_scan_ts: float = 0.0
+        self._last_dir_mtime_ns: int = 0
         self.loaded_notebooks: list[str] = []
         self._virtual_module = types.ModuleType("segmented_notebook_intellect")
         sys.modules["segmented_notebook_intellect"] = self._virtual_module
@@ -382,9 +426,16 @@ class SegmentedNotebookIntellectLoader:
             return []
         with self._lock:
             now_m = time.monotonic()
-            if not force and self._file_stamps and (now_m - self._last_scan_ts) < 2.0:
+            if not force and self._file_stamps and (now_m - self._last_scan_ts) < 5.0:
                 return []
             self._last_scan_ts = now_m
+            try:
+                dir_mtime = nb_dir.stat().st_mtime_ns
+            except OSError:
+                dir_mtime = 0
+            if not force and self._file_stamps and dir_mtime > 0 and dir_mtime == self._last_dir_mtime_ns:
+                return []
+            self._last_dir_mtime_ns = dir_mtime
             reloaded: list[str] = []
             for nb_path in sorted(nb_dir.glob("*.ipynb")):
                 try:
@@ -560,7 +611,7 @@ def main() -> int:
 
     if args.init_clean_sql:
         dirs["sql_memory_dir"].mkdir(parents=True, exist_ok=True)
-        with contextlib.closing(sqlite3.connect(str(dirs["sql_memory_db"]))) as conn, conn:
+        with contextlib.closing(sqlite3.connect(str(dirs["sql_memory_db"]), timeout=15.0)) as conn, conn:
             conn.execute("PRAGMA journal_mode=WAL;")
         mem_cls = INTELLECT_LOADER.get_symbol("SqlLongTermMemoryAndSelfLearningEngine")
         mem = mem_cls(dirs["sql_memory_db"], dirs["temp_dir"], ANCHOR_PROJECT_ROOT)
