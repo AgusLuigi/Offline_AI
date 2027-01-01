@@ -55,6 +55,7 @@ READ THIS BEFORE MODIFYING THIS FILE:
 from __future__ import annotations
 
 import argparse
+import configparser
 import ast
 import contextlib
 import hashlib
@@ -503,26 +504,43 @@ def _hide_console_window_windows() -> bool:
     return False
 
 
+
+def _load_root_start_ini(root_dir: Path) -> dict[str, Any]:
+    """Reads optional `start.ini` from the workspace root for simple user configuration."""
+    ini_path = root_dir / "start.ini"
+    cfg = configparser.ConfigParser()
+    if ini_path.is_file():
+        with contextlib.suppress(Exception):
+            cfg.read(ini_path, encoding="utf-8")
+    return {
+        "host": cfg.get("startup", "host", fallback="127.0.0.1").strip(),
+        "port": cfg.getint("startup", "port", fallback=8765),
+        "open_browser": cfg.getboolean("startup", "open_browser", fallback=True),
+        "landing_page": cfg.get("startup", "landing_page", fallback="Container-Hub.html").strip().lstrip("/"),
+        "hide_console": cfg.getboolean("startup", "hide_console", fallback=True),
+        "autostart_on_os_boot": cfg.getboolean("startup", "autostart_on_os_boot", fallback=False),
+        "ollama_url": cfg.get("environment", "ollama_url", fallback="").strip(),
+    }
+
+
 def run_server(
     host: str = "127.0.0.1",
     port: int = 8765,
     open_browser: bool = False,
     hide_console: bool = False,
+    landing_page: str = "Container-Hub.html",
 ) -> None:
     """Boots the segmented `.ipynb` intellect, Ollama guardian (`00a`), background daemons, and HTTP bridge."""
     dirs = resolve_project_directories(ANCHOR_PROJECT_ROOT)
     INTELLECT_LOADER.refresh_if_changed(dirs["notebooks_dir"], force=True)
     open_host = "127.0.0.1" if host in ("0.0.0.0", "::") else host
-    hub_url = f"http://{open_host}:{port}/Container-Hub.html"
+    hub_url = f"http://{open_host}:{port}/{landing_page.lstrip('/') or 'Container-Hub.html'}"
     workbench_url = f"http://{open_host}:{port}/ui/ki_agent_workbanch.html"
 
     # Delegate Ollama start/recovery strictly to 00a BulletproofOllamaGuardian (non-fatal if absent)
     try:
         guardian_cls = INTELLECT_LOADER.get_symbol("BulletproofOllamaGuardian")
-        ol_res = guardian_cls.ensure_service_running(
-            OLLAMA_BASE_URL,
-            daemon_log_path=dirs["logs_dir"] / "ollama_daemon.log",
-        )
+        ol_res = guardian_cls.ensure_service_running(OLLAMA_BASE_URL)
         print(
             f"[Omni Segmented Starter] Ollama Guardian (00a): ok={ol_res.get('ok')} | "
             f"action={ol_res.get('action')} | reason={ol_res.get('reason')} | models={len(ol_res.get('models') or [])}",
@@ -596,8 +614,18 @@ def main() -> int:
     parser.add_argument("--show-console", action="store_true", help="Keep the Windows CMD console visible after startup")
     parser.add_argument("--bootstrap-only", action="store_true", help="Run model provisioning & qualification via 00b")
     parser.add_argument("--init-clean-sql", action="store_true", help="Initialize or verify relational SQL memory via 00z")
-    parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--port", type=int, default=8765)
+    ini_cfg = _load_root_start_ini(ANCHOR_PROJECT_ROOT)
+    if os.name == "nt" and not ini_cfg["autostart_on_os_boot"]:
+        _stray_vbs = Path(os.environ.get("APPDATA", "")) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Startup" / "Offline_AI_MyOmni_Autostart.vbs"
+        if _stray_vbs.is_file():
+            with contextlib.suppress(OSError):
+                _stray_vbs.unlink()
+    if ini_cfg["ollama_url"] and "OLLAMA_HOST" not in os.environ:
+        global OLLAMA_BASE_URL
+        OLLAMA_BASE_URL = ini_cfg["ollama_url"].rstrip("/")
+        INTELLECT_LOADER.namespace["OLLAMA_BASE_URL"] = OLLAMA_BASE_URL
+    parser.add_argument("--host", default=ini_cfg["host"])
+    parser.add_argument("--port", type=int, default=ini_cfg["port"])
     parser.add_argument("--prompt", "--query", dest="prompt", help="Execute a single GLOBAL_USER_PROMPT via CLI")
     parser.add_argument("--workspace", default="", help="Target workspace path")
     parser.add_argument("--active-folder", default="")
@@ -632,7 +660,13 @@ def main() -> int:
         return 0
 
     if args.serve:
-        run_server(host=args.host, port=args.port, open_browser=(not args.no_browser), hide_console=(not args.show_console))
+        run_server(
+            host=args.host,
+            port=args.port,
+            open_browser=(False if args.no_browser else ini_cfg["open_browser"]),
+            hide_console=(False if args.show_console else ini_cfg["hide_console"]),
+            landing_page=ini_cfg["landing_page"],
+        )
         return 0
 
     if args.prompt:
@@ -654,7 +688,13 @@ def main() -> int:
         return 0 if out.get("ok") else 1
 
     # Zero-arg launch (e.g. double-clicking myomni_orchestrator.py): start server & open Container-Hub.html
-    run_server(host=args.host, port=args.port, open_browser=(not args.no_browser), hide_console=(not args.show_console))
+    run_server(
+            host=args.host,
+            port=args.port,
+            open_browser=(False if args.no_browser else ini_cfg["open_browser"]),
+            hide_console=(False if args.show_console else ini_cfg["hide_console"]),
+            landing_page=ini_cfg["landing_page"],
+        )
     return 0
 
 
