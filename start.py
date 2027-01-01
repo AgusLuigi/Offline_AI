@@ -181,12 +181,16 @@ def main() -> int:
             if st.get("https_available"):
                 if st.get("ca_trusted"):
                     return f"https://{open_host}:{info['port']}/{ui_rel}"
-                # First interactive start on Windows: request standard user-store Root CA trust once
-                if want_browser and os.name == "nt":
-                    req_tr = urllib.request.Request(tls_trust_url, data=b"{}", headers={"Content-Type": "application/json"}, method="POST")
-                    with urllib.request.urlopen(req_tr, timeout=65.0) as r_tr:
-                        tr_out = json.loads(r_tr.read().decode("utf-8", errors="replace"))
-                    if tr_out.get("ca_trusted"):
+                # First interactive start on Windows: run standard CurrentUser Root CA prompt directly in foreground!
+                if want_browser and os.name == "nt" and st.get("ca_cert_path") and Path(str(st["ca_cert_path"])).is_file():
+                    subprocess.run(
+                        ["certutil", "-user", "-addstore", "Root", str(st["ca_cert_path"])],
+                        capture_output=True,
+                        timeout=65.0,
+                    )
+                    with urllib.request.urlopen(tls_status_url, timeout=2.0) as r_re:
+                        st_after = json.loads(r_re.read().decode("utf-8", errors="replace"))
+                    if st_after.get("ca_trusted"):
                         return f"https://{open_host}:{info['port']}/{ui_rel}"
         return http_probe_url
 
