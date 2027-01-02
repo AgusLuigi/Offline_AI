@@ -25,7 +25,8 @@ tests/*
 
 # Folder
 notebooks/old 7+/*
-
+bank_statements/*
+trading_cockpit/*
 
 # Models
 cache/ollama_models_catalog_cache.json
@@ -35,3 +36,6 @@ Container-Hub.html
 ui/*
 
 __pycache__/start.cpython-311.pyc
+
+bank_statements/*
+trading_cockpit/*
